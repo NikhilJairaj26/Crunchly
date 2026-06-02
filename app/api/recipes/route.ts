@@ -22,7 +22,7 @@ export async function POST(req: Request) {
       imageUrl,
     } = body;
 
-    if (!title) {
+    if (!title.trim()) {
       return NextResponse.json(
         { error: "Title is required" },
         { status: 400 }
@@ -32,6 +32,7 @@ export async function POST(req: Request) {
     const slug = title
     .toLowerCase()
     .trim()
+    .replace(/[^\w\s-]/g, "")
     .replace(/\s+/g, "-");
 
     const recipe = await prisma.recipePost.create({

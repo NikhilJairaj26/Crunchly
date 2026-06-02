@@ -32,16 +32,22 @@ export default async function DashboardPage() {
         </Link>
       </div>
 
-      {recipes.map((recipe) => (
-        <RecipeCard
-          key={recipe.id}
-          title={recipe.title}
-          description={recipe.description}
-          username={recipe.user.username}
-          slug={recipe.slug}
-          imageUrl={recipe.imageUrl}
-        />
-      ))}
+        {recipes.length === 0 ? (
+        <div className="text-center py-12">
+            <p>No recipes yet.</p>
+        </div>
+        ) : (
+        recipes.map((recipe) => (
+            <RecipeCard
+            key={recipe.id}
+            title={recipe.title}
+            description={recipe.description}
+            username={recipe.user.username}
+            slug={recipe.slug}
+            imageUrl={recipe.imageUrl}
+            />
+        ))
+        )}
     </div>
   );
 }

@@ -66,15 +66,20 @@ export default async function UserProfilePage({
         </p>
       </div>
 
-      {user.recipes.map((recipe) => (
-        <RecipeCard
-          key={recipe.id}
-          title={recipe.title}
-          description={recipe.description}
-          username={recipe.user.username}
-          slug={recipe.slug}
-        />
-      ))}
+        {user.recipes.length === 0 ? (
+        <p>This user has not posted any recipes yet.</p>
+        ) : (
+        user.recipes.map((recipe) => (
+            <RecipeCard
+            key={recipe.id}
+            title={recipe.title}
+            description={recipe.description}
+            username={recipe.user.username}
+            slug={recipe.slug}
+            imageUrl={recipe.imageUrl}
+            />
+        ))
+        )}
     </div>
   );
 }
