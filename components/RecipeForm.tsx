@@ -9,6 +9,8 @@ export default function RecipeForm() {
   const [title, setTitle] = useState("");
   const [description, setDescription] =
     useState("");
+  const [image, setImage] =
+    useState<File | null>(null);
 
   const [loading, setLoading] =
     useState(false);
@@ -21,20 +23,50 @@ export default function RecipeForm() {
     setLoading(true);
 
     try {
-      const response = await fetch(
+        let imageUrl: string | null = null;
+
+        if (image) {
+        const formData = new FormData();
+
+        formData.append("file", image);
+
+        const uploadResponse = await fetch(
+            "/api/upload",
+            {
+            method: "POST",
+            body: formData,
+            }
+        );
+
+        const uploadData =
+            await uploadResponse.json();
+
+        if (!uploadResponse.ok) {
+            alert(
+            uploadData.error ||
+                "Image upload failed"
+            );
+            return;
+        }
+
+        imageUrl = uploadData.imageUrl;
+        }
+
+        const response = await fetch(
         "/api/recipes",
         {
-          method: "POST",
-          headers: {
+            method: "POST",
+            headers: {
             "Content-Type":
-              "application/json",
-          },
-          body: JSON.stringify({
+                "application/json",
+            },
+            body: JSON.stringify({
             title,
             description,
-          }),
+            imageUrl,
+            }),
         }
-      );
+        );
 
       const recipe =
         await response.json();
@@ -76,6 +108,13 @@ export default function RecipeForm() {
         }
         className="border rounded p-3 w-full"
         rows={5}
+      />
+      <input
+        type="file"
+        accept="image/*"
+        onChange={(e) =>
+            setImage(e.target.files?.[0] || null)
+        }
       />
 
       <button

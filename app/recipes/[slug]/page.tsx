@@ -60,6 +60,13 @@ export default async function RecipePage({
 
   return (
     <div className="max-w-2xl mx-auto p-6">
+        {recipe.imageUrl && (
+        <img
+            src={recipe.imageUrl}
+            alt={recipe.title}
+            className="w-full rounded mb-6"
+        />
+        )}
       <h1 className="text-4xl font-bold mb-4">
         {recipe.title}
       </h1>

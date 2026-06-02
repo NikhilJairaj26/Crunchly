@@ -16,7 +16,11 @@ export async function POST(req: Request) {
 
     const body = await req.json();
 
-    const { title, description } = body;
+    const {
+      title,
+      description,
+      imageUrl,
+    } = body;
 
     if (!title) {
       return NextResponse.json(
@@ -35,6 +39,7 @@ export async function POST(req: Request) {
         title,
         slug,
         description,
+        imageUrl,
         userId: Number(session.user.id),
     },
     });

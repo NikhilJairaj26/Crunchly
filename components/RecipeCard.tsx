@@ -5,6 +5,7 @@ type RecipeCardProps = {
   description: string | null;
   username: string;
   slug: string;
+  imageUrl?: string | null;
 };
 
 export default function RecipeCard({
@@ -12,9 +13,17 @@ export default function RecipeCard({
   description,
   username,
   slug,
+  imageUrl,
 }: RecipeCardProps) {
   return (
     <div className="border rounded p-4 mb-4">
+        {imageUrl && (
+        <img
+            src={imageUrl}
+            alt={title}
+            className="w-full h-64 object-cover rounded mb-4"
+        />
+        )}
       <Link href={`/recipes/${slug}`}>
         <h2 className="text-xl font-bold hover:underline">
           {title}
