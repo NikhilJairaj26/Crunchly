@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/session";
 import { notFound } from "next/navigation";
 
 import CommentForm from "@/components/CommentForm";
@@ -14,6 +15,8 @@ export default async function RecipePage({
   params,
 }: Props) {
   const { slug } = await params;
+
+  const session = await getSession();
 
   const recipe = await prisma.recipePost.findUnique({
     where: {
@@ -47,6 +50,12 @@ export default async function RecipePage({
   if (!recipe) {
     notFound();
   }
+    const likedByCurrentUser =
+    session &&
+    recipe.likes.some(
+        (like) =>
+        like.userId === Number(session.user.id)
+    ); 
 
   return (
     <div className="max-w-2xl mx-auto p-6">
@@ -64,6 +73,7 @@ export default async function RecipePage({
       <LikeButton
         recipeId={recipe.id}
         likesCount={recipe.likes.length}
+        likedByCurrentUser={!!likedByCurrentUser}
       />
 
         <CommentForm recipeId={recipe.id} />
