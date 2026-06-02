@@ -13,26 +13,34 @@ export default async function UserProfilePage({
 }: Props) {
   const { username } = await params;
 
-  const user = await prisma.user.findUnique({
+    const user = await prisma.user.findUnique({
     where: {
-      username,
+        username,
     },
     include: {
-      recipes: {
+        recipes: {
         include: {
-          user: {
+            user: {
             select: {
-              id: true,
-              username: true,
+                id: true,
+                username: true,
             },
-          },
+            },
         },
         orderBy: {
-          createdAt: "desc",
+            createdAt: "desc",
         },
-      },
+        },
+
+        _count: {
+        select: {
+            recipes: true,
+            comments: true,
+            likes: true,
+        },
+        },
     },
-  });
+    });
 
   if (!user) {
     notFound();
@@ -44,9 +52,19 @@ export default async function UserProfilePage({
         @{user.username}
       </h1>
 
-      <p className="text-gray-500 mb-6">
-        {user.recipes.length} recipes
-      </p>
+      <div className="text-gray-500 mb-6 space-y-1">
+        <p>
+            Recipes: {user._count.recipes}
+        </p>
+
+        <p>
+            Comments: {user._count.comments}
+        </p>
+
+        <p>
+            Likes Given: {user._count.likes}
+        </p>
+      </div>
 
       {user.recipes.map((recipe) => (
         <RecipeCard
