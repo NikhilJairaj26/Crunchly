@@ -1,31 +1,37 @@
-"use client";
+import RecipeCard from "@/components/RecipeCard";
 
-export default function DashboardPage() {
-  async function createRecipe() {
-    const response = await fetch("/api/recipes", {
-      method: "POST",
-      headers: {
-        "Content-Type": "application/json",
-      },
-      body: JSON.stringify({
-        title: "Butter Chicken",
-        description: "Testing recipe creation",
-      }),
-    });
+async function getRecipes() {
+  const res = await fetch(
+    "http://localhost:3000/api/recipes",
+    {
+      cache: "no-store",
+    }
+  );
 
-    const data = await response.json();
-
-    console.log(data);
-    alert(JSON.stringify(data, null, 2));
+  if (!res.ok) {
+    throw new Error("Failed to fetch recipes");
   }
 
-  return (
-    <div style={{ padding: "2rem" }}>
-      <h1>Dashboard</h1>
+  return res.json();
+}
 
-      <button onClick={createRecipe}>
-        Create Recipe
-      </button>
+export default async function DashboardPage() {
+  const recipes = await getRecipes();
+
+  return (
+    <div className="max-w-2xl mx-auto p-6">
+      <h1 className="text-3xl font-bold mb-6">
+        Recipe Feed
+      </h1>
+
+      {recipes.map((recipe: any) => (
+        <RecipeCard
+          key={recipe.id}
+          title={recipe.title}
+          description={recipe.description}
+          username={recipe.user.username}
+        />
+      ))}
     </div>
   );
 }
