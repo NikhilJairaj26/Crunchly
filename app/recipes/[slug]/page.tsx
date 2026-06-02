@@ -38,6 +38,7 @@ export default async function RecipePage({
             createdAt: "desc",
             },
         },
+        likes: true,
     },
   });
 
@@ -58,7 +59,10 @@ export default async function RecipePage({
       <p className="text-gray-500">
         By {recipe.user.username}
       </p>
-      
+      <p className="mt-2 font-medium">
+        ❤️ {recipe.likes.length} Likes
+      </p>
+
         <CommentForm recipeId={recipe.id} />
 
         <div className="mt-8">
