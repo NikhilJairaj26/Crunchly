@@ -1,6 +1,6 @@
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
-import TestCommentButton from "@/components/TestCommentButton";
+import CommentForm from "@/components/CommentForm";
 
 type Props = {
   params: Promise<{
@@ -55,11 +55,12 @@ export default async function RecipePage({
         {recipe.description}
       </p>
 
-      <TestCommentButton recipeId={recipe.id} />
-
       <p className="text-gray-500">
         By {recipe.user.username}
       </p>
+      
+        <CommentForm recipeId={recipe.id} />
+
         <div className="mt-8">
         <h2 className="text-2xl font-bold mb-4">
             Comments
