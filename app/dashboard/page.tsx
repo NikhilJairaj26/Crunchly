@@ -1,21 +1,31 @@
-import { redirect } from "next/navigation";
+"use client";
 
-import { getSession } from "@/lib/session";
+export default function DashboardPage() {
+  async function createRecipe() {
+    const response = await fetch("/api/recipes", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json",
+      },
+      body: JSON.stringify({
+        title: "Butter Chicken",
+        description: "Testing recipe creation",
+      }),
+    });
 
-export default async function DashboardPage() {
-  const session = await getSession();
+    const data = await response.json();
 
-  if (!session) {
-    redirect("/api/auth/signin");
+    console.log(data);
+    alert(JSON.stringify(data, null, 2));
   }
 
   return (
-    <div>
+    <div style={{ padding: "2rem" }}>
       <h1>Dashboard</h1>
 
-      <p>Welcome {session.user?.name}</p>
-
-      <p>{session.user?.email}</p>
+      <button onClick={createRecipe}>
+        Create Recipe
+      </button>
     </div>
   );
 }
