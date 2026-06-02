@@ -30,6 +30,7 @@ export default async function DashboardPage() {
           title={recipe.title}
           description={recipe.description}
           username={recipe.user.username}
+          slug={recipe.slug}
         />
       ))}
     </div>
