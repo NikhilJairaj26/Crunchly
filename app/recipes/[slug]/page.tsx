@@ -23,6 +23,20 @@ export default async function RecipePage({
           username: true,
         },
       },
+        comments: {
+            include: {
+            user: {
+                select: {
+                id: true,
+                username: true,
+                },
+            },
+            },
+
+            orderBy: {
+            createdAt: "desc",
+            },
+        },
     },
   });
 
@@ -43,6 +57,28 @@ export default async function RecipePage({
       <p className="text-gray-500">
         By {recipe.user.username}
       </p>
+        <div className="mt-8">
+        <h2 className="text-2xl font-bold mb-4">
+            Comments
+        </h2>
+
+        {recipe.comments.length === 0 ? (
+            <p>No comments yet.</p>
+        ) : (
+            recipe.comments.map((comment) => (
+            <div
+                key={comment.id}
+                className="border rounded p-3 mb-3"
+            >
+                <p>{comment.content}</p>
+
+                <p className="text-sm text-gray-500 mt-1">
+                By {comment.user.username}
+                </p>
+            </div>
+            ))
+        )}
+        </div>
     </div>
   );
 }
