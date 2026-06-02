@@ -12,6 +12,7 @@ datasource db {
   provider = "mysql"
 }
 
+
 model User {
   id        Int      @id @default(autoincrement())
   email     String   @unique
@@ -22,6 +23,7 @@ model User {
   updatedAt DateTime @updatedAt
 
   recipes   RecipePost[]
+  comments Comment[]
 }
 
 model RecipePost {
@@ -35,4 +37,20 @@ model RecipePost {
 
   userId      Int
   user        User @relation(fields: [userId], references: [id])
+  
+  comments Comment[]
+}
+
+model Comment {
+  id        Int      @id @default(autoincrement())
+  content   String
+
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
+
+  userId    Int
+  user      User @relation(fields: [userId], references: [id])
+
+  recipeId  Int
+  recipe    RecipePost @relation(fields: [recipeId], references: [id])
 }
