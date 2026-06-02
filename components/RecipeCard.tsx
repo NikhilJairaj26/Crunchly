@@ -14,18 +14,24 @@ export default function RecipeCard({
   slug,
 }: RecipeCardProps) {
   return (
-    <Link href={`/recipes/${slug}`}>
-      <div className="border rounded p-4 mb-4 hover:bg-gray-50 cursor-pointer">
-        <h2 className="text-xl font-bold">
+    <div className="border rounded p-4 mb-4">
+      <Link href={`/recipes/${slug}`}>
+        <h2 className="text-xl font-bold hover:underline">
           {title}
         </h2>
+      </Link>
 
-        <p>{description}</p>
+      <p>{description}</p>
 
-        <p className="text-sm text-gray-500">
-          By {username}
-        </p>
-      </div>
-    </Link>
+      <p className="text-sm text-gray-500 mt-2">
+        By{" "}
+        <Link
+          href={`/users/${username}`}
+          className="underline"
+        >
+          {username}
+        </Link>
+      </p>
+    </div>
   );
 }

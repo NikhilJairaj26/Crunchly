@@ -4,6 +4,7 @@ import { notFound } from "next/navigation";
 
 import CommentForm from "@/components/CommentForm";
 import LikeButton from "@/components/LikeButton";
+import Link from "next/link";
 
 type Props = {
   params: Promise<{
@@ -68,7 +69,13 @@ export default async function RecipePage({
       </p>
 
       <p className="text-gray-500">
-        By {recipe.user.username}
+        By {" "}
+        <Link
+            href={`/users/${recipe.user.username}`}
+            className="underline"
+        >
+            {recipe.user.username}
+        </Link>
       </p>
       <LikeButton
         recipeId={recipe.id}
@@ -94,7 +101,13 @@ export default async function RecipePage({
                 <p>{comment.content}</p>
 
                 <p className="text-sm text-gray-500 mt-1">
-                By {comment.user.username}
+                By{" "}
+                <Link
+                    href={`/users/${comment.user.username}`}
+                    className="underline"
+                >
+                    {comment.user.username}
+                </Link>
                 </p>
             </div>
             ))

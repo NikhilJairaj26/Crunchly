@@ -8,34 +8,35 @@ Users can:
 
 * Create accounts
 * Login securely
-* Post recipes
+* Create recipes
+* Browse recipe feeds
+* View recipe details
 * Like recipes
 * Comment on recipes
-* Browse recipe feeds
 
 ---
 
 # Tech Stack
 
-Frontend:
+## Frontend
 
 * Next.js 16 (App Router)
 * TypeScript
 * Tailwind CSS
 
-Backend:
+## Backend
 
 * Next.js Route Handlers
 * Prisma ORM
 * MySQL
 
-Authentication:
+## Authentication
 
 * NextAuth v4
 * Credentials Provider
 * JWT Sessions
 
-Database:
+## Database
 
 * MySQL
 
@@ -63,10 +64,10 @@ Database:
 
 ### Authentication
 
-* User registration API created
+* User registration API
 * Password hashing with bcrypt
-* User login via NextAuth Credentials Provider
-* JWT session strategy enabled
+* User login with NextAuth Credentials Provider
+* JWT session strategy
 * Session callback configured
 * JWT callback configured
 * User ID stored inside session
@@ -74,7 +75,7 @@ Database:
 
 ### Session Handling
 
-Current session output:
+Current session format:
 
 ```json
 {
@@ -86,40 +87,185 @@ Current session output:
 }
 ```
 
-Session is working correctly.
+### Recipes
 
-### Recipe Creation
+#### Create Recipe API
 
-Protected endpoint:
+Route:
 
+```text
 POST /api/recipes
+```
 
 Features:
 
 * Requires authentication
-* Creates recipe
 * Generates slug
-* Saves recipe in database
-* Links recipe to logged-in user
+* Saves recipe to database
+* Associates recipe with logged-in user
 
-Successfully tested.
+#### Fetch Recipes API
 
-Server log:
+Route:
 
-```bash
-GET SESSION: {
-  user: {
-    name: 'testuser',
-    email: 'test@example.com',
-    image: undefined,
-    id: '1'
-  }
-}
-
-POST /api/recipes 201
+```text
+GET /api/recipes
 ```
 
-Authentication + recipe creation confirmed working.
+Features:
+
+* Returns all recipes
+* Includes author information
+* Ordered by newest first
+
+#### Create Recipe UI
+
+Route:
+
+```text
+/recipes/new
+```
+
+Features:
+
+* Client-side form
+* Title input
+* Description input
+* API integration
+* Redirects to recipe detail page after creation
+
+### Dashboard Feed
+
+Route:
+
+```text
+/dashboard
+```
+
+Features:
+
+* Displays all recipes
+* Uses RecipeCard component
+* Shows:
+
+  * Title
+  * Description
+  * Author
+* Links to recipe detail page
+
+### Dynamic Recipe Pages
+
+Route:
+
+```text
+/recipes/[slug]
+```
+
+Features:
+
+* Dynamic routing
+* Fetch recipe by slug
+* Show recipe details
+* Show author
+* Show comments
+* Show likes
+
+Example:
+
+```text
+/recipes/butter-chicken
+```
+
+### Comments
+
+#### Create Comment API
+
+Route:
+
+```text
+POST /api/recipes/[id]/comments
+```
+
+Features:
+
+* Requires authentication
+* Creates comment
+* Associates comment with user
+* Associates comment with recipe
+
+#### Fetch Comments API
+
+Route:
+
+```text
+GET /api/recipes/[id]/comments
+```
+
+Features:
+
+* Returns recipe comments
+* Includes comment author
+* Sorted newest first
+
+#### Comment UI
+
+Component:
+
+```text
+components/CommentForm.tsx
+```
+
+Features:
+
+* Submit comments directly from recipe page
+* Updates after refresh
+* Fully integrated with API
+
+### Likes
+
+#### Like API
+
+Route:
+
+```text
+POST /api/recipes/[id]/like
+```
+
+Features:
+
+* Toggle like/unlike
+* Requires authentication
+* Prevents duplicate likes
+* Uses RecipeLike table
+
+#### Like UI
+
+Component:
+
+```text
+components/LikeButton.tsx
+```
+
+Features:
+
+* Like button on recipe page
+* Live count updates
+* Persisted in database
+
+Current behavior:
+
+```text
+❤️ 3 Likes
+```
+
+Future improvement:
+
+```text
+🤍 Like
+❤️ Liked
+```
+
+based on whether the current user already liked the recipe.
 
 ---
 
@@ -205,190 +351,126 @@ model RecipeLike {
 
 ---
 
-# Important Files
-
-## Prisma
+# Current Folder Structure (Important)
 
 ```text
-prisma/schema.prisma
+app/
+├─ api/
+│  ├─ auth/
+│  └─ recipes/
+│
+├─ dashboard/
+│  └─ page.tsx
+│
+├─ recipes/
+│  ├─ new/
+│  │  └─ page.tsx
+│  │
+│  └─ [slug]/
+│     └─ page.tsx
+│
+├─ page.tsx
+├─ layout.tsx
+└─ globals.css
+
+components/
+├─ RecipeCard.tsx
+├─ RecipeForm.tsx
+├─ CommentForm.tsx
+└─ LikeButton.tsx
+
+lib/
+├─ auth.ts
+├─ prisma.ts
+└─ session.ts
+
+prisma/
+└─ schema.prisma
 ```
-
-## Database
-
-```text
-lib/prisma.ts
-```
-
-## Authentication
-
-```text
-lib/auth.ts
-lib/session.ts
-app/api/auth/register/route.ts
-app/api/auth/[...nextauth]/route.ts
-```
-
-## Recipes
-
-```text
-app/api/recipes/route.ts
-```
-
-## Pages
-
-```text
-app/page.tsx
-app/dashboard/page.tsx
-```
-
----
-
-# Lessons Learned
-
-## NextAuth Folder
-
-Folder name:
-
-```text
-app/api/auth/[...nextauth]/route.ts
-```
-
-Explanation:
-
-```text
-[...nextauth]
-```
-
-is a catch-all route.
-
-Handles:
-
-/api/auth/signin
-/api/auth/signout
-/api/auth/session
-/api/auth/callback/*
-/api/auth/providers
-
-All auth routes automatically go through this file.
-
----
-
-# Testing Notes
-
-Thunder Client cannot automatically use browser login cookies.
-
-This is why:
-
-```json
-{
-  "error": "Unauthorized"
-}
-```
-
-was returned during testing.
-
-Recipe creation must be tested while logged into the website because NextAuth stores authentication in browser cookies.
 
 ---
 
 # Git Status
 
-Recommended commands:
+Current workflow:
 
 ```bash
 git status
-git log --oneline --graph --decorate --all
-git branch
+git add .
+git commit -m "message"
+git push origin main
 ```
 
 Commit after every completed feature.
 
-Example:
+---
 
-```bash
-git add .
-git commit -m "Recipe creation working with authentication"
-git push origin main
+# Current Verified Milestone
+
+Authenticated users can:
+
+* Login
+* Create recipes
+* View recipes
+* View recipe details
+* Like recipes
+* Comment on recipes
+
+All data is stored in MySQL through Prisma.
+
+---
+
+# Next Recommended Features
+
+## Phase 5
+
+### User Profiles
+
+Routes:
+
+```text
+/users/[username]
 ```
 
----
+Features:
 
-# MVP Roadmap
-
-## Completed
-
-* [x] User registration
-* [x] User login
-* [x] Authentication
-* [x] Session handling
-* [x] Recipe creation API
-* [x] Database schema
-
-## Next
-
-### Phase 1
-
-* [ ] Fetch all recipes API
-* [ ] Dashboard feed
-* [ ] Show recipes on page
-
-### Phase 2
-
-* [ ] Single recipe page
-* [ ] Dynamic recipe routes
-
-### Phase 3
-
-* [ ] Create comments API
-* [ ] Show comments
-
-### Phase 4
-
-* [ ] Likes API
-* [ ] Like/unlike recipes
-
-### Phase 5
-
-* [ ] Image upload support
-
-### Phase 6
-
-* [ ] UI polish
-* [ ] Responsive design
-
-### Phase 7
-
-* [ ] Deployment
+* User profile page
+* User recipe list
+* Recipe count
+* Author navigation
 
 ---
 
-# Instructions For Future ChatGPT Sessions
+## Phase 6
 
-You are continuing development of the CrunchLy project.
+### Image Upload Support
 
-Before suggesting fixes:
+Features:
 
-1. Ask for the relevant file(s).
-2. Do not assume code contents.
-3. Request current code when debugging.
-4. Request folder structure if routing issues occur.
-5. Request terminal errors if build/runtime errors occur.
+* Upload recipe images
+* Store image URLs
+* Show thumbnails in feed
+* Show cover image on recipe page
 
-Important:
-The project already has working:
+---
 
-* Prisma
-* MySQL
-* NextAuth
-* JWT sessions
-* Recipe creation API
+## Phase 7
 
-Do not reimplement these unless there is a confirmed issue.
+### UI Polish
 
-Current verified milestone:
+* Navbar
+* Better spacing
+* Mobile responsiveness
+* Loading states
+* Empty states
 
-"Authenticated users can successfully create recipes stored in MySQL."
+---
 
-Next recommended feature:
+## Phase 8
 
-"Build recipe feed and fetch-all-recipes API."
+### Deployment
+
+* Production database
+* Environment variables
+* Vercel deployment
+* Production testing
