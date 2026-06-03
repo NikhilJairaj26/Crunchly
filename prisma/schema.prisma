@@ -29,6 +29,8 @@ model User {
   recipes   RecipePost[]
   comments  Comment[]
   likes     RecipeLike[]
+
+  savedRecipes SavedRecipe[]
 }
 
 model RecipePost {
@@ -43,9 +45,11 @@ model RecipePost {
 
   userId      Int
   user        User @relation(fields: [userId], references: [id])
-  
+
   comments Comment[]
-  likes RecipeLike[]
+  likes    RecipeLike[]
+
+  savedBy  SavedRecipe[]
 }
 
 model Comment {
@@ -63,6 +67,20 @@ model Comment {
 }
 
 model RecipeLike {
+  id        Int      @id @default(autoincrement())
+
+  createdAt DateTime @default(now())
+
+  userId    Int
+  user      User @relation(fields: [userId], references: [id])
+
+  recipeId  Int
+  recipe    RecipePost @relation(fields: [recipeId], references: [id])
+
+  @@unique([userId, recipeId])
+}
+
+model SavedRecipe {
   id        Int      @id @default(autoincrement())
 
   createdAt DateTime @default(now())
