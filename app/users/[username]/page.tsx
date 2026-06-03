@@ -2,6 +2,8 @@ import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import RecipeCard from "@/components/RecipeCard";
 import Image from "next/image";
+import { getSession } from "@/lib/session";
+import FollowButton from "@/components/FollowButton";
 
 type Props = {
   params: Promise<{
@@ -13,39 +15,53 @@ export default async function UserProfilePage({
   params,
 }: Props) {
   const { username } = await params;
+  const session = await getSession();
 
     const user = await prisma.user.findUnique({
-    where: {
+      where: {
         username,
-    },
-    include: {
+      },
+      include: {
         recipes: {
-        include: {
+          include: {
             user: {
-            select: {
+              select: {
                 id: true,
                 username: true,
+              },
             },
-            },
-        },
-        orderBy: {
+          },
+          orderBy: {
             createdAt: "desc",
-        },
+          },
         },
 
+        followers: true,
+        following: true,
+
         _count: {
-        select: {
+          select: {
             recipes: true,
             comments: true,
             likes: true,
+          },
         },
-        },
-    },
+      },
     });
 
   if (!user) {
     notFound();
   }
+  const isOwnProfile =
+    session?.user?.name === user.username;
+
+  const isFollowing =
+    session &&
+    user.followers.some(
+      (follow) =>
+        follow.followerId ===
+        Number(session.user.id)
+    );
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-8">
@@ -73,8 +89,17 @@ export default async function UserProfilePage({
             <p className="text-gray-600 mb-6">
               {user.bio || "No bio added yet."}
             </p>
+            {session && !isOwnProfile && (
+              <div className="mb-6">
+                <FollowButton
+                  username={user.username}
+                  isFollowing={!!isFollowing}
+                />
+              </div>
+            )}
 
-            <div className="grid grid-cols-3 gap-4 max-w-md">
+            <div className="grid grid-cols-5 gap-4 max-w-4xl">
+
               <div className="bg-slate-50 rounded-2xl p-4 text-center">
                 <p className="text-2xl font-bold">
                   {user._count.recipes}
@@ -104,6 +129,27 @@ export default async function UserProfilePage({
                   Likes
                 </p>
               </div>
+
+              <div className="bg-slate-50 rounded-2xl p-4 text-center">
+                <p className="text-2xl font-bold">
+                  {user.followers.length}
+                </p>
+
+                <p className="text-sm text-gray-500">
+                  Followers
+                </p>
+              </div>
+
+              <div className="bg-slate-50 rounded-2xl p-4 text-center">
+                <p className="text-2xl font-bold">
+                  {user.following.length}
+                </p>
+
+                <p className="text-sm text-gray-500">
+                  Following
+                </p>
+              </div>
+
             </div>
           </div>
         </div>
