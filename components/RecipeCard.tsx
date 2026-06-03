@@ -1,5 +1,4 @@
 import Link from "next/link";
-import Image from "next/image";
 
 type RecipeCardProps = {
   title: string;
@@ -17,36 +16,80 @@ export default function RecipeCard({
   imageUrl,
 }: RecipeCardProps) {
   return (
-    <div className="border rounded-xl overflow-hidden shadow-sm hover:shadow-md transition mb-6 bg-white">
+    <div className="
+      bg-white
+      rounded-3xl
+      overflow-hidden
+      shadow-sm
+      hover:shadow-lg
+      transition
+      border
+      border-gray-100
+    ">
       {imageUrl && (
-        <img
-          src={imageUrl}
-          alt={title}
-          className="w-full h-64 object-cover"
-        />
+        <Link href={`/recipes/${slug}`}>
+          <img
+            src={imageUrl}
+            alt={title}
+            className="
+              w-full
+              h-72
+              object-cover
+            "
+          />
+        </Link>
       )}
 
-      <div className="p-4">
+      <div className="p-5">
         <Link href={`/recipes/${slug}`}>
-          <h2 className="text-2xl font-bold hover:underline mb-2">
+          <h2 className="
+            text-2xl
+            font-bold
+            mb-2
+            hover:text-amber-700
+            transition
+          ">
             {title}
           </h2>
         </Link>
 
-        <p className="text-gray-600 line-clamp-3">
+        <p className="
+          text-gray-600
+          line-clamp-3
+          mb-4
+        ">
           {description}
         </p>
 
-        <div className="mt-4 pt-3 border-t">
-          <p className="text-sm text-gray-500">
-            By{" "}
-            <Link
-              href={`/users/${username}`}
-              className="underline"
-            >
-              {username}
-            </Link>
-          </p>
+        <div className="
+          pt-4
+          border-t
+          flex
+          items-center
+          justify-between
+        ">
+          <Link
+            href={`/users/${username}`}
+            className="
+              text-sm
+              font-medium
+              text-gray-700
+              hover:text-amber-700
+            "
+          >
+            @{username}
+          </Link>
+
+          <Link
+            href={`/recipes/${slug}`}
+            className="
+              text-sm
+              font-medium
+              text-amber-700
+            "
+          >
+            View →
+          </Link>
         </div>
       </div>
     </div>
