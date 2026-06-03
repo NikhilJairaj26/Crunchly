@@ -9,8 +9,12 @@ export default async function HomePage() {
       user: {
         select: {
           username: true,
+          avatarUrl: true,
         },
       },
+      likes: true,
+      comments: true,
+      savedBy: true,
     },
     orderBy: {
       createdAt: "desc",
@@ -110,6 +114,14 @@ export default async function HomePage() {
                 username={recipe.user.username}
                 slug={recipe.slug}
                 imageUrl={recipe.imageUrl}
+
+                avatarUrl={recipe.user.avatarUrl}
+
+                likesCount={recipe.likes.length}
+                commentsCount={recipe.comments.length}
+                savesCount={recipe.savedBy.length}
+
+                createdAt={recipe.createdAt}
               />
             ))}
           </div>

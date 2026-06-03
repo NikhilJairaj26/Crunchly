@@ -29,15 +29,17 @@ export default async function SearchPage({
           ],
         },
         include: {
-          user: {
+        user: {
             select: {
-              id: true,
-              username: true,
+            id: true,
+            username: true,
+            avatarUrl: true,
             },
-          },
         },
-        orderBy: {
-          createdAt: "desc",
+
+        likes: true,
+        comments: true,
+        savedBy: true,
         },
       })
     : [];
@@ -58,14 +60,22 @@ export default async function SearchPage({
         <p>No matching recipes found.</p>
       ) : (
         recipes.map((recipe) => (
-          <RecipeCard
+            <RecipeCard
             key={recipe.id}
             title={recipe.title}
             description={recipe.description}
             username={recipe.user.username}
             slug={recipe.slug}
             imageUrl={recipe.imageUrl}
-          />
+
+            avatarUrl={recipe.user.avatarUrl}
+
+            likesCount={recipe.likes.length}
+            commentsCount={recipe.comments.length}
+            savesCount={recipe.savedBy.length}
+
+            createdAt={recipe.createdAt}
+            />
         ))
       )}
     </div>

@@ -9,9 +9,15 @@ export default async function DashboardPage() {
         select: {
           id: true,
           username: true,
+          avatarUrl: true,
         },
       },
+
+      comments: true,
+      likes: true,
+      savedBy: true,
     },
+
     orderBy: {
       createdAt: "desc",
     },
@@ -75,6 +81,14 @@ export default async function DashboardPage() {
               username={recipe.user.username}
               slug={recipe.slug}
               imageUrl={recipe.imageUrl}
+
+              avatarUrl={recipe.user.avatarUrl}
+
+              likesCount={recipe.likes.length}
+              commentsCount={recipe.comments.length}
+              savesCount={recipe.savedBy.length}
+
+              createdAt={recipe.createdAt}
             />
           ))}
         </div>

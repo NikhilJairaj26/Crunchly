@@ -29,8 +29,13 @@ export default async function UserProfilePage({
               select: {
                 id: true,
                 username: true,
+                avatarUrl: true,
               },
             },
+
+            comments: true,
+            likes: true,
+            savedBy: true,
           },
           orderBy: {
             createdAt: "desc",
@@ -74,6 +79,7 @@ export default async function UserProfilePage({
               alt={user.username}
               width={140}
               height={140}
+              loading="eager"
               className="rounded-full object-cover border-4 border-amber-100"
             />
           ) : (
@@ -202,14 +208,22 @@ export default async function UserProfilePage({
       ) : (
         <div className="grid gap-8 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
           {user.recipes.map((recipe) => (
-            <RecipeCard
-              key={recipe.id}
-              title={recipe.title}
-              description={recipe.description}
-              username={recipe.user.username}
-              slug={recipe.slug}
-              imageUrl={recipe.imageUrl}
-            />
+        <RecipeCard
+          key={recipe.id}
+          title={recipe.title}
+          description={recipe.description}
+          username={recipe.user.username}
+          slug={recipe.slug}
+          imageUrl={recipe.imageUrl}
+
+          avatarUrl={recipe.user.avatarUrl}
+
+          likesCount={recipe.likes.length}
+          commentsCount={recipe.comments.length}
+          savesCount={recipe.savedBy.length}
+
+          createdAt={recipe.createdAt}
+        />
           ))}
         </div>
       )}

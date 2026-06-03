@@ -20,14 +20,19 @@ export default async function SavedRecipesPage() {
 
       include: {
         recipe: {
-          include: {
+        include: {
             user: {
-              select: {
+            select: {
                 id: true,
                 username: true,
-              },
+                avatarUrl: true,
             },
-          },
+            },
+
+            comments: true,
+            likes: true,
+            savedBy: true,
+        },
         },
       },
 
@@ -65,6 +70,14 @@ export default async function SavedRecipesPage() {
             username={saved.recipe.user.username}
             slug={saved.recipe.slug}
             imageUrl={saved.recipe.imageUrl}
+
+            avatarUrl={saved.recipe.user.avatarUrl}
+
+            likesCount={saved.recipe.likes.length}
+            commentsCount={saved.recipe.comments.length}
+            savesCount={saved.recipe.savedBy.length}
+
+            createdAt={saved.recipe.createdAt}
             />
         ))}
         </div>
