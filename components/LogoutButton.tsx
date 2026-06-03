@@ -6,7 +6,7 @@ export default function LogoutButton() {
   return (
     <button
       onClick={() => signOut()}
-      className="underline"
+      className="text-sm hover:underline"
     >
       Logout
     </button>

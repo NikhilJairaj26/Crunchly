@@ -17,33 +17,38 @@ export default function RecipeCard({
   imageUrl,
 }: RecipeCardProps) {
   return (
-    <div className="border rounded p-4 mb-4">
-        {imageUrl && (
-        <Image
-            src={imageUrl}
-            alt={title}
-            width={800}
-            height={400}
-            className="w-full h-64 object-cover rounded mb-4"
+    <div className="border rounded-xl overflow-hidden shadow-sm hover:shadow-md transition mb-6 bg-white">
+      {imageUrl && (
+        <img
+          src={imageUrl}
+          alt={title}
+          className="w-full h-64 object-cover"
         />
-        )}
-      <Link href={`/recipes/${slug}`}>
-        <h2 className="text-xl font-bold hover:underline">
-          {title}
-        </h2>
-      </Link>
+      )}
 
-      <p>{description}</p>
-
-      <p className="text-sm text-gray-500 mt-2">
-        By{" "}
-        <Link
-          href={`/users/${username}`}
-          className="underline"
-        >
-          {username}
+      <div className="p-4">
+        <Link href={`/recipes/${slug}`}>
+          <h2 className="text-2xl font-bold hover:underline mb-2">
+            {title}
+          </h2>
         </Link>
-      </p>
+
+        <p className="text-gray-600 line-clamp-3">
+          {description}
+        </p>
+
+        <div className="mt-4 pt-3 border-t">
+          <p className="text-sm text-gray-500">
+            By{" "}
+            <Link
+              href={`/users/${username}`}
+              className="underline"
+            >
+              {username}
+            </Link>
+          </p>
+        </div>
+      </div>
     </div>
   );
 }

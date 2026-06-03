@@ -23,7 +23,7 @@ export default function SearchBar() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="flex gap-2"
+      className="flex"
     >
       <input
         type="text"
@@ -32,15 +32,19 @@ export default function SearchBar() {
         onChange={(e) =>
           setQuery(e.target.value)
         }
-        className="border rounded px-3 py-2"
+        className="
+          w-full
+          rounded-full
+          border
+          border-gray-200
+          bg-slate-50
+          px-4
+          py-2
+          focus:outline-none
+          focus:ring-2
+          focus:ring-amber-500
+        "
       />
-
-      <button
-        type="submit"
-        className="border rounded px-3 py-2"
-      >
-        Search
-      </button>
     </form>
   );
 }
