@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 type RecipeCardProps = {
   title: string;
@@ -28,9 +29,11 @@ export default function RecipeCard({
     ">
       {imageUrl && (
         <Link href={`/recipes/${slug}`}>
-          <img
+          <Image
             src={imageUrl}
             alt={title}
+            width={800}
+            height={600}
             className="
               w-full
               h-72

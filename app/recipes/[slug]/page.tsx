@@ -91,17 +91,38 @@ export default async function RecipePage({
             {recipe.description}
           </p>
         </div>
+        <div className="flex items-center justify-between bg-white border rounded-2xl p-4 mb-6">
+          <div>
+            <p className="text-sm text-gray-500">
+              Recipe Author
+            </p>
 
-      <div className="mb-4">
-        <p className="text-gray-500">
-          By{" "}
+            <Link
+              href={`/users/${recipe.user.username}`}
+              className="font-semibold hover:text-amber-700"
+            >
+              @{recipe.user.username}
+            </Link>
+          </div>
+
           <Link
             href={`/users/${recipe.user.username}`}
-            className="underline"
+            className="
+              px-4
+              py-2
+              rounded-full
+              bg-amber-100
+              text-amber-700
+              text-sm
+              font-medium
+            "
           >
-            {recipe.user.username}
+            View Profile
           </Link>
-        </p>
+        </div>        
+
+
+      <div className="mb-4">
 
         {session &&
           Number(session.user.id) ===
@@ -152,37 +173,25 @@ export default async function RecipePage({
                   bg-slate-50
                 "
             >
-                <p>{comment.content}</p>
+            <div className="mb-2 flex items-center gap-2">
+              <Link
+                href={`/users/${comment.user.username}`}
+                className="font-semibold hover:text-amber-700"
+              >
+                @{comment.user.username}
+              </Link>
 
-                <div className="flex items-center justify-between bg-white border rounded-2xl p-4 mb-6">
-                  <div>
-                    <p className="text-sm text-gray-500">
-                      Recipe Author
-                    </p>
+              {comment.user.id === recipe.user.id && (
+                <span className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full">
+                  Author
+                </span>
+              )}
+            </div>
 
-                    <Link
-                      href={`/users/${recipe.user.username}`}
-                      className="font-semibold hover:text-amber-700"
-                    >
-                      @{recipe.user.username}
-                    </Link>
-                  </div>
+            <p className="text-gray-700">
+              {comment.content}
+            </p>
 
-                  <Link
-                    href={`/users/${recipe.user.username}`}
-                    className="
-                      px-4
-                      py-2
-                      rounded-full
-                      bg-amber-100
-                      text-amber-700
-                      text-sm
-                      font-medium
-                    "
-                  >
-                    View Profile
-                  </Link>
-                </div>
             </div>
             ))
         )}

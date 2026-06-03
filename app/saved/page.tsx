@@ -38,28 +38,38 @@ export default async function SavedRecipesPage() {
 
   return (
     <div className="max-w-4xl mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-6">
+        <h1 className="text-3xl font-bold mb-2">
         Saved Recipes
-      </h1>
+        </h1>
+
+        <p className="text-gray-500 mb-8">
+        {savedRecipes.length} saved recipes
+        </p>
 
       {savedRecipes.length === 0 ? (
         <p>No saved recipes yet.</p>
       ) : (
-        savedRecipes.map((saved) => (
-          <RecipeCard
+        <div
+        className="
+            grid
+            gap-8
+            sm:grid-cols-1
+            lg:grid-cols-2
+        "
+        >
+        {savedRecipes.map((saved) => (
+            <RecipeCard
             key={saved.id}
             title={saved.recipe.title}
             description={saved.recipe.description}
-            username={
-              saved.recipe.user.username
-            }
+            username={saved.recipe.user.username}
             slug={saved.recipe.slug}
-            imageUrl={
-              saved.recipe.imageUrl
-            }
-          />
-        ))
-      )}
+            imageUrl={saved.recipe.imageUrl}
+            />
+        ))}
+        </div>
+        )
+      }
     </div>
   );
 }
