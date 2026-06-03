@@ -48,57 +48,97 @@ export default async function UserProfilePage({
   }
 
   return (
-    <div className="max-w-2xl mx-auto p-6">
-      <div className="mb-6">
-        {user.avatarUrl && (
-          <Image
-            src={user.avatarUrl}
-            alt={user.username}
-            width={120}
-            height={120}
-            className="rounded-full mb-4 object-cover"
-          />
-        )}
-
-        <h1 className="text-3xl font-bold">
-          @{user.username}
-        </h1>
-
-        {user.bio && (
-          <p className="text-gray-600 mt-2">
-            {user.bio}
-          </p>
-        )}
-      </div>
-
-      <div className="text-gray-500 mb-6 space-y-1">
-        <p>
-            Recipes: {user._count.recipes}
-        </p>
-
-        <p>
-            Comments: {user._count.comments}
-        </p>
-
-        <p>
-            Likes Given: {user._count.likes}
-        </p>
-      </div>
-
-        {user.recipes.length === 0 ? (
-        <p>This user has not posted any recipes yet.</p>
-        ) : (
-        user.recipes.map((recipe) => (
-            <RecipeCard
-            key={recipe.id}
-            title={recipe.title}
-            description={recipe.description}
-            username={recipe.user.username}
-            slug={recipe.slug}
-            imageUrl={recipe.imageUrl}
+    <div className="max-w-7xl mx-auto px-6 py-8">
+      <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 mb-10">
+        <div className="flex flex-col md:flex-row md:items-center gap-6">
+          {user.avatarUrl ? (
+            <Image
+              src={user.avatarUrl}
+              alt={user.username}
+              width={140}
+              height={140}
+              className="rounded-full object-cover border-4 border-amber-100"
             />
-        ))
-        )}
+          ) : (
+            <div className="w-[140px] h-[140px] rounded-full bg-amber-100 flex items-center justify-center text-4xl font-bold text-amber-700">
+              {user.username.charAt(0).toUpperCase()}
+            </div>
+          )}
+
+          <div className="flex-1">
+            <h1 className="text-4xl font-bold mb-2">
+              @{user.username}
+            </h1>
+
+            <p className="text-gray-600 mb-6">
+              {user.bio || "No bio added yet."}
+            </p>
+
+            <div className="grid grid-cols-3 gap-4 max-w-md">
+              <div className="bg-slate-50 rounded-2xl p-4 text-center">
+                <p className="text-2xl font-bold">
+                  {user._count.recipes}
+                </p>
+
+                <p className="text-sm text-gray-500">
+                  Recipes
+                </p>
+              </div>
+
+              <div className="bg-slate-50 rounded-2xl p-4 text-center">
+                <p className="text-2xl font-bold">
+                  {user._count.comments}
+                </p>
+
+                <p className="text-sm text-gray-500">
+                  Comments
+                </p>
+              </div>
+
+              <div className="bg-slate-50 rounded-2xl p-4 text-center">
+                <p className="text-2xl font-bold">
+                  {user._count.likes}
+                </p>
+
+                <p className="text-sm text-gray-500">
+                  Likes
+                </p>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <div className="mb-6">
+        <h2 className="text-3xl font-bold">
+          Recipes
+        </h2>
+
+        <p className="text-gray-500 mt-1">
+          Recipes shared by @{user.username}
+        </p>
+      </div>
+
+      {user.recipes.length === 0 ? (
+        <div className="bg-white rounded-3xl p-10 text-center border">
+          <p className="text-gray-500">
+            This user has not posted any recipes yet.
+          </p>
+        </div>
+      ) : (
+        <div className="grid gap-8 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
+          {user.recipes.map((recipe) => (
+            <RecipeCard
+              key={recipe.id}
+              title={recipe.title}
+              description={recipe.description}
+              username={recipe.user.username}
+              slug={recipe.slug}
+              imageUrl={recipe.imageUrl}
+            />
+          ))}
+        </div>
+      )}
     </div>
   );
 }
