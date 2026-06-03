@@ -3,6 +3,33 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 
+
+async function generateUniqueSlug(title: string) {
+  const baseSlug = title
+    .toLowerCase()
+    .trim()
+    .replace(/[^\w\s-]/g, "")
+    .replace(/\s+/g, "-");
+
+  let slug = baseSlug;
+  let counter = 1;
+
+  while (true) {
+    const existingRecipe =
+      await prisma.recipePost.findUnique({
+        where: {
+          slug,
+        },
+      });
+
+    if (!existingRecipe) {
+      return slug;
+    }
+
+    slug = `${baseSlug}-${counter}`;
+    counter++;
+  }
+}
 export async function POST(req: Request) {
   try {
     const session = await getSession();
@@ -29,11 +56,9 @@ export async function POST(req: Request) {
       );
     }
 
-    const slug = title
-    .toLowerCase()
-    .trim()
-    .replace(/[^\w\s-]/g, "")
-    .replace(/\s+/g, "-");
+    const slug = await generateUniqueSlug(
+      title
+    );
 
     const recipe = await prisma.recipePost.create({
     data: {

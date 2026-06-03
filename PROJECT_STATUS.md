@@ -6,13 +6,15 @@ CrunchLy is a recipe-sharing social platform inspired by Instagram/Reels but foc
 
 Users can:
 
-* Create accounts
+* Register accounts
 * Login securely
 * Create recipes
+* Upload recipe images
 * Browse recipe feeds
 * View recipe details
 * Like recipes
 * Comment on recipes
+* View user profiles
 
 ---
 
@@ -35,6 +37,10 @@ Users can:
 * NextAuth v4
 * Credentials Provider
 * JWT Sessions
+
+## Image Storage
+
+* Cloudinary
 
 ## Database
 
@@ -93,9 +99,7 @@ Current session format:
 
 Route:
 
-```text
 POST /api/recipes
-```
 
 Features:
 
@@ -103,14 +107,13 @@ Features:
 * Generates slug
 * Saves recipe to database
 * Associates recipe with logged-in user
+* Supports image URLs
 
 #### Fetch Recipes API
 
 Route:
 
-```text
 GET /api/recipes
-```
 
 Features:
 
@@ -118,48 +121,43 @@ Features:
 * Includes author information
 * Ordered by newest first
 
-#### Create Recipe UI
+### Recipe Feed
 
 Route:
 
-```text
-/recipes/new
-```
-
-Features:
-
-* Client-side form
-* Title input
-* Description input
-* API integration
-* Redirects to recipe detail page after creation
-
-### Dashboard Feed
-
-Route:
-
-```text
 /dashboard
-```
 
 Features:
 
 * Displays all recipes
-* Uses RecipeCard component
+* Uses Prisma directly (no internal API fetch)
 * Shows:
 
   * Title
   * Description
   * Author
+  * Image thumbnail
 * Links to recipe detail page
+* Empty-state support
+
+### Recipe Creation Page
+
+Route:
+
+/recipes/new
+
+Features:
+
+* Create recipe form
+* Image upload support
+* Client-side validation
+* Redirects to recipe page after creation
 
 ### Dynamic Recipe Pages
 
 Route:
 
-```text
 /recipes/[slug]
-```
 
 Features:
 
@@ -167,14 +165,14 @@ Features:
 * Fetch recipe by slug
 * Show recipe details
 * Show author
+* Show recipe image
 * Show comments
 * Show likes
+* Author profile navigation
 
 Example:
 
-```text
 /recipes/butter-chicken
-```
 
 ### Comments
 
@@ -182,44 +180,25 @@ Example:
 
 Route:
 
-```text
 POST /api/recipes/[id]/comments
-```
 
 Features:
 
 * Requires authentication
-* Creates comment
 * Associates comment with user
 * Associates comment with recipe
-
-#### Fetch Comments API
-
-Route:
-
-```text
-GET /api/recipes/[id]/comments
-```
-
-Features:
-
-* Returns recipe comments
-* Includes comment author
-* Sorted newest first
 
 #### Comment UI
 
 Component:
 
-```text
 components/CommentForm.tsx
-```
 
 Features:
 
 * Submit comments directly from recipe page
-* Updates after refresh
-* Fully integrated with API
+* Integrated with API
+* Comments display newest first
 
 ### Likes
 
@@ -227,9 +206,7 @@ Features:
 
 Route:
 
-```text
 POST /api/recipes/[id]/like
-```
 
 Features:
 
@@ -242,30 +219,71 @@ Features:
 
 Component:
 
-```text
 components/LikeButton.tsx
-```
 
 Features:
 
-* Like button on recipe page
 * Live count updates
 * Persisted in database
+* Detects whether current user liked recipe
 
 Current behavior:
 
-```text
-❤️ 3 Likes
-```
-
-Future improvement:
-
-```text
-🤍 Like
 ❤️ Liked
-```
 
-based on whether the current user already liked the recipe.
+or
+
+🤍 Like
+
+depending on user state.
+
+### User Profiles
+
+Route:
+
+/users/[username]
+
+Features:
+
+* Dynamic user profiles
+* Recipe count
+* User recipe listing
+* Links from feed
+* Links from recipe pages
+* Links from comments
+
+Example:
+
+/users/testuser
+
+### Image Uploads
+
+Route:
+
+POST /api/upload
+
+Features:
+
+* Upload image to Cloudinary
+* Returns Cloudinary URL
+* Stores image URL in recipe
+* Displays image in feed
+* Displays image on recipe page
+
+### Navigation
+
+Component:
+
+components/Navbar.tsx
+
+Features:
+
+* Feed navigation
+* Create Recipe navigation
+* My Profile navigation
+* Login button
+* Logout button
+* Session-aware UI
 
 ---
 
@@ -351,57 +369,62 @@ model RecipeLike {
 
 ---
 
-# Current Folder Structure (Important)
+# Important Files
 
-```text
-app/
-├─ api/
-│  ├─ auth/
-│  └─ recipes/
-│
-├─ dashboard/
-│  └─ page.tsx
-│
-├─ recipes/
-│  ├─ new/
-│  │  └─ page.tsx
-│  │
-│  └─ [slug]/
-│     └─ page.tsx
-│
-├─ page.tsx
-├─ layout.tsx
-└─ globals.css
+## Authentication
 
-components/
-├─ RecipeCard.tsx
-├─ RecipeForm.tsx
-├─ CommentForm.tsx
-└─ LikeButton.tsx
+lib/auth.ts
+lib/session.ts
 
-lib/
-├─ auth.ts
-├─ prisma.ts
-└─ session.ts
+app/api/auth/register/route.ts
 
-prisma/
-└─ schema.prisma
-```
+app/api/auth/[...nextauth]/route.ts
 
----
+## Database
 
-# Git Status
+lib/prisma.ts
 
-Current workflow:
+prisma/schema.prisma
 
-```bash
-git status
-git add .
-git commit -m "message"
-git push origin main
-```
+## Cloudinary
 
-Commit after every completed feature.
+lib/cloudinary.ts
+
+app/api/upload/route.ts
+
+## Recipes
+
+app/api/recipes/route.ts
+
+app/api/recipes/[id]/comments/route.ts
+
+app/api/recipes/[id]/like/route.ts
+
+## Pages
+
+app/dashboard/page.tsx
+
+app/recipes/new/page.tsx
+
+app/recipes/[slug]/page.tsx
+
+app/users/[username]/page.tsx
+
+app/layout.tsx
+
+## Components
+
+components/Navbar.tsx
+
+components/LogoutButton.tsx
+
+components/RecipeCard.tsx
+
+components/RecipeForm.tsx
+
+components/CommentForm.tsx
+
+components/LikeButton.tsx
 
 ---
 
@@ -409,68 +432,106 @@ Commit after every completed feature.
 
 Authenticated users can:
 
+* Register
 * Login
+* Logout
 * Create recipes
+* Upload images
 * View recipes
 * View recipe details
 * Like recipes
 * Comment on recipes
+* Browse profiles
 
 All data is stored in MySQL through Prisma.
 
----
-
-# Next Recommended Features
-
-## Phase 5
-
-### User Profiles
-
-Routes:
-
-```text
-/users/[username]
-```
-
-Features:
-
-* User profile page
-* User recipe list
-* Recipe count
-* Author navigation
+Images are stored in Cloudinary.
 
 ---
 
-## Phase 6
-
-### Image Upload Support
-
-Features:
-
-* Upload recipe images
-* Store image URLs
-* Show thumbnails in feed
-* Show cover image on recipe page
-
----
-
-## Phase 7
-
-### UI Polish
-
-* Navbar
-* Better spacing
-* Mobile responsiveness
-* Loading states
-* Empty states
-
----
+# Recommended Next Features
 
 ## Phase 8
 
+### Route Protection
+
+Protect:
+
+* /recipes/new
+* /api/upload
+
+Redirect unauthenticated users to login.
+
+### Middleware
+
+Add Next.js middleware authentication checks.
+
+---
+
+## Phase 9
+
+### User Profile Improvements
+
+* Profile avatar
+* Joined date
+* Total likes received
+* User statistics
+
+---
+
+## Phase 10
+
+### Search
+
+* Search recipes
+* Search users
+* Search by title
+
+---
+
+## Phase 11
+
+### UI Polish
+
+* Responsive design
+* Better loading states
+* Better empty states
+* Next/Image optimization
+* Improved typography
+
+---
+
+## Phase 12
+
 ### Deployment
 
+* Vercel deployment
 * Production database
 * Environment variables
-* Vercel deployment
 * Production testing
+* Domain setup
+
+---
+
+# Instructions For Future ChatGPT Sessions
+
+Before suggesting fixes:
+
+1. Ask for the relevant file(s).
+2. Do not assume code contents.
+3. Request current code when debugging.
+4. Request folder structure if routing issues occur.
+5. Request terminal errors if build/runtime errors occur.
+
+Do not reimplement:
+
+* Prisma setup
+* MySQL setup
+* NextAuth setup
+* Session handling
+
+unless there is a confirmed issue.
+
+Current verified milestone:
+
+"Authenticated users can create, upload, browse, like, comment on, and view recipes with images and user profiles."
