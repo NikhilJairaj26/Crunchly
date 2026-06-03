@@ -123,23 +123,29 @@ export async function DELETE(
     }
 
     await prisma.$transaction([
-      prisma.recipeLike.deleteMany({
+    prisma.recipeLike.deleteMany({
         where: {
-          recipeId: recipe.id,
+        recipeId: recipe.id,
         },
-      }),
+    }),
 
-      prisma.comment.deleteMany({
+    prisma.comment.deleteMany({
         where: {
-          recipeId: recipe.id,
+        recipeId: recipe.id,
         },
-      }),
+    }),
 
-      prisma.recipePost.delete({
+    prisma.savedRecipe.deleteMany({
         where: {
-          id: recipe.id,
+        recipeId: recipe.id,
         },
-      }),
+    }),
+
+    prisma.recipePost.delete({
+        where: {
+        id: recipe.id,
+        },
+    }),
     ]);
 
     return NextResponse.json({

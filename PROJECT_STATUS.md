@@ -1,430 +1,20 @@
-# CrunchLy Project Status
+
+---
+
+# CrunchLy Project Status (Master Version)
 
 ## Project Overview
 
-CrunchLy is a recipe-sharing social platform inspired by Instagram/Reels but focused on recipes.
-
-Users can:
-
-* Register accounts
-* Login securely
-* Create recipes
-* Upload recipe images
-* Browse recipe feeds
-* View recipe details
-* Like recipes
-* Comment on recipes
-* View user profiles
-
----
-
-# Tech Stack
-
-## Frontend
-
-* Next.js 16 (App Router)
-* TypeScript
-* Tailwind CSS
-
-## Backend
-
-* Next.js Route Handlers
-* Prisma ORM
-* MySQL
-
-## Authentication
-
-* NextAuth v4
-* Credentials Provider
-* JWT Sessions
-
-## Image Storage
-
-* Cloudinary
-
-## Database
-
-* MySQL
-
----
-
-# Current Progress
-
-## Completed
-
-### Project Setup
-
-* Next.js project created
-* TypeScript configured
-* Tailwind configured
-* Git initialized
-* GitHub repository connected
-
-### Database
-
-* Prisma installed
-* Prisma Client installed
-* MySQL connected successfully
-* DATABASE_URL configured
-* Prisma migrations working
-
-### Authentication
-
-* User registration API
-* Password hashing with bcrypt
-* User login with NextAuth Credentials Provider
-* JWT session strategy
-* Session callback configured
-* JWT callback configured
-* User ID stored inside session
-* Authentication tested successfully
-
-### Session Handling
-
-Current session format:
-
-```json
-{
-  "user": {
-    "name": "testuser",
-    "email": "test@example.com",
-    "id": "1"
-  }
-}
-```
-
-### Recipes
-
-#### Create Recipe API
-
-Route:
-
-POST /api/recipes
-
-Features:
-
-* Requires authentication
-* Generates slug
-* Saves recipe to database
-* Associates recipe with logged-in user
-* Supports image URLs
-
-#### Fetch Recipes API
-
-Route:
-
-GET /api/recipes
-
-Features:
-
-* Returns all recipes
-* Includes author information
-* Ordered by newest first
-
-### Recipe Feed
-
-Route:
-
-/dashboard
-
-Features:
-
-* Displays all recipes
-* Uses Prisma directly (no internal API fetch)
-* Shows:
-
-  * Title
-  * Description
-  * Author
-  * Image thumbnail
-* Links to recipe detail page
-* Empty-state support
-
-### Recipe Creation Page
-
-Route:
-
-/recipes/new
-
-Features:
-
-* Create recipe form
-* Image upload support
-* Client-side validation
-* Redirects to recipe page after creation
-
-### Dynamic Recipe Pages
-
-Route:
-
-/recipes/[slug]
-
-Features:
-
-* Dynamic routing
-* Fetch recipe by slug
-* Show recipe details
-* Show author
-* Show recipe image
-* Show comments
-* Show likes
-* Author profile navigation
-
-Example:
-
-/recipes/butter-chicken
-
-### Comments
-
-#### Create Comment API
-
-Route:
-
-POST /api/recipes/[id]/comments
-
-Features:
-
-* Requires authentication
-* Associates comment with user
-* Associates comment with recipe
-
-#### Comment UI
-
-Component:
-
-components/CommentForm.tsx
-
-Features:
-
-* Submit comments directly from recipe page
-* Integrated with API
-* Comments display newest first
-
-### Likes
-
-#### Like API
-
-Route:
-
-POST /api/recipes/[id]/like
-
-Features:
-
-* Toggle like/unlike
-* Requires authentication
-* Prevents duplicate likes
-* Uses RecipeLike table
-
-#### Like UI
-
-Component:
-
-components/LikeButton.tsx
-
-Features:
-
-* Live count updates
-* Persisted in database
-* Detects whether current user liked recipe
-
-Current behavior:
-
-❤️ Liked
-
-or
-
-🤍 Like
-
-depending on user state.
-
-### User Profiles
-
-Route:
-
-/users/[username]
-
-Features:
-
-* Dynamic user profiles
-* Recipe count
-* User recipe listing
-* Links from feed
-* Links from recipe pages
-* Links from comments
-
-Example:
-
-/users/testuser
-
-### Image Uploads
-
-Route:
-
-POST /api/upload
-
-Features:
-
-* Upload image to Cloudinary
-* Returns Cloudinary URL
-* Stores image URL in recipe
-* Displays image in feed
-* Displays image on recipe page
-
-### Navigation
-
-Component:
-
-components/Navbar.tsx
-
-Features:
-
-* Feed navigation
-* Create Recipe navigation
-* My Profile navigation
-* Login button
-* Logout button
-* Session-aware UI
-
----
-
-# Database Schema
-
-## User
-
-```prisma
-model User {
-  id Int @id @default(autoincrement())
-
-  email String @unique
-  username String @unique
-  password String
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  recipes RecipePost[]
-  comments Comment[]
-  likes RecipeLike[]
-}
-```
-
-## RecipePost
-
-```prisma
-model RecipePost {
-  id Int @id @default(autoincrement())
-
-  title String
-  description String?
-  imageUrl String?
-  slug String @unique
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  userId Int
-  user User @relation(fields: [userId], references: [id])
-
-  comments Comment[]
-  likes RecipeLike[]
-}
-```
-
-## Comment
-
-```prisma
-model Comment {
-  id Int @id @default(autoincrement())
-
-  content String
-
-  createdAt DateTime @default(now())
-  updatedAt DateTime @updatedAt
-
-  userId Int
-  user User @relation(fields: [userId], references: [id])
-
-  recipeId Int
-  recipe RecipePost @relation(fields: [recipeId], references: [id])
-}
-```
-
-## RecipeLike
-
-```prisma
-model RecipeLike {
-  id Int @id @default(autoincrement())
-
-  createdAt DateTime @default(now())
-
-  userId Int
-  user User @relation(fields: [userId], references: [id])
-
-  recipeId Int
-  recipe RecipePost @relation(fields: [recipeId], references: [id])
-
-  @@unique([userId, recipeId])
-}
-```
-
----
-
-# Important Files
-
-## Authentication
-
-lib/auth.ts
-lib/session.ts
-
-app/api/auth/register/route.ts
-
-app/api/auth/[...nextauth]/route.ts
-
-## Database
-
-lib/prisma.ts
-
-prisma/schema.prisma
-
-## Cloudinary
-
-lib/cloudinary.ts
-
-app/api/upload/route.ts
-
-## Recipes
-
-app/api/recipes/route.ts
-
-app/api/recipes/[id]/comments/route.ts
-
-app/api/recipes/[id]/like/route.ts
-
-## Pages
-
-app/dashboard/page.tsx
-
-app/recipes/new/page.tsx
-
-app/recipes/[slug]/page.tsx
-
-app/users/[username]/page.tsx
-
-app/layout.tsx
-
-## Components
-
-components/Navbar.tsx
-
-components/LogoutButton.tsx
-
-components/RecipeCard.tsx
-
-components/RecipeForm.tsx
-
-components/CommentForm.tsx
-
-components/LikeButton.tsx
+CrunchLy is a recipe-sharing social platform inspired by Instagram, Reels, TikTok, and Stitch-style social experiences, focused entirely on food and recipes.
+
+The long-term vision is:
+
+1. Build a modern recipe social network
+2. Allow users to share food content
+3. Generate structured recipes from images using AI
+4. Collect recipe-training data passively
+5. Fine-tune CrunchLy's own recipe AI model
+6. Replace third-party AI with CrunchLy AI
 
 ---
 
@@ -436,12 +26,20 @@ Authenticated users can:
 * Login
 * Logout
 * Create recipes
-* Upload images
-* View recipes
-* View recipe details
+* Edit recipes
+* Delete recipes
+* Upload recipe images
+* Upload profile avatars
+* Browse recipes
+* Search recipes
 * Like recipes
+* Save recipes
 * Comment on recipes
-* Browse profiles
+* View profiles
+* Edit profiles
+* Follow users
+* Unfollow users
+* View saved recipes
 
 All data is stored in MySQL through Prisma.
 
@@ -449,89 +47,721 @@ Images are stored in Cloudinary.
 
 ---
 
-# Recommended Next Features
+# Tech Stack
 
-## Phase 8
+## Frontend
 
-### Route Protection
+* Next.js 16 (App Router)
+* TypeScript
+* Tailwind CSS
 
-Protect:
+### Planned UI Stack
 
-* /recipes/new
-* /api/upload
-
-Redirect unauthenticated users to login.
-
-### Middleware
-
-Add Next.js middleware authentication checks.
+* shadcn/ui
+* Framer Motion
+* Lucide React
+* next/font
 
 ---
 
-## Phase 9
+## Backend
 
-### User Profile Improvements
-
-* Profile avatar
-* Joined date
-* Total likes received
-* User statistics
+* Next.js Route Handlers
+* Prisma ORM
+* MySQL
 
 ---
 
-## Phase 10
+## Authentication
 
-### Search
-
-* Search recipes
-* Search users
-* Search by title
+* NextAuth v4
+* Credentials Provider
+* JWT Sessions
 
 ---
 
-## Phase 11
+## Image Storage
 
-### UI Polish
+* Cloudinary
 
-* Responsive design
-* Better loading states
-* Better empty states
-* Next/Image optimization
+---
+
+## Deployment
+
+### Planned
+
+* Vercel
+* Production MySQL
+* Production Cloudinary
+
+---
+
+## AI Stack (Future)
+
+### Phase 18
+
+* Claude Sonnet 4
+
+### Phase 20+
+
+* Qwen2-VL
+* PaliGemma
+* PyTorch
+* Hugging Face
+* TRL
+* LoRA
+* Modal
+* RunPod
+* Weights & Biases
+
+---
+
+# Current Database Schema
+
+## User
+
+Relations:
+
+* recipes
+* comments
+* likes
+* savedRecipes
+* followers
+* following
+
+---
+
+## RecipePost
+
+Relations:
+
+* comments
+* likes
+* savedBy
+
+Current Fields:
+
+* id
+* title
+* slug
+* description
+* imageUrl
+* userId
+* createdAt
+
+---
+
+## Comment
+
+Implemented
+
+---
+
+## RecipeLike
+
+Implemented
+
+---
+
+## SavedRecipe
+
+Implemented
+
+---
+
+## Follow
+
+Implemented
+
+---
+
+# Planned Database Models
+
+## RecipeSheet
+
+Purpose:
+
+Store structured recipes generated by AI.
+
+```prisma
+model RecipeSheet {
+  id Int @id @default(autoincrement())
+  postId Int @unique
+
+  servings Int
+
+  ingredients Json
+  steps Json
+
+  prepTimeMinutes Int?
+  cookTimeMinutes Int?
+
+  aiGenerated Boolean
+
+  generatedAt DateTime?
+
+  userEdited Boolean @default(false)
+
+  originalAiOutput Json?
+
+  modelVersion String?
+}
+```
+
+---
+
+## AiTrainingLog
+
+Purpose:
+
+Collect training data for future model training.
+
+```prisma
+model AiTrainingLog {
+  id Int @id @default(autoincrement())
+
+  postId Int
+
+  imageUrl String
+
+  claudeOutput Json
+
+  userCorrectedOutput Json?
+
+  wasEdited Boolean
+
+  moderationResult Json
+
+  modelVersion String
+
+  exportedAt DateTime?
+
+  createdAt DateTime @default(now())
+}
+```
+
+---
+
+## ModelVersion
+
+Purpose:
+
+Manage Claude vs CrunchLy AI.
+
+```prisma
+model ModelVersion {
+  id Int @id @default(autoincrement())
+
+  name String
+
+  baseModel String
+
+  trainingSamples Int
+
+  huggingFacePath String?
+
+  serveEndpoint String?
+
+  isActive Boolean
+
+  trainedAt DateTime
+
+  createdAt DateTime @default(now())
+}
+```
+
+---
+
+# Planned RecipePost Fields
+
+```prisma
+mediaUrls String[]
+
+mediaType String
+
+isVerifiedRecipe Boolean
+
+cuisineTag String?
+
+mealType String?
+
+cookTimeMinutes Int?
+
+recipe RecipeSheet?
+```
+
+---
+
+# Current API Routes
+
+## Authentication
+
+```txt
+POST /api/auth/register
+POST /api/auth/[...nextauth]
+```
+
+---
+
+## Recipes
+
+```txt
+POST /api/recipes
+PATCH /api/recipes/[id]
+DELETE /api/recipes/[id]
+
+POST /api/recipes/[id]/comments
+POST /api/recipes/[id]/like
+POST /api/recipes/[id]/save
+```
+
+---
+
+## Profiles
+
+```txt
+PATCH /api/profile
+```
+
+---
+
+## Following
+
+```txt
+POST /api/users/[username]/follow
+```
+
+---
+
+## Uploads
+
+```txt
+POST /api/upload
+```
+
+---
+
+# Planned API Routes
+
+## User
+
+```txt
+GET /api/auth/me
+PUT /api/users/me
+```
+
+---
+
+## Comments
+
+```txt
+DELETE /api/comments/[id]
+```
+
+---
+
+## AI Moderation
+
+```txt
+POST /api/ai/moderate
+```
+
+Purpose:
+
+Determine if uploaded content is a genuine recipe.
+
+---
+
+## AI Recipe Generation
+
+```txt
+POST /api/ai/generate-recipe
+```
+
+Purpose:
+
+Generate structured RecipeSheet data.
+
+---
+
+## Training Export
+
+```txt
+GET /api/admin/training-export
+```
+
+Purpose:
+
+Export JSONL datasets.
+
+---
+
+## Model Switching
+
+```txt
+POST /api/ai/switch-model
+```
+
+Purpose:
+
+Switch between Claude and CrunchLy AI.
+
+---
+
+# Current Pages
+
+```txt
+/
+→ redirects to dashboard
+
+/dashboard
+
+/recipes/new
+
+/recipes/[slug]
+
+/recipes/[slug]/edit
+
+/users/[username]
+
+/profile/edit
+
+/saved
+
+/search
+```
+
+---
+
+# Planned Pages
+
+## Public Landing Page
+
+```txt
+/
+```
+
+Features:
+
+* Hero section
+* Trending recipes
+* CTA buttons
+* Public browsing
+
+---
+
+## Notifications
+
+```txt
+/notifications
+```
+
+---
+
+## AI Recipe Review
+
+```txt
+/recipes/[slug]/review
+```
+
+---
+
+## Admin Export
+
+```txt
+/admin/export
+```
+
+---
+
+# Current Components
+
+```txt
+Navbar
+
+RecipeCard
+RecipeForm
+
+CommentForm
+
+LikeButton
+SaveButton
+FollowButton
+
+ProfileForm
+
+DeleteRecipeButton
+
+LogoutButton
+
+SearchBar
+```
+
+---
+
+# UI Status
+
+## Completed
+
+* Responsive layouts
+* Modern navbar
+* Improved spacing
 * Improved typography
+* Recipe cards
+* Profile redesign
 
 ---
 
-## Phase 12
+# Stitch UI Transformation (Not Started)
 
-### Deployment
+## Goal
 
-* Vercel deployment
-* Production database
-* Environment variables
+Transform CrunchLy from:
+
+Recipe Website
+
+into
+
+Recipe Social Platform
+
+---
+
+## Feed Redesign
+
+Current:
+
+```txt
+Card Grid
+```
+
+Target:
+
+```txt
+Instagram/Reels Style Feed
+```
+
+Features:
+
+* Large media
+* Bigger imagery
+* Social-first layout
+* Engagement-focused design
+
+---
+
+## Navigation Redesign
+
+Target:
+
+```txt
+Home
+Search
+Create
+Saved
+Profile
+```
+
+Mobile-first.
+
+---
+
+## Design System
+
+Add:
+
+* shadcn/ui
+* Framer Motion
+* Lucide React
+
+---
+
+## Motion System
+
+Add:
+
+* Like animations
+* Save animations
+* Feed transitions
+* Page transitions
+* Skeleton loaders
+
+---
+
+## Branding
+
+Add:
+
+* Final logo
+* Final typography
+* Final color system
+* Final spacing system
+
+---
+
+# Development Phases
+
+## Phase 12 — Core Social Platform ✅
+
+Completed
+
+* Authentication
+* Recipes
+* Comments
+* Likes
+* Saves
+* Search
+* Profiles
+* Following
+
+---
+
+## Phase 13 — Deployment
+
+Not Started
+
+Tasks:
+
+* Deploy to Vercel
+* Configure env vars
+* Production DB
+* Production Cloudinary
 * Production testing
-* Domain setup
 
 ---
 
-# Instructions For Future ChatGPT Sessions
+## Phase 14 — Feed Performance
 
-Before suggesting fixes:
+Not Started
 
-1. Ask for the relevant file(s).
-2. Do not assume code contents.
-3. Request current code when debugging.
-4. Request folder structure if routing issues occur.
-5. Request terminal errors if build/runtime errors occur.
+Tasks:
 
-Do not reimplement:
+* Cursor pagination
+* Infinite scroll
+* Feed API optimization
 
-* Prisma setup
-* MySQL setup
-* NextAuth setup
-* Session handling
+---
 
-unless there is a confirmed issue.
+## Phase 15 — Stitch UI Transformation
 
-Current verified milestone:
+Not Started
 
-"Authenticated users can create, upload, browse, like, comment on, and view recipes with images and user profiles."
+Tasks:
+
+* Feed redesign
+* Mobile-first navigation
+* shadcn/ui
+* Framer Motion
+* Lucide
+* Branding system
+* Animation system
+
+---
+
+## Phase 16 — Advanced Profiles
+
+Not Started
+
+Tasks:
+
+* Total likes received
+* Saved count
+* Joined date
+* Profile tabs
+* Activity metrics
+
+---
+
+## Phase 17 — Notifications
+
+Not Started
+
+Tasks:
+
+* Follows
+* Comments
+* Likes
+
+---
+
+## Phase 18 — AI Moderation & Recipe Generation
+
+Not Started
+
+Tasks:
+
+* RecipeSheet model
+* AiTrainingLog model
+* Claude integration
+* Moderation endpoint
+* Recipe generation endpoint
+* AI review UI
+
+---
+
+## Phase 19 — Passive Dataset Collection
+
+Not Started
+
+Tasks:
+
+* Log every AI interaction
+* Dataset exports
+* Quality scoring
+
+Target:
+
+5,000+ samples
+
+---
+
+## Phase 20 — CrunchLy AI Model
+
+Not Started
+
+Tasks:
+
+* Fine-tune Qwen2-VL or PaliGemma
+* LoRA training
+* RunPod training
+* Modal deployment
+* ModelVersion routing
+
+---
+
+# Current Completion Estimate
+
+## Core Platform
+
+≈ 90%
+
+## Social Platform Vision
+
+≈ 55%
+
+## AI Vision
+
+≈ 0%
+
+## Full CrunchLy Vision
+
+≈ 40–45%
+
+---
+
+# Current Recommended Next Step
+
+### Phase 13 — Deploy to Vercel
+
+After deployment:
+
+### Phase 14 — Infinite Scroll
+
+After feed scaling:
+
+### Phase 15 — Stitch UI Transformation
+
+This is where CrunchLy begins looking like the original social-first vision rather than a traditional recipe website.
+
+---
+
+
