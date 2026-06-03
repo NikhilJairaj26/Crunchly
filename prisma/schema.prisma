@@ -12,84 +12,100 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
-
 model User {
-  id        Int      @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
-  email     String   @unique
-  username  String   @unique
-  password  String
+  email    String @unique
+  username String @unique
+  password String
 
   avatarUrl String?
-  bio       String?  @db.Text
+  bio       String? @db.Text
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  recipes   RecipePost[]
-  comments  Comment[]
-  likes     RecipeLike[]
+  recipes  RecipePost[]
+  comments Comment[]
+  likes    RecipeLike[]
 
   savedRecipes SavedRecipe[]
+
+  followers Follow[] @relation("UserFollowers")
+  following Follow[] @relation("UserFollowing")
 }
 
 model RecipePost {
-  id          Int      @id @default(autoincrement())
+  id          Int     @id @default(autoincrement())
   title       String
   description String?
   imageUrl    String?
-  slug        String   @unique
+  slug        String  @unique
 
-  createdAt   DateTime @default(now())
-  updatedAt   DateTime @updatedAt
+  createdAt DateTime @default(now())
+  updatedAt DateTime @updatedAt
 
-  userId      Int
-  user        User @relation(fields: [userId], references: [id])
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
 
   comments Comment[]
   likes    RecipeLike[]
 
-  savedBy  SavedRecipe[]
+  savedBy SavedRecipe[]
 }
 
 model Comment {
-  id        Int      @id @default(autoincrement())
-  content   String
+  id      Int    @id @default(autoincrement())
+  content String
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
-  userId    Int
-  user      User @relation(fields: [userId], references: [id])
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
 
-  recipeId  Int
-  recipe    RecipePost @relation(fields: [recipeId], references: [id])
+  recipeId Int
+  recipe   RecipePost @relation(fields: [recipeId], references: [id])
 }
 
 model RecipeLike {
-  id        Int      @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
   createdAt DateTime @default(now())
 
-  userId    Int
-  user      User @relation(fields: [userId], references: [id])
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
 
-  recipeId  Int
-  recipe    RecipePost @relation(fields: [recipeId], references: [id])
+  recipeId Int
+  recipe   RecipePost @relation(fields: [recipeId], references: [id])
 
   @@unique([userId, recipeId])
 }
 
 model SavedRecipe {
-  id        Int      @id @default(autoincrement())
+  id Int @id @default(autoincrement())
 
   createdAt DateTime @default(now())
 
-  userId    Int
-  user      User @relation(fields: [userId], references: [id])
+  userId Int
+  user   User @relation(fields: [userId], references: [id])
 
-  recipeId  Int
-  recipe    RecipePost @relation(fields: [recipeId], references: [id])
+  recipeId Int
+  recipe   RecipePost @relation(fields: [recipeId], references: [id])
 
   @@unique([userId, recipeId])
+}
+
+model Follow {
+  id Int @id @default(autoincrement())
+
+  followerId Int
+  follower   User @relation("UserFollowing", fields: [followerId], references: [id])
+
+  followingId Int
+  following   User @relation("UserFollowers", fields: [followingId], references: [id])
+
+  createdAt DateTime @default(now())
+
+  @@unique([followerId, followingId])
 }

@@ -1,0 +1,65 @@
+import { redirect } from "next/navigation";
+
+import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/session";
+
+import RecipeCard from "@/components/RecipeCard";
+
+export default async function SavedRecipesPage() {
+  const session = await getSession();
+
+  if (!session) {
+    redirect("/api/auth/signin");
+  }
+
+  const savedRecipes =
+    await prisma.savedRecipe.findMany({
+      where: {
+        userId: Number(session.user.id),
+      },
+
+      include: {
+        recipe: {
+          include: {
+            user: {
+              select: {
+                id: true,
+                username: true,
+              },
+            },
+          },
+        },
+      },
+
+      orderBy: {
+        createdAt: "desc",
+      },
+    });
+
+  return (
+    <div className="max-w-4xl mx-auto p-6">
+      <h1 className="text-3xl font-bold mb-6">
+        Saved Recipes
+      </h1>
+
+      {savedRecipes.length === 0 ? (
+        <p>No saved recipes yet.</p>
+      ) : (
+        savedRecipes.map((saved) => (
+          <RecipeCard
+            key={saved.id}
+            title={saved.recipe.title}
+            description={saved.recipe.description}
+            username={
+              saved.recipe.user.username
+            }
+            slug={saved.recipe.slug}
+            imageUrl={
+              saved.recipe.imageUrl
+            }
+          />
+        ))
+      )}
+    </div>
+  );
+}

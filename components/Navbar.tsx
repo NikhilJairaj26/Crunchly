@@ -50,6 +50,13 @@ export default async function Navbar() {
             </Link>
 
             <Link
+              href="/saved"
+              className="text-sm hover:underline"
+            >
+              Saved
+            </Link>
+
+            <Link
               href="/profile/edit"
               className="text-sm hover:text-amber-700"
             >

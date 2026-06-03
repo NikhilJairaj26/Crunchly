@@ -7,6 +7,7 @@ import LikeButton from "@/components/LikeButton";
 import Link from "next/link";
 import Image from "next/image";
 import DeleteRecipeButton from "@/components/DeleteRecipeButton";
+import SaveButton from "@/components/SaveButton";
 
 type Props = {
   params: Promise<{
@@ -47,6 +48,7 @@ export default async function RecipePage({
             },
         },
         likes: true,
+        savedBy: true,
     },
   });
 
@@ -58,8 +60,13 @@ export default async function RecipePage({
     recipe.likes.some(
         (like) =>
         like.userId === Number(session.user.id)
-    ); 
-
+    );
+    const savedByCurrentUser =
+      session &&
+      recipe.savedBy.some(
+        (save) =>
+          save.userId === Number(session.user.id)
+      );     
   return (
     <div className="max-w-5xl mx-auto px-6 py-8">
       <h1 className="text-5xl font-bold mb-4">
@@ -116,6 +123,10 @@ export default async function RecipePage({
         recipeId={recipe.id}
         likesCount={recipe.likes.length}
         likedByCurrentUser={!!likedByCurrentUser}
+      />
+      <SaveButton
+        recipeId={recipe.id}
+        savedByCurrentUser={!!savedByCurrentUser}
       />
 
         <CommentForm recipeId={recipe.id} />
