@@ -27,21 +27,34 @@ export async function POST(req: Request) {
     const bytes = await file.arrayBuffer();
     const buffer = Buffer.from(bytes);
 
-    const result = await new Promise<any>(
-      (resolve, reject) => {
-        cloudinary.uploader
-          .upload_stream(
-            {
-              folder: "crunchly",
-            },
-            (error, result) => {
-              if (error) reject(error);
-              else resolve(result);
+    const result = await new Promise<{
+      secure_url: string;
+    }>((resolve, reject) => {
+      cloudinary.uploader
+        .upload_stream(
+          {
+            folder: "crunchly",
+          },
+          (error, result) => {
+            if (error) {
+              reject(error);
+              return;
             }
-          )
-          .end(buffer);
-      }
-    );
+
+            if (!result) {
+              reject(
+                new Error("Upload failed")
+              );
+              return;
+            }
+
+            resolve({
+              secure_url: result.secure_url,
+            });
+          }
+        )
+        .end(buffer);
+    });
 
     return NextResponse.json({
       imageUrl: result.secure_url,

@@ -4,6 +4,7 @@ import RecipeCard from "@/components/RecipeCard";
 import Image from "next/image";
 import { getSession } from "@/lib/session";
 import FollowButton from "@/components/FollowButton";
+import Link from "next/link";
 
 type Props = {
   params: Promise<{
@@ -82,9 +83,26 @@ export default async function UserProfilePage({
           )}
 
           <div className="flex-1">
-            <h1 className="text-4xl font-bold mb-2">
-              @{user.username}
-            </h1>
+            <div className="flex items-center justify-between mb-2">
+              <h1 className="text-4xl font-bold">
+                @{user.username}
+              </h1>
+
+              {isOwnProfile && (
+                <Link
+                  href="/profile/edit"
+                  className="
+                    border
+                    px-4
+                    py-2
+                    rounded-full
+                    hover:bg-slate-50
+                  "
+                >
+                  Edit Profile
+                </Link>
+              )}
+            </div>
 
             <p className="text-gray-600 mb-6">
               {user.bio || "No bio added yet."}
@@ -98,7 +116,7 @@ export default async function UserProfilePage({
               </div>
             )}
 
-            <div className="grid grid-cols-5 gap-4 max-w-4xl">
+            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 max-w-4xl">
 
               <div className="bg-slate-50 rounded-2xl p-4 text-center">
                 <p className="text-2xl font-bold">
@@ -166,9 +184,13 @@ export default async function UserProfilePage({
       </div>
 
       {user.recipes.length === 0 ? (
-        <div className="bg-white rounded-3xl p-10 text-center border">
+        <div className="bg-white rounded-3xl border border-dashed p-16 text-center">
+          <h3 className="text-2xl font-semibold mb-2">
+            No recipes yet
+          </h3>
+
           <p className="text-gray-500">
-            This user has not posted any recipes yet.
+            This user has not shared any recipes.
           </p>
         </div>
       ) : (
