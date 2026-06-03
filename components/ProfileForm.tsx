@@ -1,14 +1,30 @@
 "use client";
 
-import { useState } from "react";
+import Image from "next/image";
 import { useRouter } from "next/navigation";
+import { useState } from "react";
 
-export default function ProfileForm() {
+type ProfileFormProps = {
+  username: string;
+  initialBio: string;
+  initialAvatarUrl: string;
+};
+
+export default function ProfileForm({
+  username,
+  initialBio,
+  initialAvatarUrl,
+}: ProfileFormProps) {
   const router = useRouter();
 
-  const [bio, setBio] = useState("");
+  const [bio, setBio] =
+    useState(initialBio);
+
   const [avatar, setAvatar] =
     useState<File | null>(null);
+
+  const [previewUrl, setPreviewUrl] =
+    useState(initialAvatarUrl);
 
   const [loading, setLoading] =
     useState(false);
@@ -21,30 +37,33 @@ export default function ProfileForm() {
     setLoading(true);
 
     try {
-      let avatarUrl: string | null = null;
+      let avatarUrl =
+        initialAvatarUrl;
 
       if (avatar) {
         const formData = new FormData();
 
-        formData.append("file", avatar);
+        formData.append(
+          "file",
+          avatar
+        );
 
-        const uploadResponse = await fetch(
-          "/api/upload",
-          {
+        const uploadResponse =
+          await fetch("/api/upload", {
             method: "POST",
             body: formData,
-          }
-        );
+          });
 
         const uploadData =
           await uploadResponse.json();
 
         if (!uploadResponse.ok) {
           alert(
-            uploadData.error ||
+            uploadData.error ??
               "Upload failed"
           );
 
+          setLoading(false);
           return;
         }
 
@@ -73,7 +92,10 @@ export default function ProfileForm() {
         );
       }
 
-      router.push("/dashboard");
+      router.push(
+        `/users/${username}`
+      );
+
       router.refresh();
     } catch (error) {
       console.error(error);
@@ -85,32 +107,92 @@ export default function ProfileForm() {
   return (
     <form
       onSubmit={handleSubmit}
-      className="space-y-4"
+      className="bg-white border rounded-3xl p-8 space-y-6"
     >
-      <textarea
-        value={bio}
-        onChange={(e) =>
-          setBio(e.target.value)
-        }
-        placeholder="Tell people about yourself..."
-        className="border rounded p-3 w-full"
-        rows={4}
-      />
+      <div className="flex flex-col items-center">
+        {previewUrl ? (
+          <Image
+            src={previewUrl}
+            alt="Avatar"
+            width={140}
+            height={140}
+            className="rounded-full object-cover border-4 border-amber-100"
+          />
+        ) : (
+          <div
+            className="
+              w-[140px]
+              h-[140px]
+              rounded-full
+              bg-amber-100
+              flex
+              items-center
+              justify-center
+              text-4xl
+              font-bold
+              text-amber-700
+            "
+          >
+            {username
+              .charAt(0)
+              .toUpperCase()}
+          </div>
+        )}
 
-      <input
-        type="file"
-        accept="image/*"
-        onChange={(e) =>
-          setAvatar(
-            e.target.files?.[0] || null
-          )
-        }
-      />
+        <input
+          type="file"
+          accept="image/*"
+          className="mt-4"
+          onChange={(e) => {
+            const file =
+              e.target.files?.[0];
+
+            if (!file) return;
+
+            setAvatar(file);
+
+            setPreviewUrl(
+              URL.createObjectURL(file)
+            );
+          }}
+        />
+      </div>
+
+      <div>
+        <label className="block font-medium mb-2">
+          Bio
+        </label>
+
+        <textarea
+          value={bio}
+          onChange={(e) =>
+            setBio(e.target.value)
+          }
+          rows={5}
+          placeholder="Tell people about yourself..."
+          className="
+            w-full
+            border
+            rounded-2xl
+            p-4
+            resize-none
+          "
+        />
+      </div>
 
       <button
         type="submit"
         disabled={loading}
-        className="border px-4 py-2 rounded"
+        className="
+          w-full
+          bg-amber-600
+          hover:bg-amber-700
+          text-white
+          py-3
+          rounded-2xl
+          font-medium
+          transition
+        "
       >
         {loading
           ? "Saving..."
