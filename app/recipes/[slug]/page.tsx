@@ -61,8 +61,8 @@ export default async function RecipePage({
     ); 
 
   return (
-    <div className="max-w-2xl mx-auto p-6">
-      <h1 className="text-4xl font-bold mb-4">
+    <div className="max-w-5xl mx-auto px-6 py-8">
+      <h1 className="text-5xl font-bold mb-4">
         {recipe.title}
       </h1>
         {recipe.imageUrl && (
@@ -75,9 +75,15 @@ export default async function RecipePage({
             priority
         />
         )}
-      <p className="mb-6">
-        {recipe.description}
-      </p>
+        <div className="bg-white border rounded-2xl p-6 mb-6">
+          <h2 className="text-xl font-semibold mb-3">
+            Description
+          </h2>
+
+          <p className="text-gray-700 leading-7">
+            {recipe.description}
+          </p>
+        </div>
 
       <div className="mb-4">
         <p className="text-gray-500">
@@ -114,30 +120,58 @@ export default async function RecipePage({
 
         <CommentForm recipeId={recipe.id} />
 
-        <div className="mt-8">
+        <div className="mt-10 bg-white border rounded-3xl p-6">
         <h2 className="text-2xl font-bold mb-4">
             Comments
         </h2>
 
         {recipe.comments.length === 0 ? (
-            <p>No comments yet.</p>
+            <p className="text-gray-500">
+              No comments yet. Be the first to comment.
+            </p>
         ) : (
             recipe.comments.map((comment) => (
             <div
                 key={comment.id}
-                className="border rounded p-3 mb-3"
+                className="
+                  border
+                  rounded-2xl
+                  p-4
+                  mb-4
+                  bg-slate-50
+                "
             >
                 <p>{comment.content}</p>
 
-                <p className="text-sm text-gray-500 mt-1">
-                By{" "}
-                <Link
-                    href={`/users/${comment.user.username}`}
-                    className="underline"
-                >
-                    {comment.user.username}
-                </Link>
-                </p>
+                <div className="flex items-center justify-between bg-white border rounded-2xl p-4 mb-6">
+                  <div>
+                    <p className="text-sm text-gray-500">
+                      Recipe Author
+                    </p>
+
+                    <Link
+                      href={`/users/${recipe.user.username}`}
+                      className="font-semibold hover:text-amber-700"
+                    >
+                      @{recipe.user.username}
+                    </Link>
+                  </div>
+
+                  <Link
+                    href={`/users/${recipe.user.username}`}
+                    className="
+                      px-4
+                      py-2
+                      rounded-full
+                      bg-amber-100
+                      text-amber-700
+                      text-sm
+                      font-medium
+                    "
+                  >
+                    View Profile
+                  </Link>
+                </div>
             </div>
             ))
         )}
