@@ -6,6 +6,7 @@ import CommentForm from "@/components/CommentForm";
 import LikeButton from "@/components/LikeButton";
 import Link from "next/link";
 import Image from "next/image";
+import DeleteRecipeButton from "@/components/DeleteRecipeButton";
 
 type Props = {
   params: Promise<{
@@ -78,15 +79,33 @@ export default async function RecipePage({
         {recipe.description}
       </p>
 
-      <p className="text-gray-500">
-        By {" "}
-        <Link
+      <div className="mb-4">
+        <p className="text-gray-500">
+          By{" "}
+          <Link
             href={`/users/${recipe.user.username}`}
             className="underline"
-        >
+          >
             {recipe.user.username}
-        </Link>
-      </p>
+          </Link>
+        </p>
+
+        {session &&
+          Number(session.user.id) ===
+            recipe.userId && (
+            <div className="mt-4">
+              <Link
+                href={`/recipes/${recipe.slug}/edit`}
+                className="border px-3 py-2 rounded mr-2 inline-block"
+              >
+                Edit Recipe
+              </Link>
+              <DeleteRecipeButton
+                recipeId={recipe.id}
+              />
+            </div>
+          )}
+      </div>
       <LikeButton
         recipeId={recipe.id}
         likesCount={recipe.likes.length}
