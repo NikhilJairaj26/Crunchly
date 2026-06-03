@@ -18,36 +18,67 @@ export default async function DashboardPage() {
   });
 
   return (
-    <div className="max-w-2xl mx-auto p-6">
-      <div className="flex items-center justify-between mb-6">
-        <h1 className="text-3xl font-bold">
-          Recipe Feed
-        </h1>
+    <div className="max-w-7xl mx-auto px-6 py-8">
+      <div className="flex items-center justify-between mb-10">
+        <div>
+          <h1 className="text-4xl font-bold">
+            Explore Recipes
+          </h1>
+
+          <p className="text-gray-500 mt-2">
+            Discover recipes from the community
+          </p>
+        </div>
 
         <Link
           href="/recipes/new"
-          className="border rounded px-4 py-2"
+          className="
+            bg-amber-600
+            hover:bg-amber-700
+            text-white
+            px-5
+            py-3
+            rounded-full
+            font-medium
+            transition
+          "
         >
           Create Recipe
         </Link>
       </div>
 
-        {recipes.length === 0 ? (
-        <div className="text-center py-12">
-            <p>No recipes yet.</p>
+      {recipes.length === 0 ? (
+        <div className="text-center py-20">
+          <h2 className="text-2xl font-semibold">
+            No recipes yet
+          </h2>
+
+          <p className="text-gray-500 mt-2">
+            Be the first to share one.
+          </p>
         </div>
-        ) : (
-        recipes.map((recipe) => (
+      ) : (
+        <div
+          className="
+            grid
+            gap-8
+            sm:grid-cols-1
+            lg:grid-cols-2
+            xl:grid-cols-3
+          "
+        >
+          {recipes.map((recipe) => (
             <RecipeCard
-            key={recipe.id}
-            title={recipe.title}
-            description={recipe.description}
-            username={recipe.user.username}
-            slug={recipe.slug}
-            imageUrl={recipe.imageUrl}
+              key={recipe.id}
+              title={recipe.title}
+              description={recipe.description}
+              username={recipe.user.username}
+              slug={recipe.slug}
+              imageUrl={recipe.imageUrl}
             />
-        ))
-        )}
+          ))}
+        </div>
+      )}
     </div>
   );
 }
