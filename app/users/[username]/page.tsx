@@ -148,7 +148,10 @@ export default async function UserProfilePage({
                 </p>
               </div>
 
-              <div className="bg-slate-50 rounded-2xl p-4 text-center">
+              <Link
+                href={`/users/${user.username}/followers`}
+                className="bg-slate-50 rounded-2xl p-4 text-center hover:bg-slate-100 transition"
+              >
                 <p className="text-2xl font-bold">
                   {user.followers.length}
                 </p>
@@ -156,9 +159,12 @@ export default async function UserProfilePage({
                 <p className="text-sm text-gray-500">
                   Followers
                 </p>
-              </div>
+              </Link>
 
-              <div className="bg-slate-50 rounded-2xl p-4 text-center">
+              <Link
+                href={`/users/${user.username}/following`}
+                className="bg-slate-50 rounded-2xl p-4 text-center hover:bg-slate-100 transition"
+              >
                 <p className="text-2xl font-bold">
                   {user.following.length}
                 </p>
@@ -166,7 +172,7 @@ export default async function UserProfilePage({
                 <p className="text-sm text-gray-500">
                   Following
                 </p>
-              </div>
+              </Link>
 
             </div>
           </div>
