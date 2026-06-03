@@ -2,6 +2,7 @@ import Link from "next/link";
 
 import { getSession } from "@/lib/session";
 import LogoutButton from "./LogoutButton";
+import SearchBar from "./SearchBar";
 
 export default async function Navbar() {
   const session = await getSession();
@@ -13,6 +14,8 @@ export default async function Navbar() {
           Feed
         </Link>
 
+        <SearchBar />
+
         <Link href="/recipes/new">
           Create Recipe
         </Link>
@@ -23,6 +26,10 @@ export default async function Navbar() {
               href={`/users/${session.user.name}`}
             >
               My Profile
+            </Link>
+
+            <Link href="/profile/edit">
+              Edit Profile
             </Link>
 
             <LogoutButton />

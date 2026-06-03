@@ -1,4 +1,5 @@
 import Link from "next/link";
+import Image from "next/image";
 
 type RecipeCardProps = {
   title: string;
@@ -18,9 +19,11 @@ export default function RecipeCard({
   return (
     <div className="border rounded p-4 mb-4">
         {imageUrl && (
-        <img
+        <Image
             src={imageUrl}
             alt={title}
+            width={800}
+            height={400}
             className="w-full h-64 object-cover rounded mb-4"
         />
         )}

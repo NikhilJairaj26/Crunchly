@@ -1,6 +1,7 @@
 "use client";
 
 import { useState } from "react";
+import { useRouter } from "next/navigation";
 
 export default function CommentForm({
   recipeId,
@@ -9,6 +10,8 @@ export default function CommentForm({
 }) {
   const [content, setContent] = useState("");
   const [loading, setLoading] = useState(false);
+
+  const router = useRouter();
 
   async function submitComment(
     e: React.FormEvent
@@ -41,7 +44,7 @@ export default function CommentForm({
 
       setContent("");
 
-      window.location.reload();
+      router.refresh();
     } catch (error) {
       console.error(error);
     } finally {

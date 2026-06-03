@@ -5,6 +5,7 @@ import { notFound } from "next/navigation";
 import CommentForm from "@/components/CommentForm";
 import LikeButton from "@/components/LikeButton";
 import Link from "next/link";
+import Image from "next/image";
 
 type Props = {
   params: Promise<{
@@ -64,10 +65,13 @@ export default async function RecipePage({
         {recipe.title}
       </h1>
         {recipe.imageUrl && (
-        <img
+        <Image
             src={recipe.imageUrl}
             alt={recipe.title}
+            width={1200}
+            height={800}
             className="w-full h-96 object-cover rounded mb-6"
+            priority
         />
         )}
       <p className="mb-6">

@@ -1,6 +1,7 @@
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
 import RecipeCard from "@/components/RecipeCard";
+import Image from "next/image";
 
 type Props = {
   params: Promise<{
@@ -48,9 +49,27 @@ export default async function UserProfilePage({
 
   return (
     <div className="max-w-2xl mx-auto p-6">
-      <h1 className="text-3xl font-bold">
-        @{user.username}
-      </h1>
+      <div className="mb-6">
+        {user.avatarUrl && (
+          <Image
+            src={user.avatarUrl}
+            alt={user.username}
+            width={120}
+            height={120}
+            className="rounded-full mb-4 object-cover"
+          />
+        )}
+
+        <h1 className="text-3xl font-bold">
+          @{user.username}
+        </h1>
+
+        {user.bio && (
+          <p className="text-gray-600 mt-2">
+            {user.bio}
+          </p>
+        )}
+      </div>
 
       <div className="text-gray-500 mb-6 space-y-1">
         <p>
