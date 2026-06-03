@@ -1,22 +1,90 @@
-# Crunchly
+# CrunchLy
 
-AI-powered recipe sharing platform built with:
+A modern social platform for discovering, sharing, and saving recipes.
 
-- Next.js
-- TypeScript
-- Prisma
-- MySQL
-- NextAuth
-- Cloudinary
+Built with a scalable full-stack architecture using Next.js, TypeScript, Prisma, PostgreSQL, NextAuth, and Cloudinary.
+
+## Tech Stack
+
+### Frontend
+
+* Next.js 16 (App Router)
+* TypeScript
+* Tailwind CSS
+* shadcn/ui (planned)
+* Framer Motion (planned)
+* Lucide React (planned)
+
+### Backend
+
+* Next.js API Routes
+* Prisma ORM
+* PostgreSQL (Neon)
+
+### Authentication
+
+* NextAuth
+* Credentials Authentication
+* Email Verification (planned)
+* Password Reset (planned)
+* Google OAuth (planned)
+
+### Storage
+
+* Cloudinary
 
 ## Features
 
-- User Authentication
-- Recipe Sharing
-- Comments
-- Likes
-- AI Recipe Assistance
+### User Accounts
 
-## Status
+* User Registration
+* User Login
+* User Profiles
+* Avatar Uploads
+* Bio Editing
+* Follow / Unfollow Users
 
-🚧 In Development
+### Recipes
+
+* Create Recipes
+* Edit Recipes
+* View Recipe Details
+* Recipe Feed
+* Recipe Search
+
+### Social Features
+
+* Comments
+* Likes
+* Saved Recipes
+* Followers & Following
+
+### Planned Features
+
+* Notifications
+* Google Login
+* Email Verification
+* Forgot Password
+* AI Recipe Assistant
+* Recipe Collections
+* Recipe Recommendations
+* Recipe Reels
+
+## Infrastructure
+
+* PostgreSQL Database (Neon)
+* Cloudinary Media Storage
+* GitHub Version Control
+* Vercel Deployment (Upcoming)
+
+## Development Status
+
+🚧 Active Development
+
+Current focus:
+
+* Authentication UX Improvements
+* shadcn/ui Integration
+* Framer Motion Animations
+* Notification System
+* Production Deployment
