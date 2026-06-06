@@ -31,7 +31,7 @@ export default function LoginForm() {
     setLoading(false);
 
     if (result?.error) {
-      setError("Invalid email or password");
+      setError(result.error);
       return;
     }
 

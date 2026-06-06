@@ -7,7 +7,9 @@ import { prisma } from "@/lib/prisma";
 import { z } from "zod";
 
 const registerSchema = z.object({
-  email: z.email(),
+  email: z
+    .email()
+    .max(255),
 
   username: z
     .string()
@@ -17,13 +19,18 @@ const registerSchema = z.object({
 
   password: z
     .string()
-    .min(8),
+    .min(8)
+    .max(100),
 });
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
+    body.email =
+      body.email?.trim().toLowerCase();
 
+    body.username =
+      body.username?.trim();
     const validation =
       registerSchema.safeParse(body);
 

@@ -78,6 +78,7 @@ export default function RegisterForm() {
 
       <input
         type="text"
+        minLength={3}
         value={username}
         onChange={(e) =>
           setUsername(e.target.value)
@@ -89,6 +90,7 @@ export default function RegisterForm() {
 
       <input
         type="password"
+        minLength={8}
         value={password}
         onChange={(e) =>
           setPassword(e.target.value)
