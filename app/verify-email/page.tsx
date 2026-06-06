@@ -14,6 +14,10 @@ export default function VerifyEmailPage() {
   >("loading");
 
   useEffect(() => {
+    if (!token) {
+      return;
+    }
+
     async function verify() {
       try {
         const response = await fetch(
@@ -41,11 +45,7 @@ export default function VerifyEmailPage() {
       }
     }
 
-    if (token) {
-      verify();
-    } else {
-      setStatus("error");
-    }
+    verify();
   }, [token]);
 
   return (

@@ -103,7 +103,7 @@ export default function LoginForm() {
           href="/register"
           className="text-amber-700 hover:underline"
         >
-          Don't have an account? Register
+          Don&apos;t have an account? Register
         </Link>
       </div>
 
