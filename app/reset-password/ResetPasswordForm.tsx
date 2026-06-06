@@ -1,20 +1,32 @@
 "use client";
 
-import { useSearchParams } from "next/navigation";
 import { useState } from "react";
 import { useRouter } from "next/navigation";
+import { useSearchParams } from "next/navigation";
 
 export default function ResetPasswordForm() {
-  const searchParams = useSearchParams();
   const router = useRouter();
+  const searchParams =
+    useSearchParams();
 
-  const token = searchParams.get("token");
+  const token =
+    searchParams.get("token");
 
   const [password, setPassword] =
     useState("");
 
-  const [confirmPassword, setConfirmPassword] =
-    useState("");
+  const [
+    confirmPassword,
+    setConfirmPassword,
+  ] = useState("");
+
+  const [showPassword, setShowPassword] =
+    useState(false);
+
+  const [
+    showConfirmPassword,
+    setShowConfirmPassword,
+  ] = useState(false);
 
   const [loading, setLoading] =
     useState(false);
@@ -22,13 +34,20 @@ export default function ResetPasswordForm() {
   const [success, setSuccess] =
     useState(false);
 
+  const [error, setError] =
+    useState("");
+
   async function handleSubmit(
     e: React.FormEvent
   ) {
     e.preventDefault();
 
+    setError("");
+
     if (password !== confirmPassword) {
-      alert("Passwords do not match");
+      setError(
+        "Passwords do not match"
+      );
       return;
     }
 
@@ -50,15 +69,14 @@ export default function ResetPasswordForm() {
         }
       );
 
-      if (!response.ok) {
-        const data =
-          await response.json();
+      const data =
+        await response.json();
 
-        alert(
-          data.error ??
+      if (!response.ok) {
+        setError(
+          data.error ||
             "Password reset failed"
         );
-
         return;
       }
 
@@ -67,8 +85,10 @@ export default function ResetPasswordForm() {
       setTimeout(() => {
         router.push("/login");
       }, 2500);
-    } catch (error) {
-      console.error(error);
+    } catch {
+      setError(
+        "Something went wrong"
+      );
     } finally {
       setLoading(false);
     }
@@ -76,71 +96,197 @@ export default function ResetPasswordForm() {
 
   if (success) {
     return (
-      <div className="max-w-md mx-auto py-20 px-6 text-center">
-        <h1 className="text-3xl font-bold text-green-600">
-          Password Updated
-        </h1>
+      <div className="min-h-screen bg-gray-50 flex items-center justify-center px-6">
+        <div className="bg-white rounded-3xl p-10 shadow-sm text-center max-w-md w-full">
+          <div className="text-6xl mb-4">
+            ✅
+          </div>
 
-        <p className="mt-4">
-          Redirecting to login...
-        </p>
+          <h1 className="text-3xl font-bold text-green-600">
+            Password Updated
+          </h1>
+
+          <p className="mt-4 text-gray-500">
+            Redirecting to login...
+          </p>
+        </div>
       </div>
     );
   }
 
   return (
-    <div className="max-w-md mx-auto py-20 px-6">
-      <h1 className="text-4xl font-bold mb-2">
-        Reset Password
-      </h1>
+    <div className="min-h-screen bg-gray-50 flex items-center justify-center px-6">
+      <div className="bg-white rounded-3xl p-8 shadow-sm w-full max-w-md">
+        <div className="text-center mb-8">
+          <div className="text-5xl mb-4">
+            🔑
+          </div>
 
-      <p className="text-gray-500 mb-8">
-        Choose a new password.
-      </p>
+          <h1 className="text-4xl font-bold">
+            Reset Password
+          </h1>
 
-      <form
-        onSubmit={handleSubmit}
-        className="space-y-4"
-      >
-        <input
-          type="password"
-          required
-          value={password}
-          onChange={(e) =>
-            setPassword(e.target.value)
-          }
-          placeholder="New Password"
-          className="w-full border rounded-xl p-3"
-        />
+          <p className="text-gray-500 mt-3">
+            Choose a new secure
+            password.
+          </p>
+        </div>
 
-        <input
-          type="password"
-          required
-          value={confirmPassword}
-          onChange={(e) =>
-            setConfirmPassword(
-              e.target.value
-            )
-          }
-          placeholder="Confirm Password"
-          className="w-full border rounded-xl p-3"
-        />
-
-        <button
-          disabled={loading}
-          className="
-            w-full
-            bg-amber-600
-            text-white
-            py-3
-            rounded-xl
-          "
+        <form
+          onSubmit={handleSubmit}
+          className="space-y-4"
         >
-          {loading
-            ? "Updating..."
-            : "Update Password"}
-        </button>
-      </form>
+          <div className="relative">
+            <input
+              type={
+                showPassword
+                  ? "text"
+                  : "password"
+              }
+              value={password}
+              onChange={(e) =>
+                setPassword(
+                  e.target.value
+                )
+              }
+              placeholder="New Password"
+              className="
+                w-full
+                border
+                rounded-xl
+                px-4
+                py-3
+                pr-20
+                focus:outline-none
+                focus:ring-2
+                focus:ring-amber-500
+              "
+              required
+            />
+
+            <button
+              type="button"
+              onClick={() =>
+                setShowPassword(
+                  !showPassword
+                )
+              }
+              className="
+                absolute
+                right-3
+                top-1/2
+                -translate-y-1/2
+                text-sm
+                text-gray-500
+              "
+            >
+              {showPassword
+                ? "Hide"
+                : "Show"}
+            </button>
+          </div>
+
+          <div className="relative">
+            <input
+              type={
+                showConfirmPassword
+                  ? "text"
+                  : "password"
+              }
+              value={confirmPassword}
+              onChange={(e) =>
+                setConfirmPassword(
+                  e.target.value
+                )
+              }
+              placeholder="Confirm Password"
+              className="
+                w-full
+                border
+                rounded-xl
+                px-4
+                py-3
+                pr-20
+                focus:outline-none
+                focus:ring-2
+                focus:ring-amber-500
+              "
+              required
+            />
+
+            <button
+              type="button"
+              onClick={() =>
+                setShowConfirmPassword(
+                  !showConfirmPassword
+                )
+              }
+              className="
+                absolute
+                right-3
+                top-1/2
+                -translate-y-1/2
+                text-sm
+                text-gray-500
+              "
+            >
+              {showConfirmPassword
+                ? "Hide"
+                : "Show"}
+            </button>
+          </div>
+
+          {confirmPassword &&
+            password ===
+              confirmPassword && (
+              <p className="text-sm text-green-600">
+                Passwords match
+              </p>
+            )}
+
+          {confirmPassword &&
+            password !==
+              confirmPassword && (
+              <p className="text-sm text-red-500">
+                Passwords do not match
+              </p>
+            )}
+
+          {error && (
+            <div
+              className="
+                bg-red-50
+                border
+                border-red-200
+                text-red-600
+                rounded-xl
+                p-3
+                text-sm
+              "
+            >
+              {error}
+            </div>
+          )}
+
+          <button
+            disabled={loading}
+            className="
+              w-full
+              bg-amber-600
+              hover:bg-amber-700
+              text-white
+              py-3
+              rounded-xl
+              transition
+              disabled:opacity-50
+            "
+          >
+            {loading
+              ? "Updating..."
+              : "Update Password"}
+          </button>
+        </form>
+      </div>
     </div>
   );
 }
