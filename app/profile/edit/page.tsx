@@ -3,7 +3,7 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 
-import ProfileForm from "@/components/ProfileForm";
+import ProfileForm from "@/app/profile/ProfileForm";
 
 export default async function EditProfilePage() {
   const session = await getSession();

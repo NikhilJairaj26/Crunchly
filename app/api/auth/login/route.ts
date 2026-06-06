@@ -40,6 +40,18 @@ export async function POST(req: Request) {
       );
     }
 
+    if (!user.password) {
+      return NextResponse.json(
+        {
+          error:
+            "This account uses Google Sign-In. Please continue with Google.",
+        },
+        {
+          status: 401,
+        }
+      );
+    }
+
     const passwordMatch = await bcrypt.compare(
       password,
       user.password

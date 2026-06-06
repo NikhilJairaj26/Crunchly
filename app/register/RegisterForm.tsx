@@ -2,21 +2,14 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { signIn } from "next-auth/react";
 
 export default function RegisterForm() {
-  const [email, setEmail] =
+  const [email, setEmail] = useState("");
+  const [username, setUsername] = useState("");
+  const [password, setPassword] = useState("");
+  const [confirmPassword, setConfirmPassword] =
     useState("");
-
-  const [username, setUsername] =
-    useState("");
-
-  const [password, setPassword] =
-    useState("");
-
-  const [
-    confirmPassword,
-    setConfirmPassword,
-  ] = useState("");
 
   const [showPassword, setShowPassword] =
     useState(false);
@@ -34,6 +27,20 @@ export default function RegisterForm() {
 
   const [success, setSuccess] =
     useState(false);
+
+  function getPasswordStrength() {
+    if (!password) return "";
+
+    if (password.length < 8) {
+      return "Weak password";
+    }
+
+    if (password.length < 12) {
+      return "Good password";
+    }
+
+    return "Strong password";
+  }
 
   async function handleSubmit(
     e: React.FormEvent<HTMLFormElement>
@@ -59,8 +66,10 @@ export default function RegisterForm() {
               "application/json",
           },
           body: JSON.stringify({
-            email,
-            username,
+            email: email
+              .trim()
+              .toLowerCase(),
+            username: username.trim(),
             password,
           }),
         }
@@ -90,27 +99,27 @@ export default function RegisterForm() {
 
   if (success) {
     return (
-      <div className="bg-white border rounded-3xl shadow-sm p-8">
+      <div className="bg-white rounded-3xl p-10">
         <div className="text-center">
-          <div className="text-5xl mb-4">
+          <div className="text-6xl mb-6">
             📧
           </div>
 
-          <h1 className="text-3xl font-bold mb-3">
+          <h1 className="text-4xl font-bold mb-4">
             Check Your Email
           </h1>
 
           <p className="text-gray-600">
-            Verification email sent to
+            We sent a verification link to
           </p>
 
-          <p className="font-semibold mt-2 mb-6">
+          <p className="font-semibold text-lg mt-2">
             {email}
           </p>
 
-          <p className="text-gray-500 mb-8">
-            Verify your account before
-            logging in.
+          <p className="text-gray-500 mt-6">
+            Verify your email address
+            before logging in.
           </p>
 
           <Link
@@ -119,10 +128,11 @@ export default function RegisterForm() {
               inline-flex
               items-center
               justify-center
+              mt-8
               bg-amber-600
               hover:bg-amber-700
               text-white
-              px-6
+              px-8
               py-3
               rounded-xl
               transition
@@ -136,36 +146,39 @@ export default function RegisterForm() {
   }
 
   return (
-    <div className="bg-white border rounded-3xl shadow-sm p-8">
-      <div className="mb-8 text-center">
-        <h1 className="text-4xl font-bold">
-          Create Account
+    <div className="bg-white rounded-3xl p-8">
+      <div className="mb-10 text-center">
+        <h1 className="text-5xl font-bold tracking-tight">
+          Join CrunchLy
         </h1>
 
         <p className="text-gray-500 mt-3">
-          Share your taste with the world.
+          Discover recipes. Share creations.
         </p>
       </div>
 
       <button
         type="button"
-        disabled
+        onClick={() =>
+          signIn("google", {
+            callbackUrl: "/dashboard",
+          })
+        }
         className="
           w-full
           border
+          border-gray-200
           rounded-xl
           py-3
           font-medium
-          bg-gray-50
-          text-gray-400
-          cursor-not-allowed
+          hover:bg-gray-50
+          transition
         "
       >
         Continue with Google
-        (Coming Soon)
       </button>
 
-      <div className="relative my-6">
+      <div className="relative my-8">
         <div className="border-t" />
 
         <span
@@ -242,8 +255,8 @@ export default function RegisterForm() {
           />
 
           <p className="text-xs text-gray-500 mt-2">
-            3-30 characters. Letters,
-            numbers and underscore only.
+            Letters, numbers and
+            underscores only.
           </p>
         </div>
 
@@ -302,9 +315,11 @@ export default function RegisterForm() {
             </button>
           </div>
 
-          <p className="text-xs text-gray-500 mt-2">
-            Minimum 8 characters.
-          </p>
+          {password && (
+            <p className="text-xs text-gray-500 mt-2">
+              {getPasswordStrength()}
+            </p>
+          )}
         </div>
 
         <div>
@@ -361,6 +376,22 @@ export default function RegisterForm() {
                 : "Show"}
             </button>
           </div>
+
+          {confirmPassword &&
+            password ===
+              confirmPassword && (
+              <p className="text-sm text-green-600 mt-2">
+                Passwords match
+              </p>
+            )}
+
+          {confirmPassword &&
+            password !==
+              confirmPassword && (
+              <p className="text-sm text-red-500 mt-2">
+                Passwords do not match
+              </p>
+            )}
         </div>
 
         {error && (
@@ -407,7 +438,7 @@ export default function RegisterForm() {
         </p>
       </div>
 
-      <div className="mt-6 text-center">
+      <div className="mt-8 text-center">
         <p className="text-gray-600">
           Already have an account?
         </p>

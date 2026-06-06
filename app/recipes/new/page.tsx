@@ -1,4 +1,4 @@
-import RecipeForm from "@/components/RecipeForm";
+import RecipeForm from "@/app/recipes/RecipeForm";
 import { getSession } from "@/lib/session";
 import { redirect } from "next/navigation";
 

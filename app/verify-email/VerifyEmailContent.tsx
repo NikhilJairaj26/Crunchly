@@ -21,8 +21,7 @@ export default function VerifyEmailContent() {
           {
             method: "POST",
             headers: {
-              "Content-Type":
-                "application/json",
+              "Content-Type": "application/json",
             },
             body: JSON.stringify({
               token,
@@ -46,60 +45,145 @@ export default function VerifyEmailContent() {
     }
   }, [token]);
 
-  if (!token) {
-    return (
-      <div className="max-w-xl mx-auto py-24 px-6 text-center">
-        <h1 className="text-3xl font-bold text-red-600">
-          Verification Failed
-        </h1>
-
-        <p className="mt-4">
-          Invalid verification link.
-        </p>
-      </div>
-    );
-  }
-
   return (
-    <div className="max-w-xl mx-auto py-24 px-6 text-center">
-      {status === "loading" && (
-        <>
-          <h1 className="text-3xl font-bold">
-            Verifying Email...
-          </h1>
-        </>
-      )}
+    <div className="min-h-screen flex items-center justify-center px-6">
+      <div className="w-full max-w-md bg-white rounded-3xl p-10 shadow-sm">
+        {!token && (
+          <div className="text-center">
+            <div className="text-6xl mb-6">
+              ⚠️
+            </div>
 
-      {status === "success" && (
-        <>
-          <h1 className="text-3xl font-bold text-green-600">
-            Email Verified
-          </h1>
+            <h1 className="text-4xl font-bold mb-4">
+              Verification Failed
+            </h1>
 
-          <p className="mt-4">
-            Your account has been verified.
-          </p>
+            <p className="text-gray-600 mb-8">
+              Invalid verification link.
+            </p>
 
-          <Link
-            href="/login"
-            className="inline-block mt-6 bg-amber-600 text-white px-6 py-3 rounded"
-          >
-            Login
-          </Link>
-        </>
-      )}
+            <Link
+              href="/register"
+              className="
+                inline-flex
+                items-center
+                justify-center
+                bg-amber-600
+                hover:bg-amber-700
+                text-white
+                px-6
+                py-3
+                rounded-xl
+                transition
+              "
+            >
+              Back To Register
+            </Link>
+          </div>
+        )}
 
-      {status === "error" && (
-        <>
-          <h1 className="text-3xl font-bold text-red-600">
-            Verification Failed
-          </h1>
+        {token && status === "loading" && (
+          <div className="text-center">
+            <div className="text-6xl mb-6">
+              🍜
+            </div>
 
-          <p className="mt-4">
-            Invalid or expired token.
-          </p>
-        </>
-      )}
+            <h1 className="text-4xl font-bold mb-4">
+              Verifying Email
+            </h1>
+
+            <p className="text-gray-600">
+              We're confirming your email
+              address...
+            </p>
+          </div>
+        )}
+
+        {token && status === "success" && (
+          <div className="text-center">
+            <div className="text-6xl mb-6">
+              ✅
+            </div>
+
+            <h1 className="text-4xl font-bold mb-4">
+              Email Verified
+            </h1>
+
+            <p className="text-gray-600">
+              Welcome to CrunchLy.
+            </p>
+
+            <p className="text-gray-500 mt-2 mb-8">
+              Your account is now active and
+              ready to use.
+            </p>
+
+            <Link
+              href="/login"
+              className="
+                inline-flex
+                items-center
+                justify-center
+                bg-amber-600
+                hover:bg-amber-700
+                text-white
+                px-8
+                py-3
+                rounded-xl
+                transition
+              "
+            >
+              Go To Login
+            </Link>
+          </div>
+        )}
+
+        {token && status === "error" && (
+          <div className="text-center">
+            <div className="text-6xl mb-6">
+              ⚠️
+            </div>
+
+            <h1 className="text-4xl font-bold mb-4">
+              Verification Failed
+            </h1>
+
+            <p className="text-gray-600 mb-8">
+              This verification link may have
+              expired or already been used.
+            </p>
+
+            <div className="flex flex-col gap-3">
+              <Link
+                href="/register"
+                className="
+                  bg-amber-600
+                  hover:bg-amber-700
+                  text-white
+                  py-3
+                  rounded-xl
+                  transition
+                "
+              >
+                Back To Register
+              </Link>
+
+              <Link
+                href="/login"
+                className="
+                  border
+                  hover:bg-gray-50
+                  py-3
+                  rounded-xl
+                  transition
+                "
+              >
+                Back To Login
+              </Link>
+            </div>
+          </div>
+        )}
+      </div>
     </div>
   );
 }
