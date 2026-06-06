@@ -3,8 +3,6 @@
 import { useState } from "react";
 import { useRouter } from "next/navigation";
 
-import { signIn } from "next-auth/react";
-
 export default function RegisterForm() {
   const router = useRouter();
 
@@ -14,81 +12,53 @@ export default function RegisterForm() {
 
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState("");
-    async function handleSubmit(
+
+  async function handleSubmit(
     e: React.FormEvent<HTMLFormElement>
-    ) {
+  ) {
     e.preventDefault();
 
     setLoading(true);
     setError("");
 
     try {
-        const response = await fetch(
+      const response = await fetch(
         "/api/auth/register",
         {
-            method: "POST",
-            headers: {
+          method: "POST",
+          headers: {
             "Content-Type": "application/json",
-            },
-            body: JSON.stringify({
+          },
+          body: JSON.stringify({
             email,
             username,
             password,
-            }),
+          }),
         }
-        );
+      );
 
-        const data = await response.json();
+      const data = await response.json();
 
-        if (!response.ok) {
-        setError(data.error || "Registration failed");
-        setLoading(false);
-        return;
-        }
-
-        // Auto login immediately after successful registration
-        await new Promise((resolve) =>
-        setTimeout(resolve, 500)
-        );
-
-        const loginResult = await signIn("credentials", {
-        email,
-        password,
-        redirect: false,
-        });
-
-        console.log(loginResult);
-
-        if (!loginResult || loginResult.error) {
+      if (!response.ok) {
         setError(
-            `Account created but auto-login failed: ${
-            loginResult?.error ?? "Unknown error"
-            }`
+          data.error || "Registration failed"
         );
         return;
-        }
+      }
 
-        router.replace("/dashboard");
-        router.refresh();
+      alert(
+        "Account created successfully. Please check your email and verify your account."
+      );
 
-        if (loginResult?.error) {
-        setError(
-            "Account created but login failed. Please login manually."
-        );
-        setLoading(false);
-        return;
-        }
-
-        router.push("/dashboard");
-        router.refresh();
+      router.push("/login");
     } catch (error) {
-        console.error(error);
+      console.error(error);
 
-        setError("Something went wrong");
+      setError("Something went wrong");
     } finally {
-        setLoading(false);
+      setLoading(false);
     }
-    }
+  }
 
   return (
     <form
@@ -96,21 +66,25 @@ export default function RegisterForm() {
       className="space-y-4"
     >
       <input
+        type="email"
         value={email}
         onChange={(e) =>
           setEmail(e.target.value)
         }
         placeholder="Email"
         className="w-full border p-3 rounded"
+        required
       />
 
       <input
+        type="text"
         value={username}
         onChange={(e) =>
           setUsername(e.target.value)
         }
         placeholder="Username"
         className="w-full border p-3 rounded"
+        required
       />
 
       <input
@@ -121,13 +95,23 @@ export default function RegisterForm() {
         }
         placeholder="Password"
         className="w-full border p-3 rounded"
+        required
       />
 
+      {error && (
+        <p className="text-red-500 text-sm">
+          {error}
+        </p>
+      )}
+
       <button
+        type="submit"
         disabled={loading}
         className="w-full bg-amber-600 text-white p-3 rounded"
       >
-        {loading ? "Creating..." : "Create Account"}
+        {loading
+          ? "Creating Account..."
+          : "Create Account"}
       </button>
     </form>
   );

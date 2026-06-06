@@ -1,5 +1,7 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
+import { generateVerificationToken } from "@/lib/auth-utils";
+import { sendVerificationEmail } from "@/lib/sendVerificationEmail";
 
 import { prisma } from "@/lib/prisma";
 
@@ -34,17 +36,29 @@ export async function POST(req: Request) {
 
     const hashedPassword = await bcrypt.hash(password, 10);
 
+    const verifyToken = generateVerificationToken();
+
     const user = await prisma.user.create({
       data: {
         email,
         username,
         password: hashedPassword,
+
+        emailVerified: false,
+        verifyToken,
       },
     });
 
+    await sendVerificationEmail(
+      email,
+      username,
+      verifyToken
+    );
+
     return NextResponse.json(
       {
-        message: "User created successfully",
+        message:
+          "Account created. Please verify your email.",
         user: {
           id: user.id,
           email: user.email,

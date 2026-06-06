@@ -1,0 +1,85 @@
+import { NextResponse } from "next/server";
+
+import { prisma } from "@/lib/prisma";
+
+import {
+  generateResetToken,
+} from "@/lib/auth-utils";
+
+import {
+  sendPasswordResetEmail,
+} from "@/lib/sendPasswordResetEmail";
+
+export async function POST(
+  req: Request
+) {
+  try {
+    const { email } =
+      await req.json();
+
+    if (!email) {
+      return NextResponse.json(
+        {
+          error: "Email is required",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    const user =
+      await prisma.user.findUnique({
+        where: {
+          email,
+        },
+      });
+
+    if (!user) {
+      return NextResponse.json({
+        success: true,
+      });
+    }
+
+    const resetToken =
+      generateResetToken();
+
+    const resetTokenExpiry =
+      new Date(
+        Date.now() +
+          1000 * 60 * 60
+      );
+
+    await prisma.user.update({
+      where: {
+        id: user.id,
+      },
+      data: {
+        resetToken,
+        resetTokenExpiry,
+      },
+    });
+
+    await sendPasswordResetEmail(
+      user.email,
+      user.username,
+      resetToken
+    );
+
+    return NextResponse.json({
+      success: true,
+    });
+  } catch (error) {
+    console.error(error);
+
+    return NextResponse.json(
+      {
+        error:
+          "Something went wrong",
+      },
+      {
+        status: 500,
+      }
+    );
+  }
+}

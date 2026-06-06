@@ -32,6 +32,12 @@ export const authOptions: AuthOptions = {
         if (!user) {
           return null;
         }
+        
+        if (!user.emailVerified) {
+          throw new Error(
+            "Please verify your email before logging in."
+          );
+        }
 
         const isValid = await bcrypt.compare(
           credentials.password,

@@ -1200,3 +1200,257 @@ Tasks:
 8. AI Features
 9. Mobile Apps
 10. Monetization
+
+
+---
+
+# June 4, 2026 Authentication & Infrastructure Update
+
+## Infrastructure Completed Today
+
+### Account & Ownership
+
+Completed:
+
+* Created dedicated CrunchLy Gmail account
+* Enabled 2FA on CrunchLy-owned accounts
+* Moved Cloudinary ownership and management to CrunchLy account
+* GitHub remains the primary source-control repository
+* Domain has not yet been purchased
+* Vercel deployment remains in progress
+
+### Email Infrastructure
+
+Status: Partially Implemented
+
+Completed:
+
+* Resend account created and configured
+* Resend successfully sending emails
+* Verification email infrastructure implemented
+* Registration now generates verification tokens
+* Registration now sends verification emails through Resend
+
+Implemented Files:
+
+* lib/auth-utils.ts
+* lib/sendVerificationEmail.ts
+* lib/email/verify-email.ts
+
+Current Status:
+
+* Email delivery verified working
+* Verification completion flow not yet finished
+
+---
+
+# Prisma Migration History
+
+## Migration Strategy Update
+
+Completed:
+
+CrunchLy has been migrated from a Prisma `db push` workflow to a proper Prisma Migrate workflow.
+
+Benefits:
+
+* Versioned schema changes
+* Safer production deployments
+* Rollback-friendly workflow
+* Better team collaboration
+* Production-ready database evolution
+
+### Applied Migrations
+
+```txt
+20260604073234_init
+20260604073531_add_email_verification
+```
+
+---
+
+# Authentication Database Updates
+
+## User Model Additions
+
+Implemented:
+
+```prisma
+emailVerified Boolean @default(false)
+
+verifyToken String? @unique
+```
+
+Purpose:
+
+### emailVerified
+
+Used to determine whether a user has verified ownership of their email address.
+
+### verifyToken
+
+Stores a unique email verification token used during the verification process.
+
+---
+
+## Recommended Next Schema Update
+
+Planned:
+
+```prisma
+resetToken String? @unique
+
+resetTokenExpiry DateTime?
+```
+
+Suggested Migration Name:
+
+```txt
+add_password_reset
+```
+
+---
+
+# Authentication Progress Tracker
+
+## Phase 13.5 — Authentication & Security
+
+Status:
+
+🚧 In Progress
+
+### Completed
+
+* Verification database fields
+* Verification token generation
+* Verification email sending
+* Resend integration
+* Prisma migration workflow
+* Dedicated CrunchLy Gmail setup
+* 2FA enabled on CrunchLy accounts
+* Cloudinary ownership transferred to CrunchLy account
+
+### Remaining
+
+* Verification API route
+* Verification page
+* Mark emailVerified=true
+* Clear verifyToken
+* Block unverified login
+* Resend verification email
+* Forgot password flow
+* Reset password flow
+* Profile settings expansion
+* Account deletion
+* Security audit
+
+### Current Phase
+
+Phase 13.5 — Authentication & Security
+
+### Next Implementation Order
+
+1. Verification API route
+2. Verification page
+3. Mark emailVerified=true
+4. Clear verifyToken
+5. Block login if unverified
+6. Resend verification email
+7. Forgot password schema
+8. Forgot password email
+9. Reset password page
+10. Reset password API
+11. Profile settings expansion
+12. Account deletion
+13. Security audit
+14. Vercel deployment
+
+### Suggested Branches
+
+```txt
+feat/email-verification
+feat/resend-verification
+feat/password-reset
+feat/profile-settings
+feat/account-deletion
+chore/security-audit
+chore/vercel-deployment
+```
+
+---
+
+# Authentication Roadmap Expansion
+
+## Email Verification
+
+Completed:
+
+* Verification schema fields
+* Verification token generation
+* Verification email templates
+* Verification email delivery
+* Resend integration
+
+Remaining:
+
+* Verification API route
+* Verification success/failure page
+* Token validation
+* Mark emailVerified=true
+* Clear verifyToken after verification
+* Prevent duplicate verification
+
+---
+
+## Login Protection
+
+Planned:
+
+* Block login for unverified users
+* Display verification-required messaging
+* Allow verification resend
+
+---
+
+## Forgot Password
+
+Not Started
+
+Planned:
+
+* Password reset schema
+* Reset token generation
+* Reset token expiry
+* Reset email template
+* Reset page
+* Reset API route
+
+---
+
+## Profile Settings Expansion
+
+Not Started
+
+Planned:
+
+* Change username
+* Change email
+* Change password
+* Avatar management
+* Privacy settings
+* Security settings
+
+---
+
+## Account Deletion
+
+Not Started
+
+Planned:
+
+* Account deletion confirmation
+* Password confirmation
+* Soft delete strategy evaluation
+* Related content cleanup
+
+---
