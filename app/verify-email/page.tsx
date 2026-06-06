@@ -1,93 +1,17 @@
-"use client";
+import { Suspense } from "react";
 
-import { useEffect, useState } from "react";
-import { useSearchParams } from "next/navigation";
-import Link from "next/link";
+import VerifyEmailContent from "./VerifyEmailContent";
 
 export default function VerifyEmailPage() {
-  const searchParams = useSearchParams();
-
-  const token = searchParams.get("token");
-
-  const [status, setStatus] = useState<
-    "loading" | "success" | "error"
-  >("loading");
-
-  useEffect(() => {
-    if (!token) {
-      return;
-    }
-
-    async function verify() {
-      try {
-        const response = await fetch(
-          "/api/auth/verify-email",
-          {
-            method: "POST",
-            headers: {
-              "Content-Type":
-                "application/json",
-            },
-            body: JSON.stringify({
-              token,
-            }),
-          }
-        );
-
-        if (!response.ok) {
-          setStatus("error");
-          return;
-        }
-
-        setStatus("success");
-      } catch {
-        setStatus("error");
-      }
-    }
-
-    verify();
-  }, [token]);
-
   return (
-    <div className="max-w-xl mx-auto py-24 px-6 text-center">
-      {status === "loading" && (
-        <>
-          <h1 className="text-3xl font-bold">
-            Verifying Email...
-          </h1>
-        </>
-      )}
-
-      {status === "success" && (
-        <>
-          <h1 className="text-3xl font-bold text-green-600">
-            Email Verified
-          </h1>
-
-          <p className="mt-4">
-            Your account has been verified.
-          </p>
-
-          <Link
-            href="/login"
-            className="inline-block mt-6 bg-amber-600 text-white px-6 py-3 rounded"
-          >
-            Login
-          </Link>
-        </>
-      )}
-
-      {status === "error" && (
-        <>
-          <h1 className="text-3xl font-bold text-red-600">
-            Verification Failed
-          </h1>
-
-          <p className="mt-4">
-            Invalid or expired token.
-          </p>
-        </>
-      )}
-    </div>
+    <Suspense
+      fallback={
+        <div className="max-w-xl mx-auto py-24 px-6 text-center">
+          Loading...
+        </div>
+      }
+    >
+      <VerifyEmailContent />
+    </Suspense>
   );
 }

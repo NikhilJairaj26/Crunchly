@@ -4,19 +4,45 @@ import { generateVerificationToken } from "@/lib/auth-utils";
 import { sendVerificationEmail } from "@/lib/sendVerificationEmail";
 
 import { prisma } from "@/lib/prisma";
+import { z } from "zod";
+
+const registerSchema = z.object({
+  email: z.email(),
+
+  username: z
+    .string()
+    .min(3)
+    .max(30)
+    .regex(/^[a-zA-Z0-9_]+$/),
+
+  password: z
+    .string()
+    .min(8),
+});
 
 export async function POST(req: Request) {
   try {
     const body = await req.json();
 
-    const { email, username, password } = body;
+    const validation =
+      registerSchema.safeParse(body);
 
-    if (!email || !username || !password) {
+    if (!validation.success) {
       return NextResponse.json(
-        { error: "All fields are required" },
-        { status: 400 }
+        {
+          error: "Invalid input",
+        },
+        {
+          status: 400,
+        }
       );
     }
+
+    const {
+      email,
+      username,
+      password,
+    } = validation.data;
 
     const existingUser = await prisma.user.findFirst({
       where: {

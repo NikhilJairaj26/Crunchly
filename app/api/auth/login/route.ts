@@ -28,6 +28,17 @@ export async function POST(req: Request) {
         { status: 401 }
       );
     }
+    if (!user.emailVerified) {
+      return NextResponse.json(
+        {
+          error:
+            "Please verify your email before logging in",
+        },
+        {
+          status: 403,
+        }
+      );
+    }
 
     const passwordMatch = await bcrypt.compare(
       password,

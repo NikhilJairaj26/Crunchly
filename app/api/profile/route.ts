@@ -21,6 +21,22 @@ export async function PATCH(req: Request) {
       avatarUrl,
     } = body;
 
+    if (
+      bio &&
+      typeof bio === "string" &&
+      bio.length > 500
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Bio cannot exceed 500 characters",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+    
     const user = await prisma.user.update({
       where: {
         id: Number(session.user.id),
