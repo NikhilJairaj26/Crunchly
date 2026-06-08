@@ -93,7 +93,7 @@ export default function VerifyEmailContent() {
             </h1>
 
             <p className="text-gray-600">
-              We're confirming your email
+              We&apos;ve confirming your email
               address...
             </p>
           </div>

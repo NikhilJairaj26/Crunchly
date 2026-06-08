@@ -44,9 +44,31 @@ export default function FollowButton({
   return (
     <button
       onClick={toggleFollow}
-      className="border rounded px-4 py-2 mt-4"
+      disabled={loading}
+      className={
+        following
+          ? `
+            bg-slate-100
+            text-slate-700
+            px-5
+            py-2.5
+            rounded-full
+            font-medium
+          `
+          : `
+            bg-amber-600
+            hover:bg-amber-700
+            text-white
+            px-5
+            py-2.5
+            rounded-full
+            font-medium
+          `
+      }
     >
-      {following
+      {loading
+        ? "..."
+        : following
         ? "Following"
         : "Follow"}
     </button>

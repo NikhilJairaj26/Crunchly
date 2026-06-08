@@ -4,6 +4,21 @@ import { getSession } from "@/lib/session";
 
 import LogoutButton from "./LogoutButton";
 import SearchBar from "./SearchBar";
+import {
+  Sheet,
+  SheetContent,
+  SheetTrigger,
+} from "@/components/ui/sheet";
+
+import { Separator } from "@/components/ui/separator";
+
+import {
+  Menu,
+  User,
+  Bookmark,
+  Settings,
+  LogOut,
+} from "lucide-react";
 
 export default async function Navbar() {
   const session = await getSession();
@@ -33,37 +48,86 @@ export default async function Navbar() {
         </div>
 
         {session ? (
-          <div className="flex items-center gap-4">
+          <div className="flex items-center gap-3">
 
             <Link
               href="/recipes/new"
-              className="bg-amber-600 hover:bg-amber-700 text-white px-5 py-2 rounded-full text-sm font-medium transition"
+              className="
+                bg-amber-600
+                hover:bg-amber-700
+                text-white
+                px-5
+                py-2
+                rounded-full
+                text-sm
+                font-medium
+              "
             >
               Create Recipe
             </Link>
 
-            <Link
-              href={`/users/${session.user.name}`}
-              className="text-sm hover:text-amber-700"
-            >
-              My Profile
-            </Link>
+            <Sheet>
 
-            <Link
-              href="/saved"
-              className="text-sm hover:underline"
-            >
-              Saved
-            </Link>
+              <SheetTrigger asChild>
 
-            <Link
-              href="/profile/edit"
-              className="text-sm hover:text-amber-700"
-            >
-              Edit Profile
-            </Link>
+                <button
+                  className="
+                    w-11
+                    h-11
+                    rounded-full
+                    border
+                    flex
+                    items-center
+                    justify-center
+                    hover:bg-slate-50
+                  "
+                >
+                  <Menu size={20} />
+                </button>
 
-            <LogoutButton />
+              </SheetTrigger>
+
+              <SheetContent>
+
+                <div className="mt-8 space-y-2">
+
+                  <Link
+                    href={`/users/${session.user.name}`}
+                    className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50"
+                  >
+                    <User size={18} />
+                    My Profile
+                  </Link>
+
+                  <Link
+                    href="/saved"
+                    className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50"
+                  >
+                    <Bookmark size={18} />
+                    Saved Recipes
+                  </Link>
+
+                  <Link
+                    href="/profile/settings"
+                    className="flex items-center gap-3 p-3 rounded-xl hover:bg-slate-50"
+                  >
+                    <Settings size={18} />
+                    Settings
+                  </Link>
+
+                  <Separator className="my-4" />
+
+                  <div className="flex items-center gap-3 p-3 text-red-600">
+                    <LogOut size={18} />
+                    <LogoutButton />
+                  </div>
+
+                </div>
+
+              </SheetContent>
+
+            </Sheet>
+
           </div>
         ) : (
           <Link

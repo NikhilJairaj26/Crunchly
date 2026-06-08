@@ -131,7 +131,7 @@ export default function ForgotPasswordPage() {
 
             <p className="text-gray-500 mt-4">
               If an account exists for
-              this email, we've sent a
+              this email, we&apos;ve sent a
               password reset link.
             </p>
 

@@ -3,6 +3,7 @@
 import Image from "next/image";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
+import { toast } from "sonner";
 
 type ProfileFormProps = {
   username: string;
@@ -58,9 +59,9 @@ export default function ProfileForm({
           await uploadResponse.json();
 
         if (!uploadResponse.ok) {
-          alert(
+          toast.error(
             uploadData.error ??
-              "Upload failed"
+            "Upload failed"
           );
 
           setLoading(false);
@@ -87,19 +88,31 @@ export default function ProfileForm({
       );
 
       if (!response.ok) {
-        throw new Error(
+        toast.error(
           "Failed to update profile"
         );
+
+        return;
       }
 
-      router.push(
-        `/users/${username}`
+      toast.success(
+        "Profile updated successfully"
       );
 
       router.refresh();
+
+      setTimeout(() => {
+        router.push(
+          `/users/${username}`
+        );
+      }, 1000);
     } catch (error) {
-      console.error(error);
-    } finally {
+        console.error(error);
+
+        toast.error(
+          "Something went wrong"
+        );
+      } finally {
       setLoading(false);
     }
   }
@@ -178,6 +191,9 @@ export default function ProfileForm({
             resize-none
           "
         />
+        <p className="text-sm text-gray-500 mt-2 text-right">
+          {bio.length}/500
+        </p>
       </div>
 
       <button
