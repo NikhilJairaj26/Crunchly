@@ -42,7 +42,7 @@ export default function ProfileSettingsPage() {
             Danger Zone
           </h2>
 
-          <Link href="/profile/settings/delete">
+          <Link href="/profile/delete">
             Delete Account
           </Link>
         </div>
