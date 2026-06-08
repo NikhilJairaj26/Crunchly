@@ -1,10 +1,12 @@
 import { prisma } from "@/lib/prisma";
 import { notFound } from "next/navigation";
-import RecipeCard from "@/components/RecipeCard";
 import Image from "next/image";
-import { getSession } from "@/lib/session";
-import FollowButton from "@/components/FollowButton";
 import Link from "next/link";
+
+import { getSession } from "@/lib/session";
+
+import RecipeCard from "@/components/RecipeCard";
+import FollowButton from "@/components/FollowButton";
 
 type Props = {
   params: Promise<{
@@ -16,53 +18,58 @@ export default async function UserProfilePage({
   params,
 }: Props) {
   const { username } = await params;
+
   const session = await getSession();
 
-    const user = await prisma.user.findUnique({
-      where: {
-        username,
-      },
-      include: {
-        recipes: {
-          include: {
-            user: {
-              select: {
-                id: true,
-                username: true,
-                avatarUrl: true,
-              },
+  const user = await prisma.user.findUnique({
+    where: {
+      username,
+    },
+
+    include: {
+      recipes: {
+        include: {
+          user: {
+            select: {
+              id: true,
+              username: true,
+              avatarUrl: true,
             },
+          },
 
-            comments: true,
-            likes: true,
-            savedBy: true,
-          },
-          orderBy: {
-            createdAt: "desc",
-          },
+          comments: true,
+          likes: true,
+          savedBy: true,
         },
 
-        followers: true,
-        following: true,
-
-        _count: {
-          select: {
-            recipes: true,
-            comments: true,
-            likes: true,
-          },
+        orderBy: {
+          createdAt: "desc",
         },
       },
-    });
+
+      followers: true,
+      following: true,
+
+      _count: {
+        select: {
+          recipes: true,
+          comments: true,
+          likes: true,
+        },
+      },
+    },
+  });
 
   if (!user) {
     notFound();
   }
+
   const isOwnProfile =
-    session?.user?.name === user.username;
+    session?.user?.id ===
+    String(user.id);
 
   const isFollowing =
-    session &&
+    !!session &&
     user.followers.some(
       (follow) =>
         follow.followerId ===
@@ -71,25 +78,57 @@ export default async function UserProfilePage({
 
   return (
     <div className="max-w-7xl mx-auto px-6 py-8">
-      <div className="bg-white rounded-3xl shadow-sm border border-gray-100 p-8 mb-10">
+      <div
+        className="
+          bg-white
+          rounded-3xl
+          shadow-sm
+          border
+          border-gray-100
+          p-8
+          mb-10
+        "
+      >
         <div className="flex flex-col md:flex-row md:items-center gap-6">
+
           {user.avatarUrl ? (
             <Image
               src={user.avatarUrl}
               alt={user.username}
               width={140}
               height={140}
-              loading="eager"
-              className="rounded-full object-cover border-4 border-amber-100"
+              className="
+                rounded-full
+                object-cover
+                border-4
+                border-amber-100
+              "
             />
           ) : (
-            <div className="w-[140px] h-[140px] rounded-full bg-amber-100 flex items-center justify-center text-4xl font-bold text-amber-700">
-              {user.username.charAt(0).toUpperCase()}
+            <div
+              className="
+                w-[140px]
+                h-[140px]
+                rounded-full
+                bg-amber-100
+                flex
+                items-center
+                justify-center
+                text-4xl
+                font-bold
+                text-amber-700
+              "
+            >
+              {user.username
+                .charAt(0)
+                .toUpperCase()}
             </div>
           )}
 
           <div className="flex-1">
+
             <div className="flex items-center justify-between mb-2">
+
               <h1 className="text-4xl font-bold">
                 @{user.username}
               </h1>
@@ -108,22 +147,37 @@ export default async function UserProfilePage({
                   Edit Profile
                 </Link>
               )}
+
             </div>
 
             <p className="text-gray-600 mb-6">
-              {user.bio || "No bio added yet."}
+              {user.bio ||
+                "No bio added yet."}
             </p>
-            {session && !isOwnProfile && (
-              <div className="mb-6">
-                <FollowButton
-                  username={user.username}
-                  isFollowing={!!isFollowing}
-                />
-              </div>
-            )}
 
-            <div className="grid grid-cols-2 md:grid-cols-5 gap-4 max-w-4xl">
+            {session &&
+              !isOwnProfile && (
+                <div className="mb-6">
+                  <FollowButton
+                    username={
+                      user.username
+                    }
+                    isFollowing={
+                      isFollowing
+                    }
+                  />
+                </div>
+              )}
 
+            <div
+              className="
+                grid
+                grid-cols-2
+                md:grid-cols-5
+                gap-4
+                max-w-4xl
+              "
+            >
               <div className="bg-slate-50 rounded-2xl p-4 text-center">
                 <p className="text-2xl font-bold">
                   {user._count.recipes}
@@ -156,7 +210,14 @@ export default async function UserProfilePage({
 
               <Link
                 href={`/users/${user.username}/followers`}
-                className="bg-slate-50 rounded-2xl p-4 text-center hover:bg-slate-100 transition"
+                className="
+                  bg-slate-50
+                  rounded-2xl
+                  p-4
+                  text-center
+                  hover:bg-slate-100
+                  transition
+                "
               >
                 <p className="text-2xl font-bold">
                   {user.followers.length}
@@ -169,7 +230,14 @@ export default async function UserProfilePage({
 
               <Link
                 href={`/users/${user.username}/following`}
-                className="bg-slate-50 rounded-2xl p-4 text-center hover:bg-slate-100 transition"
+                className="
+                  bg-slate-50
+                  rounded-2xl
+                  p-4
+                  text-center
+                  hover:bg-slate-100
+                  transition
+                "
               >
                 <p className="text-2xl font-bold">
                   {user.following.length}
@@ -179,9 +247,10 @@ export default async function UserProfilePage({
                   Following
                 </p>
               </Link>
-
             </div>
+
           </div>
+
         </div>
       </div>
 
@@ -196,35 +265,70 @@ export default async function UserProfilePage({
       </div>
 
       {user.recipes.length === 0 ? (
-        <div className="bg-white rounded-3xl border border-dashed p-16 text-center">
+        <div
+          className="
+            bg-white
+            rounded-3xl
+            border
+            border-dashed
+            p-16
+            text-center
+          "
+        >
           <h3 className="text-2xl font-semibold mb-2">
             No recipes yet
           </h3>
 
           <p className="text-gray-500">
-            This user has not shared any recipes.
+            This user has not shared
+            any recipes.
           </p>
         </div>
       ) : (
-        <div className="grid gap-8 sm:grid-cols-1 lg:grid-cols-2 xl:grid-cols-3">
-          {user.recipes.map((recipe) => (
-        <RecipeCard
-          key={recipe.id}
-          title={recipe.title}
-          description={recipe.description}
-          username={recipe.user.username}
-          slug={recipe.slug}
-          imageUrl={recipe.imageUrl}
-
-          avatarUrl={recipe.user.avatarUrl}
-
-          likesCount={recipe.likes.length}
-          commentsCount={recipe.comments.length}
-          savesCount={recipe.savedBy.length}
-
-          createdAt={recipe.createdAt}
-        />
-          ))}
+        <div
+          className="
+            grid
+            gap-8
+            sm:grid-cols-1
+            lg:grid-cols-2
+            xl:grid-cols-3
+          "
+        >
+          {user.recipes.map(
+            (recipe) => (
+              <RecipeCard
+                key={recipe.id}
+                title={
+                  recipe.title
+                }
+                description={
+                  recipe.description
+                }
+                username={
+                  recipe.user.username
+                }
+                slug={recipe.slug}
+                imageUrl={
+                  recipe.imageUrl
+                }
+                avatarUrl={
+                  recipe.user.avatarUrl
+                }
+                likesCount={
+                  recipe.likes.length
+                }
+                commentsCount={
+                  recipe.comments.length
+                }
+                savesCount={
+                  recipe.savedBy.length
+                }
+                createdAt={
+                  recipe.createdAt
+                }
+              />
+            )
+          )}
         </div>
       )}
     </div>

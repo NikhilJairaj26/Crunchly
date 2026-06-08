@@ -15,9 +15,11 @@ export const authOptions: AuthOptions = {
 
   providers: [
     GoogleProvider({
-      clientId: process.env.GOOGLE_CLIENT_ID!,
+      clientId:
+        process.env.GOOGLE_CLIENT_ID!,
       clientSecret:
-        process.env.GOOGLE_CLIENT_SECRET!,
+        process.env
+          .GOOGLE_CLIENT_SECRET!,
     }),
 
     CredentialsProvider({
@@ -28,7 +30,9 @@ export const authOptions: AuthOptions = {
         password: {},
       },
 
-      async authorize(credentials) {
+      async authorize(
+        credentials
+      ) {
         if (
           !credentials?.email ||
           !credentials?.password
@@ -62,10 +66,11 @@ export const authOptions: AuthOptions = {
           );
         }
 
-        const isValid = await bcrypt.compare(
-          credentials.password,
-          user.password
-        );
+        const isValid =
+          await bcrypt.compare(
+            credentials.password,
+            user.password
+          );
 
         if (!isValid) {
           return null;
@@ -81,9 +86,13 @@ export const authOptions: AuthOptions = {
   ],
 
   callbacks: {
-    async signIn({ user, account }) {
+    async signIn({
+      user,
+      account,
+    }) {
       if (
-        account?.provider === "google" &&
+        account?.provider ===
+          "google" &&
         user.email
       ) {
         const existingUser =
@@ -112,9 +121,33 @@ export const authOptions: AuthOptions = {
       return true;
     },
 
-    async jwt({ token, user }) {
+    async jwt({
+      token,
+      user,
+    }) {
       if (user) {
         token.id = user.id;
+      }
+
+      if (token.id) {
+        const dbUser =
+          await prisma.user.findUnique({
+            where: {
+              id: Number(token.id),
+            },
+            select: {
+              username: true,
+              email: true,
+            },
+          });
+
+        if (dbUser) {
+          token.name =
+            dbUser.username;
+
+          token.email =
+            dbUser.email;
+        }
       }
 
       return token;
@@ -127,11 +160,18 @@ export const authOptions: AuthOptions = {
       if (session.user) {
         session.user.id =
           token.id as string;
+
+        session.user.name =
+          token.name as string;
+
+        session.user.email =
+          token.email as string;
       }
 
       return session;
     },
   },
 
-  secret: process.env.NEXTAUTH_SECRET,
+  secret:
+    process.env.NEXTAUTH_SECRET,
 };

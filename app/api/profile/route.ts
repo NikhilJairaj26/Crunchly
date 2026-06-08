@@ -3,29 +3,39 @@ import { NextResponse } from "next/server";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 
-export async function PATCH(req: Request) {
+export async function PATCH(
+  req: Request
+) {
   try {
-    const session = await getSession();
+    const session =
+      await getSession();
 
     if (!session) {
       return NextResponse.json(
-        { error: "Unauthorized" },
-        { status: 401 }
+        {
+          error: "Unauthorized",
+        },
+        {
+          status: 401,
+        }
       );
     }
 
-    const body = await req.json();
+    const body =
+      await req.json();
 
-    const {
-      bio,
-      avatarUrl,
-    } = body;
+    const bio =
+      typeof body.bio === "string"
+        ? body.bio.trim()
+        : "";
 
-    if (
-      bio &&
-      typeof bio === "string" &&
-      bio.length > 500
-    ) {
+    const avatarUrl =
+      typeof body.avatarUrl ===
+      "string"
+        ? body.avatarUrl
+        : null;
+
+    if (bio.length > 500) {
       return NextResponse.json(
         {
           error:
@@ -36,24 +46,43 @@ export async function PATCH(req: Request) {
         }
       );
     }
-    
-    const user = await prisma.user.update({
-      where: {
-        id: Number(session.user.id),
-      },
-      data: {
-        bio,
-        avatarUrl,
-      },
-    });
 
-    return NextResponse.json(user);
+    const updatedUser =
+      await prisma.user.update({
+        where: {
+          id: Number(
+            session.user.id
+          ),
+        },
+
+        data: {
+          bio,
+          avatarUrl,
+        },
+
+        select: {
+          id: true,
+          username: true,
+          bio: true,
+          avatarUrl: true,
+        },
+      });
+
+    return NextResponse.json({
+      success: true,
+      user: updatedUser,
+    });
   } catch (error) {
     console.error(error);
 
     return NextResponse.json(
-      { error: "Something went wrong" },
-      { status: 500 }
+      {
+        error:
+          "Something went wrong",
+      },
+      {
+        status: 500,
+      }
     );
   }
 }

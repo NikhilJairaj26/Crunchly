@@ -88,3 +88,15 @@ Current focus:
 * Framer Motion Animations
 * Notification System
 * Production Deployment
+
+
+app/profile/edit/page.tsx 
+app/profile/ProfileForm.tsx  
+app/api/profile/route.ts   
+app/api/profile/username/route.ts  
+app/api/profile/email/route.ts  
+app/api/profile/password/route.ts  
+app/api/profile/delete/route.ts  
+lib/auth.ts  
+components/Navbar.tsx  
+app/users/[username]/page.tsx
