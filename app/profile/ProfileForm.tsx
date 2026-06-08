@@ -1,27 +1,50 @@
 "use client";
 
 import Image from "next/image";
-import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { toast } from "sonner";
 
+import { Button } from "@/components/ui/button";
+
+import GeneralSettingsTab from "@/components/profile/GeneralSettingsTab";
+import EmailSettingsTab from "@/components/profile/EmailSettingsTab";
+import PasswordSettingsTab from "@/components/profile/PasswordSettingsTab";
+
 type ProfileFormProps = {
   username: string;
   initialEmail: string;
+
   initialBio: string;
   initialAvatarUrl: string;
+
+  initialDisplayName: string;
+  initialLocation: string;
+
+  initialWebsite: string;
+  initialInstagramUrl: string;
+  initialYoutubeUrl: string;
+  initialTiktokUrl: string;
 };
 
 export default function ProfileForm({
   username: initialUsername,
   initialEmail,
+
   initialBio,
   initialAvatarUrl,
+
+  initialDisplayName,
+  initialLocation,
+
+  initialWebsite,
+  initialInstagramUrl,
+  initialYoutubeUrl,
+  initialTiktokUrl,
 }: ProfileFormProps) {
   const router = useRouter();
 
-  const [username, setUsername] =
+  const [username] =
     useState(initialUsername);
 
   const [email, setEmail] =
@@ -29,6 +52,24 @@ export default function ProfileForm({
 
   const [bio, setBio] =
     useState(initialBio);
+
+  const [displayName, setDisplayName] =
+    useState(initialDisplayName);
+
+  const [location, setLocation] =
+    useState(initialLocation);
+
+  const [website, setWebsite] =
+    useState(initialWebsite);
+
+  const [instagramUrl, setInstagramUrl] =
+    useState(initialInstagramUrl);
+
+  const [youtubeUrl, setYoutubeUrl] =
+    useState(initialYoutubeUrl);
+
+  const [tiktokUrl, setTiktokUrl] =
+    useState(initialTiktokUrl);
 
   const [avatar, setAvatar] =
     useState<File | null>(null);
@@ -58,12 +99,6 @@ export default function ProfileForm({
     try {
       let avatarUrl =
         initialAvatarUrl;
-
-      /*
-      ==========================
-      Avatar Upload
-      ==========================
-      */
 
       if (avatar) {
         const formData =
@@ -96,12 +131,6 @@ export default function ProfileForm({
         avatarUrl =
           uploadData.imageUrl;
       }
-
-      /*
-      ==========================
-      Username
-      ==========================
-      */
 
       if (
         username.trim() !==
@@ -136,12 +165,6 @@ export default function ProfileForm({
         }
       }
 
-      /*
-      ==========================
-      Email
-      ==========================
-      */
-
       if (
         email.trim().toLowerCase() !==
         initialEmail.toLowerCase()
@@ -175,15 +198,9 @@ export default function ProfileForm({
         }
 
         toast.success(
-          "Verification email sent to your new email address"
+          "Verification email sent"
         );
       }
-
-      /*
-      ==========================
-      Bio + Avatar
-      ==========================
-      */
 
       const profileResponse =
         await fetch("/api/profile", {
@@ -195,6 +212,14 @@ export default function ProfileForm({
           body: JSON.stringify({
             bio,
             avatarUrl,
+
+            displayName,
+            location,
+
+            website,
+            instagramUrl,
+            youtubeUrl,
+            tiktokUrl,
           }),
         });
 
@@ -210,12 +235,6 @@ export default function ProfileForm({
         setLoading(false);
         return;
       }
-
-      /*
-      ==========================
-      Password
-      ==========================
-      */
 
       if (
         currentPassword &&
@@ -290,39 +309,19 @@ export default function ProfileForm({
   return (
     <form
       onSubmit={handleSubmit}
-      className="
-        bg-white
-        border
-        rounded-3xl
-        p-8
-        space-y-8
-      "
+      className="space-y-8"
     >
-      <div>
-        <h2 className="text-2xl font-bold">
-          Profile Settings
-        </h2>
-
-        <p className="text-gray-500 mt-1">
-          Manage your CrunchLy account.
-        </p>
-      </div>
-
-      {/* Avatar */}
-
-      <div className="flex flex-col items-center">
+      <div className="flex flex-col items-center gap-4">
         {previewUrl ? (
           <Image
             src={previewUrl}
             alt="Avatar"
             width={140}
             height={140}
-            loading="eager"
             className="
               rounded-full
               object-cover
-              border-4
-              border-amber-100
+              border
             "
           />
         ) : (
@@ -331,13 +330,12 @@ export default function ProfileForm({
               w-[140px]
               h-[140px]
               rounded-full
-              bg-amber-100
+              border
               flex
               items-center
               justify-center
               text-4xl
               font-bold
-              text-amber-700
             "
           >
             {username
@@ -349,7 +347,6 @@ export default function ProfileForm({
         <input
           type="file"
           accept="image/*"
-          className="mt-4"
           onChange={(e) => {
             const file =
               e.target.files?.[0];
@@ -365,193 +362,65 @@ export default function ProfileForm({
         />
       </div>
 
-      {/* Username */}
+      <GeneralSettingsTab
+        displayName={displayName}
+        setDisplayName={
+          setDisplayName
+        }
+        location={location}
+        setLocation={setLocation}
+        website={website}
+        setWebsite={setWebsite}
+        instagramUrl={instagramUrl}
+        setInstagramUrl={
+          setInstagramUrl
+        }
+        youtubeUrl={youtubeUrl}
+        setYoutubeUrl={
+          setYoutubeUrl
+        }
+        tiktokUrl={tiktokUrl}
+        setTiktokUrl={
+          setTiktokUrl
+        }
+        bio={bio}
+        setBio={setBio}
+      />
 
-      <div>
-        <label className="block mb-2 font-medium">
-          Username
-        </label>
+      <EmailSettingsTab
+        email={email}
+        setEmail={setEmail}
+      />
 
-        <input
-          value={username}
-          onChange={(e) =>
-            setUsername(
-              e.target.value
-            )
-          }
-          className="
-            w-full
-            border
-            rounded-2xl
-            p-4
-          "
-        />
-      </div>
+      <PasswordSettingsTab
+        currentPassword={
+          currentPassword
+        }
+        setCurrentPassword={
+          setCurrentPassword
+        }
+        newPassword={newPassword}
+        setNewPassword={
+          setNewPassword
+        }
+        confirmPassword={
+          confirmPassword
+        }
+        setConfirmPassword={
+          setConfirmPassword
+        }
+      />
 
-      {/* Email */}
-
-      <div>
-        <label className="block mb-2 font-medium">
-          Email Address
-        </label>
-
-        <input
-          type="email"
-          value={email}
-          onChange={(e) =>
-            setEmail(
-              e.target.value
-            )
-          }
-          className="
-            w-full
-            border
-            rounded-2xl
-            p-4
-          "
-        />
-      </div>
-
-      {/* Bio */}
-
-      <div>
-        <label className="block mb-2 font-medium">
-          Bio
-        </label>
-
-        <textarea
-          value={bio}
-          onChange={(e) =>
-            setBio(
-              e.target.value
-            )
-          }
-          rows={5}
-          maxLength={500}
-          className="
-            w-full
-            border
-            rounded-2xl
-            p-4
-            resize-none
-          "
-        />
-
-        <p className="text-sm text-gray-500 text-right mt-2">
-          {bio.length}/500
-        </p>
-      </div>
-
-      {/* Password */}
-
-      <div className="space-y-4">
-        <h3 className="text-xl font-semibold">
-          Change Password
-        </h3>
-
-        <input
-          type="password"
-          placeholder="Current Password"
-          value={currentPassword}
-          onChange={(e) =>
-            setCurrentPassword(
-              e.target.value
-            )
-          }
-          className="
-            w-full
-            border
-            rounded-2xl
-            p-4
-          "
-        />
-
-        <input
-          type="password"
-          placeholder="New Password"
-          value={newPassword}
-          onChange={(e) =>
-            setNewPassword(
-              e.target.value
-            )
-          }
-          className="
-            w-full
-            border
-            rounded-2xl
-            p-4
-          "
-        />
-
-        <input
-          type="password"
-          placeholder="Confirm New Password"
-          value={confirmPassword}
-          onChange={(e) =>
-            setConfirmPassword(
-              e.target.value
-            )
-          }
-          className="
-            w-full
-            border
-            rounded-2xl
-            p-4
-          "
-        />
-      </div>
-
-      {/* Save */}
-
-      <button
+      <Button
         type="submit"
         disabled={loading}
-        className="
-          w-full
-          bg-amber-600
-          hover:bg-amber-700
-          text-white
-          py-3
-          rounded-2xl
-          font-medium
-        "
+        className="w-full"
       >
         {loading
           ? "Saving..."
           : "Save Changes"}
-      </button>
-
-      {/* Danger Zone */}
-
-      <div
-        className="
-          border-t
-          pt-8
-        "
-      >
-        <h3 className="text-xl font-bold text-red-600">
-          Danger Zone
-        </h3>
-
-        <p className="text-gray-600 mt-2 mb-5">
-          Permanently delete your account.
-        </p>
-
-        <Link
-          href="/profile/delete"
-          className="
-            inline-block
-            bg-red-600
-            hover:bg-red-700
-            text-white
-            px-5
-            py-3
-            rounded-xl
-          "
-        >
-          Delete Account
-        </Link>
-      </div>
+      </Button>
     </form>
   );
 }
+

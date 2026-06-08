@@ -1,4 +1,4 @@
-# CrunchLy — Master Project Prompt (v6)
+# CrunchLy — Master Project Prompt (v7)
 
 ## What Is CrunchLy
 
@@ -64,9 +64,10 @@ git push origin main
 feat: email verification flow — validate token, mark emailVerified closes #12
 fix: slug collision — append nanoid hash to prevent duplicates closes #18
 feat: AI moderation route — Claude Sonnet 4, writes AiTrainingLog closes #24
-chore: install shadcn/ui + Framer Motion closes #31
+chore: install shadcn/ui + Lucide React closes #31
 feat: profile edit — mobile-first rebuild with shadcn tabs closes #35
 fix: email change — verification flow complete, session refresh closes #38
+feat: public profile — stats bar, tabs, social links, follow button closes #41
 ```
 
 ---
@@ -77,10 +78,11 @@ fix: email change — verification flow complete, session refresh closes #38
 |---|---|---|
 | Framework | Next.js (App Router) | ✅ Live |
 | Language | TypeScript | ✅ Live |
-| Styling | Tailwind CSS | ✅ Live |
+| Styling | Tailwind CSS v4 | ✅ Live |
 | UI Components | shadcn/ui | ✅ Installed |
+| Notifications | Sonner (toasts) | ✅ Installed |
 | Animation | Framer Motion | Phase 16 |
-| Icons | Lucide React | ✅ Installed with shadcn |
+| Icons | Lucide React | ✅ Installed |
 | ORM | Prisma | ✅ Live |
 | Database | PostgreSQL via Neon | ✅ Live |
 | Auth | NextAuth v4 — Credentials + Google OAuth, JWT, Prisma adapter | ✅ Live |
@@ -123,11 +125,7 @@ model User {
   followers         Follow[]  @relation("following")
   following         Follow[]  @relation("follower")
 }
-```
 
-> ⚠️ If `displayName`, `location`, `website`, `instagramUrl`, `youtubeUrl`, `tiktokUrl` are not yet in your schema, add them all at once now before rebuilding profile UI. Run `npx prisma db push`.
-
-```prisma
 model RecipePost {
   id          Int      @id @default(autoincrement())
   title       String
@@ -189,7 +187,7 @@ POST   /api/upload
 
 ---
 
-## Current Pages
+## Current Pages & Routes
 
 ```
 /                              Landing
@@ -200,16 +198,16 @@ POST   /api/upload
 /forgot-password
 /reset-password
 
-/recipes/new
+/recipes/create                ← note: was /recipes/new
 /recipes/[slug]
 /recipes/[slug]/edit
 
-/users/[username]
-/users/[username]/followers
-/users/[username]/following
-
+/profile/[username]            ← public profile (dynamic username)
 /profile/edit
 /profile/delete
+
+/users/[username]/followers
+/users/[username]/following
 
 /saved
 /search
@@ -220,112 +218,100 @@ POST   /api/upload
 ## Current Components
 
 ```
-Navbar, RecipeCard, RecipeForm, CommentForm
-LikeButton, SaveButton, FollowButton
-ProfileForm, DeleteRecipeButton, LogoutButton, SearchBar
+// Layout
+Navbar
 
-// Auth components (shadcn-based, already rebuilt)
+// Recipe
+RecipeCard, RecipeForm, CommentForm
+LikeButton, SaveButton, DeleteRecipeButton
+
+// Social
+FollowButton
+
+// Profile
+ProfileHeader, ProfileSocialLinks, ProfileRecipeGrid, ProfileRecipeSection
+ProfileTabs, GeneralSettingsTab, EmailSettingsTab, PasswordSettingsTab
+DangerZoneTab, ProfileForm
+
+// Auth (shadcn-based)
 AuthCard, AuthHeader, AuthSuccess, ResendVerificationButton
+
+// General
+LogoutButton, SearchBar
 ```
 
 ---
 
-## What Is Done
+## What Is Fully Done ✅
 
-### Auth — 95% complete ✅
+### Auth
 - Register, login, logout
 - Credentials + Google OAuth (OAuthAccountNotLinked bug known)
-- JWT sessions + Prisma adapter
-- Email verification, forgot/reset password — full flows
-- Block unverified login, session refresh after profile updates
+- JWT sessions + Prisma adapter, session refresh after profile updates
+- Email verification full flow (send → verify → mark emailVerified)
+- Forgot password + reset password full flow
+- Block unverified login
+- Middleware route protection
 - Auth UI rebuilt with shadcn: AuthCard, AuthHeader, AuthSuccess, ResendVerificationButton
-- Middleware route protection added
 
-**Remaining auth:**
-- Resend verification email button on profile
-- Email change verification flow (infra added, UI/flow incomplete)
-- OAuth account linking fix
-- Route protection audit, rate limiting, security review
-
-### Database & Infrastructure ✅
-- User, Follow, SavedRecipe, RecipeLike, Comment models live
+### Database
+- User model with all social fields: displayName, location, website, instagramUrl, youtubeUrl, tiktokUrl
+- Follow, RecipeLike, SavedRecipe, Comment models
 - Email verification tokens, password reset tokens, pending email infrastructure, OAuth account support
 
-### Recipe Platform Core ✅
-- Create / edit / delete recipes
-- Likes, saves, comments, follow/unfollow
-- Search, saved recipes page, recipe detail pages
+### Recipe Platform
+- Create, edit, delete recipes
+- Recipe image upload via Cloudinary
+- Recipe detail pages, recipe cards, recipe feed
+- Likes, saves, comments — all working end-to-end
+- Follow / unfollow users
 
-### Profile Backend ✅
-- `PATCH /api/profile` — username, avatar, bio
-- `POST /api/profile/change-password`
-- `POST /api/profile/change-email` — infrastructure only, flow incomplete
-- `POST /api/profile/delete`
-- Public profile pages, followers page, following page
+### Profile System
+- `/profile/[username]` — public profile with avatar, displayName, username, bio, location, recipe count, followers count, following count, edit/follow button — ✅ mobile-first done
+- `/profile/edit` — tabbed settings page: General (avatar, displayName, username, bio, location, website, Instagram, YouTube, TikTok) | Password | Email | Danger Zone — ✅ built
+- `/profile/delete` — password confirmation + DELETE text confirmation + cascading deletion (comments, likes, saves, follows, recipes, sessions, account) — ✅ built
+- `/users/[username]/followers` — user cards with avatar, bio, username — ✅ built
+- `/users/[username]/following` — user cards with avatar, bio, username — ✅ built
+- Social links (website, Instagram, YouTube, TikTok) — displayed on public profile
+
+### Upload
+- Cloudinary integration for recipe images and avatars — `/api/upload` — ✅ live
+
+### UI Foundation
+- Tailwind CSS v4, shadcn/ui, Lucide React, Sonner toasts — all installed and in use
+- Mobile-first card-based UI, reusable component structure
 
 ---
 
-## Profile Pages — Full Status & What Needs Doing
+## What Is Incomplete / Still Needs Work
 
-### Step 1 — Backend audit (before any UI work)
-Review these files for security, input validation, session handling, ownership checks, error handling:
-```
-app/api/profile/route.ts
-app/api/profile/change-password/route.ts
-app/api/profile/change-email/route.ts
-app/api/profile/delete/route.ts
-```
+### Auth — remaining
+- Email change verification flow — infra exists, but full flow (send email → verify token → update DB → refresh session) is **not complete**
+- Resend verification email button on profile Email tab — not wired
+- OAuth account linking fix (OAuthAccountNotLinked bug)
+- Route protection audit — middleware added but not fully reviewed
+- Rate limiting — not implemented
+- Security review — not done
 
-### Step 2 — Add final profile fields to schema
-Add all at once before rebuilding UI. Do not do this twice.
-```prisma
-displayName  String?
-location     String?
-website      String?
-instagramUrl String?
-youtubeUrl   String?
-tiktokUrl    String?
-```
-Run: `npx prisma db push`
+### Feed / Dashboard
+- `/dashboard` — basic feed exists but **no pagination, no infinite scroll, no ranking**
+- Cursor-based pagination — Phase 15
 
-### Step 3 — Rebuild `/profile/edit`
-Mobile-first, shadcn Tabs. Four tabs:
+### Search
+- `/search` — exists but quality/completeness unknown — needs review
 
-**General** — Avatar, Display Name, Username, Bio, Location, Website, Instagram, YouTube, TikTok
-**Password** — Current Password, New Password, Confirm Password
-**Email** — Current Email, New Email input, Resend Verification button
-**Danger Zone** — Delete Account button → confirmation dialog → password confirmation
+### Saved
+- `/saved` — exists but needs review and mobile-first UI check
 
-### Step 4 — Finish email change flow
-- Send verification email to new address via Resend
-- Verify token, update email in DB
-- Refresh session after change
-- Full error and success states
-
-### Step 5 — Rebuild `/profile/delete`
-- Danger card with warning messages
-- Password confirmation input
-- Final confirmation dialog (shadcn Dialog)
-- Proper destructive UX
-
-### Step 6 — Rebuild `/users/[username]`
-Mobile-first public profile:
-- Avatar, Display Name, Bio
-- Stats row: Recipes | Followers | Following
-- Follow button (correct placement)
-- Tabs: Recipes | Saved
-
-### Step 7 — Rebuild `/users/[username]/followers` and `/users/[username]/following`
-- User cards: Avatar + Username + Follow button
-- Back navigation
-- Mobile list layout
+### Profile — remaining polish
+- Email tab: resend verification button not yet wired to Resend
+- Social links on public profile — displayed but need to verify all fields render correctly with icons
+- Follow button state on public profile — needs to verify optimistic update works correctly
 
 ### Missing profile features — Phase 17 only, do not build now
-- Cooked It tab, creator stats (total likes, total cooks, total saves)
+- Cooked It tab, creator stats (total likes received, total cooks, total saves)
 - Streak tracker, achievement badges
-- Social links display on public profile
-- Featured / pinned recipe
-- Creator verification badge
+- Featured / pinned recipe, creator verification badge
 
 ---
 
@@ -343,19 +329,19 @@ Mobile-first public profile:
 
 ---
 
-## Revised Phase Order
+## Phase Order
 
 | # | Phase | Key decision |
 |---|---|---|
-| NOW | Profile system rebuild | Audit APIs → add fields → rebuild pages in order |
-| 13 | Deploy to Vercel | Right after profile is solid |
-| 14 | Auth polish + slug fix + NotificationPreference model | Before Resend emails |
-| 15 | Analytics (PostHog) + feed performance (cursor pagination, infinite scroll) | Before UI redesign |
+| NOW | Finish remaining incomplete work | Email change flow → auth audit → search/saved review → deploy |
+| 13 | Deploy to Vercel | Profile solid + email flow complete |
+| 14 | Auth polish + slug fix + NotificationPreference model | Before Resend emails. Zod validation shared lib. |
+| 15 | Analytics (PostHog + Vercel) + feed performance (cursor pagination, infinite scroll) | Before UI redesign |
 | 15.5 | **Get 50 real users** — Reddit, DMs, food groups | Do NOT skip |
 | 5 | **AI: moderation + recipe generation (Claude Sonnet 4)** | Was Phase 18 — moved forward. Starts AiTrainingLog clock. |
 | 5.5 | AI nutrition — macros per recipe | |
 | 6 | AiTrainingLog passive collection — target 15k–20k rows | Runs forever in background |
-| 16 | UI transformation — shadcn feed, mobile nav, Framer Motion, multi-image | After user validation |
+| 16 | UI transformation — mobile nav, Framer Motion, multi-image, feed redesign | After user validation |
 | 16.5 | Branding — logo, color tokens, brand book | |
 | 17 | Creator profiles — stats, badges, streaks, social links | |
 | 17.5 | Notifications — in-app + Resend with preference gates | |
@@ -375,7 +361,7 @@ Mobile-first public profile:
 - 🤖 **AI is the differentiator — ship it at Phase 5.** Every week delayed is a week AiTrainingLog isn't growing.
 - 📊 **Analytics before UI redesign.** PostHog goes in Phase 15. You redesign in Phase 16.
 - 📧 **NotificationPreference before Resend.** emailLikes off by default. Email on every like = spam folder.
-- 🔧 **Fix slug collision in Phase 14.** Append userId or nanoid — e.g. `chicken-curry-u42`.
+- 🔧 **Fix slug collision in Phase 14.** Append nanoid — e.g. `chicken-curry-u42`.
 - ⚡ **API first, always.** Build and test in Thunder Client before any UI.
 - 🛡️ **AI routes never block the main flow.** Always try/catch. Recipe saves even if Claude times out.
 - 🔐 **Secrets never touch the client.** ANTHROPIC_API_KEY, RESEND_API_KEY, DATABASE_URL — server only.
@@ -388,34 +374,40 @@ Mobile-first public profile:
 
 ## Current Task & Status
 
-**Current task:** Profile system — backend audit, schema fields, then rebuild pages one at a time
+**Current task:** Complete email change verification flow, then audit remaining incomplete pages, then deploy
 
 **Current status:**
 
 DONE:
-- Auth fully complete (register, login, logout, verify email, forgot/reset password, Google OAuth)
+- Full auth system (register, login, logout, verify email, forgot/reset password, Google OAuth, middleware)
 - Auth UI rebuilt with shadcn (AuthCard, AuthHeader, AuthSuccess, ResendVerificationButton)
-- Profile edit API working (username, avatar, bio)
-- Password change API exists
-- Account deletion route exists
-- Email change infrastructure added (API partial)
-- Public profile pages working
-- Followers / following pages working
-- shadcn/ui + Lucide React installed
+- All User schema fields live (displayName, location, website, instagramUrl, youtubeUrl, tiktokUrl)
+- Full profile system built: /profile/[username], /profile/edit (tabs), /profile/delete, followers, following
+- ProfileHeader, ProfileSocialLinks, ProfileRecipeGrid, ProfileRecipeSection, ProfileTabs, all tab components
+- Recipe system: create, edit, delete, detail pages, likes, saves, comments
+- Cloudinary upload for avatars and recipe images
+- Follow / unfollow system
+- shadcn/ui, Lucide React, Sonner, Tailwind v4 all installed
 
 IN PROGRESS:
-- Email change verification flow — infra added, UI and token validation flow incomplete
+- Email change verification flow — API route exists, but send email → verify token → update DB → session refresh is not fully wired
 
-BROKEN / NEEDS WORK:
-- `/profile/edit` — API works, UI needs full mobile-first rebuild with shadcn tabs (General | Password | Email | Danger Zone)
-- `/profile/delete` — route exists, no confirmation UI, no password confirmation step
-- `/users/[username]` — works but needs mobile-first rebuild: stats bar, tabs, avatar, follow button
-- `/users/[username]/followers` and `/following` — work but need mobile-first user card layout
+NEEDS REVIEW / POLISH:
+- /search — exists, needs mobile-first UI check and functionality review
+- /saved — exists, needs mobile-first UI check
+- /dashboard feed — no pagination, no infinite scroll yet
+- Follow button optimistic update on public profile — verify it works correctly
+- Social links rendering on public profile — verify all fields display with correct icons
+- Resend verification button on profile Email tab — not wired to Resend yet
+
+REMAINING AUTH WORK:
+- OAuth account linking (OAuthAccountNotLinked bug)
+- Rate limiting
+- Full route protection audit
+- Security review
 
 NEXT ACTION:
-Step 1 — audit the four profile API files for security and validation gaps.
-Step 2 — add displayName, location, website, instagramUrl, youtubeUrl, tiktokUrl to User schema and push.
-Step 3 — rebuild `/profile/edit` backend first, then mobile-first frontend with shadcn tabs.
+Finish email change flow — backend first: wire Resend send, token verify, DB update, session refresh. Then UI on Email tab. Then review /search and /saved. Then deploy to Vercel.
 
 ---
 

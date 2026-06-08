@@ -94,7 +94,7 @@ export default function VerifyEmailContent() {
           </h1>
 
           <p className="text-muted-foreground">
-            We're confirming your email
+            We&apos;ve confirming your email
             address...
           </p>
         </div>

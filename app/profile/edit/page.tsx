@@ -3,51 +3,72 @@ import { redirect } from "next/navigation";
 import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 
-import ProfileForm from "@/app/profile/ProfileForm";
+import ProfileTabs from "@/components/profile/ProfileTabs";
 
 export default async function EditProfilePage() {
-  const session = await getSession();
+  const session =
+    await getSession();
 
   if (!session) {
     redirect("/login");
   }
 
-  const user = await prisma.user.findUnique({
-    where: {
-      id: Number(session.user.id),
-    },
-    select: {
-      username: true,
-      email: true,
-      bio: true,
-      avatarUrl: true,
-    },
-  });
+  const user =
+    await prisma.user.findUnique({
+      where: {
+        id: Number(
+          session.user.id
+        ),
+      },
+
+      select: {
+        username: true,
+        email: true,
+
+        bio: true,
+        avatarUrl: true,
+
+        displayName: true,
+        location: true,
+
+        website: true,
+        instagramUrl: true,
+        youtubeUrl: true,
+        tiktokUrl: true,
+      },
+    });
 
   if (!user) {
     redirect("/dashboard");
   }
 
   return (
-    <div className="max-w-4xl mx-auto px-6 py-10">
+    <div className="container max-w-5xl py-10">
       <div className="mb-8">
-        <h1 className="text-4xl font-bold">
-          Edit Profile
+        <h1
+          className="
+            text-4xl
+            font-bold
+            tracking-tight
+          "
+        >
+          Settings
         </h1>
 
-        <p className="text-gray-500 mt-2">
-          Update your profile information,
-          email address, avatar and bio.
+        <p
+          className="
+            text-muted-foreground
+            mt-2
+          "
+        >
+          Manage your CrunchLy
+          profile, account settings,
+          social links and security.
         </p>
       </div>
 
-      <ProfileForm
-        username={user.username}
-        initialEmail={user.email}
-        initialBio={user.bio ?? ""}
-        initialAvatarUrl={
-          user.avatarUrl ?? ""
-        }
+      <ProfileTabs
+        user={user}
       />
     </div>
   );

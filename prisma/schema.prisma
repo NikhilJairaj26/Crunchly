@@ -43,6 +43,13 @@ model User {
   accounts Account[]
   sessions Session[]
   pendingEmail String?
+
+  displayName  String?
+  location     String?
+  website      String?
+  instagramUrl String?
+  youtubeUrl   String?
+  tiktokUrl    String?
 }
 
 model RecipePost {
