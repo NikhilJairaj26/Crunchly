@@ -6,7 +6,7 @@ export default function VerifyEmailPage() {
   return (
     <Suspense
       fallback={
-        <div className="max-w-xl mx-auto py-24 px-6 text-center">
+        <div className="flex justify-center py-24">
           Loading...
         </div>
       }

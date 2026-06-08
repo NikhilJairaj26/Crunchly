@@ -4,7 +4,7 @@ import { prisma } from "@/lib/prisma";
 import { getSession } from "@/lib/session";
 
 import { generateVerificationToken } from "@/lib/auth-utils";
-import { sendVerificationEmail } from "@/lib/sendVerificationEmail";
+import { sendEmailChangeVerification } from "@/lib/sendEmailChangeVerification";
 
 export async function PATCH(req: Request) {
   try {
@@ -97,7 +97,7 @@ export async function PATCH(req: Request) {
       },
     });
 
-    await sendVerificationEmail(
+    await sendEmailChangeVerification(
       email,
       currentUser.username,
       verifyToken

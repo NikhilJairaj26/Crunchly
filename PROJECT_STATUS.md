@@ -1,556 +1,204 @@
-# CrunchLy Project Status (Master Version)
+# CrunchLy — Master Project Prompt (v6)
 
-## Project Overview
+## What Is CrunchLy
 
-CrunchLy is a recipe-sharing social platform inspired by Instagram, Reels, TikTok, and Stitch-style social experiences, focused entirely on food and recipes.
+A recipe-sharing social platform. Instagram meets TikTok, food-only.
+Long-term: build an audience → passively collect AI training data → fine-tune CrunchLy's own vision-language model → replace third-party AI → creator economy.
 
-The long-term vision is:
-
-1. Build a modern recipe social network
-2. Allow users to share food content
-3. Generate structured recipes from images using AI
-4. Collect recipe-training data passively
-5. Fine-tune CrunchLy's own recipe AI model
-6. Replace third-party AI with CrunchLy AI
-7. Build a creator economy around food content
-8. Become the go-to platform for recipe discovery, meal planning, and food creators
+The core differentiator is **AI recipe generation**. Every other platform is just a recipe website. CrunchLy uses AI to generate structured recipes from photos, logs every generation to build a training dataset, and eventually replaces Claude with its own fine-tuned model.
 
 ---
 
-# Current Verified Milestone
+## How We Work (Non-Negotiable)
 
-Authenticated users can:
-
-* Register
-* Login
-* Logout
-* Create recipes
-* Edit recipes
-* Delete recipes
-* Upload recipe images
-* Upload profile avatars
-* Browse recipes
-* Search recipes
-* Like recipes
-* Save recipes
-* Comment on recipes
-* View profiles
-* Edit profiles
-* Follow users
-* Unfollow users
-* View followers
-* View following
-* View saved recipes
-
-All data is stored through Prisma.
-
-Images are stored in Cloudinary.
+- **One page at a time.** Do not jump ahead. Finish what we're on.
+- **Backend first, then frontend.** Every page: API routes + DB logic first → then UI.
+- **Mobile-first always.** Design for 375px. No website layouts. Think app.
+- **Fix UI page by page as we go.** shadcn/ui is installed. Every page we touch gets properly rebuilt with correct mobile-first component structure.
+- **Full exact code every time.** No placeholders. No "add your logic here." Every file, complete.
+- **Exact file paths.** Always state the full path of every file created or edited.
+- **Proper component structure.** Break UI into focused reusable components. No monolith pages.
+- **API first.** Build and test every endpoint in Thunder Client before writing any UI.
+- **Git after every feature.** One feature = one commit. Format: `type: description closes #N`
 
 ---
 
-# Tech Stack
+## Git Workflow
 
-## Frontend
+### Branch strategy
+```
+main          ← production only, never commit directly
+develop       ← integration branch, merge features here first
+feat/*        ← one branch per feature
+fix/*         ← bug fixes
+chore/*       ← config, deps, tooling
+```
 
-* Next.js 16 (App Router)
-* TypeScript
-* Tailwind CSS
+### Starting a feature
+```bash
+git checkout develop
+git pull origin develop
+git checkout -b feat/your-feature-name
+```
 
-### Planned UI Stack
+### Committing
+```bash
+git add .
+git commit -m "feat: short description of what this does closes #N"
+# type options: feat | fix | chore | refactor | docs | style
+```
 
-* shadcn/ui
-* Framer Motion
-* Lucide React
-* next/font
+### Finishing a feature
+```bash
+git checkout develop
+git merge feat/your-feature-name
+git push origin develop
+# When develop is tested and stable:
+git checkout main
+git merge develop
+git push origin main
+```
 
----
-
-## Backend
-
-* Next.js Route Handlers
-* Prisma ORM
-* PostgreSQL (Neon)
-
----
-
-## Authentication
-
-* NextAuth v4
-* Credentials Provider
-* JWT Sessions
-
-### Planned
-
-* Email Verification
-* Password Reset
-* Optional Google Login
-
----
-
-## Image Storage
-
-* Cloudinary
-
----
-
-## Email Services (Planned)
-
-### Resend
-
-Purpose:
-
-* Email verification
-* Password reset
-* Welcome emails
-* Follow notifications
-* Comment notifications
-* Like notifications
-
-Reason:
-
-* Better deliverability
-* Simpler integration
-* Production-ready transactional emails
+### Commit message examples
+```
+feat: email verification flow — validate token, mark emailVerified closes #12
+fix: slug collision — append nanoid hash to prevent duplicates closes #18
+feat: AI moderation route — Claude Sonnet 4, writes AiTrainingLog closes #24
+chore: install shadcn/ui + Framer Motion closes #31
+feat: profile edit — mobile-first rebuild with shadcn tabs closes #35
+fix: email change — verification flow complete, session refresh closes #38
+```
 
 ---
 
-## Deployment
+## Tech Stack
 
-### Completed
-
-✅ Neon PostgreSQL Database
-
-### In Progress
-
-* Vercel Deployment
-* Production Environment Variables
-* Production Testing
-
-### Future Infrastructure
-
-* Custom Domain
-* Cloudflare
-* Analytics
-* Monitoring
-* CDN Optimization
-* Edge Caching
-
----
-
-## AI Stack (Future)
-
-### Phase 18
-
-* Claude Sonnet 4
-
-### Phase 20+
-
-* Qwen2-VL
-* PaliGemma
-* PyTorch
-* Hugging Face
-* TRL
-* LoRA
-* Modal
-* RunPod
-* Weights & Biases
+| Layer | Technology | Status |
+|---|---|---|
+| Framework | Next.js (App Router) | ✅ Live |
+| Language | TypeScript | ✅ Live |
+| Styling | Tailwind CSS | ✅ Live |
+| UI Components | shadcn/ui | ✅ Installed |
+| Animation | Framer Motion | Phase 16 |
+| Icons | Lucide React | ✅ Installed with shadcn |
+| ORM | Prisma | ✅ Live |
+| Database | PostgreSQL via Neon | ✅ Live |
+| Auth | NextAuth v4 — Credentials + Google OAuth, JWT, Prisma adapter | ✅ Live |
+| Images | Cloudinary | ✅ Live |
+| Email | Resend | ✅ Configured |
+| Validation | Zod | Phase 14 — one shared `lib/validations.ts` |
+| Analytics | PostHog + Vercel Analytics | Phase 15 |
+| Future mobile | Expo + React Native | Phase 22 — web must stay mobile-first |
+| AI | Claude Sonnet 4 | Phase 5 — NOT Phase 18 |
+| AI training | PyTorch, Hugging Face, LoRA, RunPod, W&B | Phase 18 |
 
 ---
 
-# Monetization Strategy
-
-## Affiliate Revenue
-
-Purpose:
-
-Generate revenue from kitchen products and ingredients.
-
-Examples:
-
-* Amazon Associates
-* Flipkart Affiliate
-* Walmart Affiliate
-* Instacart
-* Kitchen Equipment Links
-
-Future Features:
-
-* AI product recommendations
-* Recipe ingredient affiliate links
-* Equipment affiliate links
-
----
-
-## Premium Subscription
-
-Future Features:
-
-* Advanced AI Meal Planner
-* Unlimited AI Recipe Analysis
-* Premium Creator Tools
-* Advanced Nutrition Tracking
-* Exclusive Creator Content
-
----
-
-## Creator Revenue Sharing
-
-Future Features:
-
-* Affiliate commission sharing
-* Creator monetization
-* Sponsored recipe programs
-
----
-
-# Current Database Schema
-
-## User
-
-Relations:
-
-* recipes
-* comments
-* likes
-* savedRecipes
-* followers
-* following
-
-Fields:
-
-* id
-* email
-* username
-* password
-* avatarUrl
-* bio
-* createdAt
-* updatedAt
-
----
-
-## RecipePost
-
-Relations:
-
-* comments
-* likes
-* savedBy
-
-Fields:
-
-* id
-* title
-* slug
-* description
-* imageUrl
-* userId
-* createdAt
-* updatedAt
-
----
-
-## Comment
-
-Implemented
-
----
-
-## RecipeLike
-
-Implemented
-
----
-
-## SavedRecipe
-
-Implemented
-
----
-
-## Follow
-
-Implemented
-
----
-
-# Planned Database Models
-
-## Notification
-
-Status: Planned
-
-Purpose:
-
-* Follow notifications
-* Like notifications
-* Comment notifications
-
----
-
-## RecipeSheet
-
-Purpose:
-
-Store structured recipes generated by AI.
+## Current Database Schema
 
 ```prisma
-model RecipeSheet {
-  id Int @id @default(autoincrement())
-
-  postId Int @unique
-
-  servings Int
-
-  ingredients Json
-  steps Json
-
-  prepTimeMinutes Int?
-  cookTimeMinutes Int?
-
-  aiGenerated Boolean
-
-  generatedAt DateTime?
-
-  userEdited Boolean @default(false)
-
-  originalAiOutput Json?
-
-  modelVersion String?
+model User {
+  id                String    @id @default(cuid())
+  email             String    @unique
+  username          String    @unique
+  password          String?
+  displayName       String?
+  avatarUrl         String?
+  bio               String?
+  location          String?
+  website           String?
+  instagramUrl      String?
+  youtubeUrl        String?
+  tiktokUrl         String?
+  emailVerified     Boolean   @default(false)
+  verifyToken       String?   @unique
+  resetToken        String?   @unique
+  resetTokenExpiry  DateTime?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+  recipes           RecipePost[]
+  comments          Comment[]
+  likes             RecipeLike[]
+  savedRecipes      SavedRecipe[]
+  followers         Follow[]  @relation("following")
+  following         Follow[]  @relation("follower")
 }
 ```
 
----
-
-## AiTrainingLog
-
-Purpose:
-
-Collect future training data.
+> ⚠️ If `displayName`, `location`, `website`, `instagramUrl`, `youtubeUrl`, `tiktokUrl` are not yet in your schema, add them all at once now before rebuilding profile UI. Run `npx prisma db push`.
 
 ```prisma
-model AiTrainingLog {
-  id Int @id @default(autoincrement())
-
-  postId Int
-
-  imageUrl String
-
-  claudeOutput Json
-
-  userCorrectedOutput Json?
-
-  wasEdited Boolean
-
-  moderationResult Json
-
-  modelVersion String
-
-  exportedAt DateTime?
-
-  createdAt DateTime @default(now())
+model RecipePost {
+  id          Int      @id @default(autoincrement())
+  title       String
+  slug        String   @unique  // ⚠️ FIX Phase 14: append nanoid — e.g. chicken-curry-u42
+  description String?
+  imageUrl    String?
+  userId      String
+  createdAt   DateTime @default(now())
+  updatedAt   DateTime @updatedAt
+  user        User          @relation(fields: [userId], references: [id])
+  comments    Comment[]
+  likes       RecipeLike[]
+  savedBy     SavedRecipe[]
 }
+
+// Comment, RecipeLike, SavedRecipe, Follow — all implemented
 ```
 
+### Planned models — do not add until the phase says so
+- `NotificationPreference` — Phase 14 — build BEFORE wiring Resend. emailLikes off by default.
+- `Notification` — Phase 14
+- `RecipeSheet` — Phase 5 — structured AI-generated recipe data
+- `AiTrainingLog` — Phase 5 — passive forever, target 15k–20k rows before fine-tuning
+- `ModelVersion` — Phase 18
+- `MealPlan` — Phase 21
+
+### Planned RecipePost fields — do not add until the phase says so
+- `isVerifiedRecipe`, `cuisineTag`, `mealType`, `cookTimeMinutes`, `cookCount`, `viewCount` — Phase 5
+- `mediaUrls String[]`, `mediaType`, `videoUrl` — Phase 16/19
+- `recipe RecipeSheet?` — Phase 5
+
 ---
 
-## ModelVersion
+## Current API Routes
 
-Purpose:
-
-Manage Claude vs CrunchLy AI.
-
-```prisma
-model ModelVersion {
-  id Int @id @default(autoincrement())
-
-  name String
-
-  baseModel String
-
-  trainingSamples Int
-
-  huggingFacePath String?
-
-  serveEndpoint String?
-
-  isActive Boolean
-
-  trainedAt DateTime
-
-  createdAt DateTime @default(now())
-}
 ```
+POST   /api/auth/register
+POST   /api/auth/login
+POST   /api/auth/forgot-password
+POST   /api/auth/reset-password
+POST   /api/auth/verify-email
+POST   /api/auth/[...nextauth]
 
----
-
-# Planned RecipePost Fields
-
-```prisma
-mediaUrls String[]
-
-mediaType String
-
-isVerifiedRecipe Boolean
-
-cuisineTag String?
-
-mealType String?
-
-cookTimeMinutes Int?
-
-recipe RecipeSheet?
-
-videoUrl String?
-
-cookCount Int @default(0)
-
-viewCount Int @default(0)
-```
-
----
-
-# Planned Future Models
-
-## CreatorProfile
-
-Purpose:
-
-Enhanced creator accounts.
-
-Features:
-
-* Featured recipes
-* Creator stats
-* Social links
-* Creator badges
-* Verification
-
----
-
-## RecipeReel
-
-Purpose:
-
-Short-form vertical video content.
-
-Features:
-
-* 15s videos
-* 30s videos
-* 60s videos
-* Creator engagement
-
----
-
-## MealPlan
-
-Purpose:
-
-AI-generated meal plans.
-
-Features:
-
-* Weekly plans
-* Shopping lists
-* Nutrition goals
-
----
-
-# Current API Routes
-
-## Authentication
-
-```txt
-POST /api/auth/register
-POST /api/auth/[...nextauth]
-```
-
----
-
-## Recipes
-
-```txt
-POST /api/recipes
-PATCH /api/recipes/[id]
+POST   /api/recipes
+PATCH  /api/recipes/[id]
 DELETE /api/recipes/[id]
+POST   /api/recipes/[id]/comments
+POST   /api/recipes/[id]/like
+POST   /api/recipes/[id]/save
 
-POST /api/recipes/[id]/comments
-POST /api/recipes/[id]/like
-POST /api/recipes/[id]/save
+PATCH  /api/profile
+POST   /api/profile/change-password
+POST   /api/profile/delete
+POST   /api/profile/change-email       ← infrastructure added, flow incomplete
+
+POST   /api/users/[username]/follow
+POST   /api/upload
 ```
 
 ---
 
-## Profiles
+## Current Pages
 
-```txt
-PATCH /api/profile
 ```
-
----
-
-## Following
-
-```txt
-POST /api/users/[username]/follow
-```
-
----
-
-## Uploads
-
-```txt
-POST /api/upload
-```
-
----
-
-# Planned API Routes
-
-## Notifications
-
-```txt
-GET /api/notifications
-PATCH /api/notifications/[id]
-```
-
----
-
-## AI
-
-```txt
-POST /api/ai/moderate
-POST /api/ai/generate-recipe
-POST /api/ai/nutrition
-POST /api/ai/meal-plan
-```
-
----
-
-## Reels
-
-```txt
-POST /api/reels
-GET /api/reels
-```
-
----
-
-## Affiliate
-
-```txt
-GET /api/products
-POST /api/affiliate/click
-```
-
----
-
-# Current Pages
-
-```txt
-/
-/dashboard
+/                              Landing
+/dashboard                     Feed
+/login
+/register
+/verify-email
+/forgot-password
+/reset-password
 
 /recipes/new
 /recipes/[slug]
@@ -561,1131 +209,217 @@ POST /api/affiliate/click
 /users/[username]/following
 
 /profile/edit
+/profile/delete
 
 /saved
-
 /search
 ```
 
 ---
 
-# Planned Pages
+## Current Components
 
-## Authentication
+```
+Navbar, RecipeCard, RecipeForm, CommentForm
+LikeButton, SaveButton, FollowButton
+ProfileForm, DeleteRecipeButton, LogoutButton, SearchBar
 
-```txt
-/forgot-password
-/reset-password
+// Auth components (shadcn-based, already rebuilt)
+AuthCard, AuthHeader, AuthSuccess, ResendVerificationButton
 ```
 
 ---
 
-## Notifications
+## What Is Done
 
-```txt
-/notifications
+### Auth — 95% complete ✅
+- Register, login, logout
+- Credentials + Google OAuth (OAuthAccountNotLinked bug known)
+- JWT sessions + Prisma adapter
+- Email verification, forgot/reset password — full flows
+- Block unverified login, session refresh after profile updates
+- Auth UI rebuilt with shadcn: AuthCard, AuthHeader, AuthSuccess, ResendVerificationButton
+- Middleware route protection added
+
+**Remaining auth:**
+- Resend verification email button on profile
+- Email change verification flow (infra added, UI/flow incomplete)
+- OAuth account linking fix
+- Route protection audit, rate limiting, security review
+
+### Database & Infrastructure ✅
+- User, Follow, SavedRecipe, RecipeLike, Comment models live
+- Email verification tokens, password reset tokens, pending email infrastructure, OAuth account support
+
+### Recipe Platform Core ✅
+- Create / edit / delete recipes
+- Likes, saves, comments, follow/unfollow
+- Search, saved recipes page, recipe detail pages
+
+### Profile Backend ✅
+- `PATCH /api/profile` — username, avatar, bio
+- `POST /api/profile/change-password`
+- `POST /api/profile/change-email` — infrastructure only, flow incomplete
+- `POST /api/profile/delete`
+- Public profile pages, followers page, following page
+
+---
+
+## Profile Pages — Full Status & What Needs Doing
+
+### Step 1 — Backend audit (before any UI work)
+Review these files for security, input validation, session handling, ownership checks, error handling:
+```
+app/api/profile/route.ts
+app/api/profile/change-password/route.ts
+app/api/profile/change-email/route.ts
+app/api/profile/delete/route.ts
 ```
 
----
-
-## Recipe Reels
-
-```txt
-/reels
-```
-
----
-
-## AI Review
-
-```txt
-/recipes/[slug]/review
-```
-
----
-
-## AI Meal Planner
-
-```txt
-/meal-planner
-```
-
----
-
-## Nutrition
-
-```txt
-/nutrition
-```
-
----
-
-## Admin
-
-```txt
-/admin/export
-```
-
----
-
-# Current Components
-
-```txt
-Navbar
-
-RecipeCard
-RecipeForm
-
-CommentForm
-
-LikeButton
-SaveButton
-FollowButton
-
-ProfileForm
-
-DeleteRecipeButton
-
-LogoutButton
-
-SearchBar
-```
-
----
-
-# Planned Components
-
-```txt
-NotificationDropdown
-
-CookedItButton
-
-RecipeReelPlayer
-
-CreatorProfileCard
-
-NutritionPanel
-
-MealPlanner
-
-AffiliateProductCard
-
-StreakTracker
-
-AchievementBadge
-```
-
----
-
-# UI Status
-
-## Completed
-
-* Responsive layouts
-* Modern navbar
-* Recipe cards
-* Profile redesign
-* Follow system UI
-* Save system UI
-* Search UI
-
----
-
-## Missing Before Public Launch
-
-### Authentication UX
-
-* Dedicated Login Page
-* Dedicated Register Page
-* Forgot Password Flow
-* Email Verification
-
-### Landing Page
-
-Current:
-
-```txt
-Functional landing page exists
-```
-
-Needs:
-
-```txt
-Marketing-grade landing page
-```
-
-Features:
-
-* Hero section
-* CTA buttons
-* Featured recipes
-* Social proof
-* Modern branding
-
----
-
-# Stitch UI Transformation
-
-Status: Not Started
-
-Goal:
-
-Transform CrunchLy from:
-
-```txt
-Recipe Website
-```
-
-into:
-
-```txt
-Recipe Social Platform
-```
-
----
-
-## Feed Redesign
-
-Current:
-
-```txt
-Recipe Card Grid
-```
-
-Target:
-
-```txt
-Instagram / Stitch Style Feed
-```
-
-Features:
-
-* Large imagery
-* Social-first layout
-* Creator focus
-* Engagement-first design
-
----
-
-## Recipe Reels
-
-Future:
-
-```txt
-Vertical video feed
-```
-
-Features:
-
-* Swipe navigation
-* Infinite scrolling
-* Creator discovery
-* Engagement actions
-
----
-
-## Cooked It System
-
-Purpose:
-
-Allow users to confirm they cooked a recipe.
-
-Features:
-
-* Cook count
-* Recipe quality signal
-* Ranking improvements
-* Community trust
-
----
-
-## Recipe Streaks
-
-Purpose:
-
-Increase engagement.
-
-Features:
-
-* Daily cooking streaks
-* Achievement badges
-* Profile milestones
-
----
-
-## Creator Profiles
-
-Purpose:
-
-Transform profiles into creator hubs.
-
-Features:
-
-* Featured recipes
-* Total views
-* Total likes
-* Total cooks
-* Creator badges
-* Verification
-
----
-
-## Navigation Redesign
-
-Target:
-
-```txt
-Home
-Search
-Create
-Saved
-Profile
-Notifications
-```
-
-Mobile-first.
-
----
-
-## Design System
-
-Planned:
-
-* shadcn/ui
-* Framer Motion
-* Lucide React
-* next/font
-
----
-
-## Motion System
-
-Planned:
-
-* Like animations
-* Save animations
-* Page transitions
-* Skeleton loaders
-* Feed transitions
-* Reel transitions
-
----
-
-# Branding System
-
-## Phase 15.5 — Branding
-
-Purpose:
-
-Create a recognizable product identity.
-
-Tasks:
-
-* Final Logo
-* Brand Colors
-* Typography System
-* Icon System
-* Illustration Style
-* Photography Style
-* Design Tokens
-* Marketing Assets
-* Social Templates
-* App Store Assets
-* Brand Guidelines
-
-Deliverables:
-
-* Brand Book
-* Logo Pack
-* UI Kit
-* Marketing Kit
-
----
-
-# Mobile App Strategy
-
-## Phase 21 — Mobile Apps
-
-Technology:
-
-* Expo
-* React Native
-* Expo Router
-
-Features:
-
-* Recipe Feed
-* Recipe Reels
-* Push Notifications
-* Offline Saved Recipes
-* Camera Upload
-* Cooked It
-* Creator Profiles
-
-Deployment:
-
-* Apple App Store
-* Google Play Store
-
----
-
-# Development Phases
-
-## Phase 12 — Core Social Platform
-
-✅ Completed
-
----
-
-## Phase 13 — Deployment
-
-🚧 In Progress
-
-Tasks:
-
-* Connect Vercel
-* Configure environment variables
-* Verify Neon production database
-* Verify Cloudinary
-* Production testing
-
----
-
-## Phase 13.5 — Authentication & Security
-
-Planned
-
-Tasks:
-
-* Login page redesign
-* Registration page redesign
-* Forgot password
-* Email verification
-* Route protection audit
-* Rate limiting
-* Security review
-
----
-
-## Phase 14 — Feed Performance
-
-Planned
-
-Tasks:
-
-* Cursor pagination
-* Infinite scroll
-* Feed optimization
-
----
-
-## Phase 15 — Stitch UI Transformation
-
-Planned
-
-Tasks:
-
-* Feed redesign
-* Mobile navigation
-* shadcn/ui
-* Framer Motion
-* Lucide React
-* Branding system
-
----
-
-## Phase 15.5 — Branding System
-
-Planned
-
-Tasks:
-
-* Logo
-* Typography
-* Colors
-* Design language
-* Marketing identity
-
----
-
-## Phase 16 — Advanced Creator Profiles
-
-Planned
-
-Tasks:
-
-* Total likes received
-* Total cooks
-* Activity metrics
-* Joined date
-* Profile tabs
-* Creator badges
-
----
-
-## Phase 17 — Notifications
-
-Planned
-
-Tasks:
-
-* Follow notifications
-* Comment notifications
-* Like notifications
-* Resend integration
-
----
-
-## Phase 17.5 — Analytics & Monitoring
-
-Planned
-
-Tasks:
-
-* PostHog
-* Vercel Analytics
-* Error tracking
-* User metrics
-
----
-
-## Phase 18 — AI Moderation & Recipe Generation
-
-Planned
-
-Tasks:
-
-* RecipeSheet model
-* AI moderation
-* Claude integration
-* Recipe generation
-
----
-
-## Phase 18.5 — AI Nutrition
-
-Planned
-
-Tasks:
-
-* Calorie estimation
-* Protein estimation
-* Macro breakdown
-* Nutrition dashboard
-
----
-
-## Phase 19 — Passive Dataset Collection
-
-Planned
-
-Target:
-
-5,000+ quality samples
-
----
-
-## Phase 20 — CrunchLy AI
-
-Planned
-
-Tasks:
-
-* Qwen2-VL or PaliGemma
-* LoRA training
-* RunPod training
-* Modal deployment
-* Model routing
-
----
-
-## Phase 21 — Mobile Apps
-
-Planned
-
-Tasks:
-
-* Expo setup
-* React Native app
-* Push notifications
-* Mobile optimization
-
----
-
-## Phase 22 — Recipe Reels
-
-Planned
-
-Tasks:
-
-* Video uploads
-* Reel feed
-* Creator discovery
-* Reel analytics
-
----
-
-## Phase 23 — AI Meal Planner
-
-Planned
-
-Tasks:
-
-* Personalized plans
-* Shopping lists
-* Nutrition goals
-
----
-
-## Phase 24 — Monetization
-
-Planned
-
-Tasks:
-
-* Affiliate system
-* Creator revenue sharing
-* Premium subscriptions
-* Sponsored recipes
-
----
-
-## Phase 25 — Scale & Growth
-
-Planned
-
-Tasks:
-
-* Cloudflare
-* CDN optimization
-* SEO
-* Marketing
-* Growth systems
-
----
-
-# Current Completion Estimate
-
-## Core Platform
-
-≈ 95%
-
-## Social Platform Vision
-
-≈ 60–65%
-
-## Business Vision
-
-≈ 25%
-
-## AI Vision
-
-≈ 0%
-
-## Full CrunchLy Vision
-
-≈ 50%
-
----
-
-# Current Recommended Next Step
-
-1. Finish Deployment (Vercel)
-2. Authentication & Security
-3. Infinite Scroll
-4. Stitch UI Transformation
-5. Branding System
-6. Notifications
-7. Analytics & Monitoring
-8. AI Features
-9. Mobile Apps
-10. Monetization
-
-
----
-
-# June 4, 2026 Authentication & Infrastructure Update
-
-## Infrastructure Completed Today
-
-### Account & Ownership
-
-Completed:
-
-* Created dedicated CrunchLy Gmail account
-* Enabled 2FA on CrunchLy-owned accounts
-* Moved Cloudinary ownership and management to CrunchLy account
-* GitHub remains the primary source-control repository
-* Domain has not yet been purchased
-* Vercel deployment remains in progress
-
-### Email Infrastructure
-
-Status: Partially Implemented
-
-Completed:
-
-* Resend account created and configured
-* Resend successfully sending emails
-* Verification email infrastructure implemented
-* Registration now generates verification tokens
-* Registration now sends verification emails through Resend
-
-Implemented Files:
-
-* lib/auth-utils.ts
-* lib/sendVerificationEmail.ts
-* lib/email/verify-email.ts
-
-Current Status:
-
-* Email delivery verified working
-* Verification completion flow not yet finished
-
----
-
-# Prisma Migration History
-
-## Migration Strategy Update
-
-Completed:
-
-CrunchLy has been migrated from a Prisma `db push` workflow to a proper Prisma Migrate workflow.
-
-Benefits:
-
-* Versioned schema changes
-* Safer production deployments
-* Rollback-friendly workflow
-* Better team collaboration
-* Production-ready database evolution
-
-### Applied Migrations
-
-```txt
-20260604073234_init
-20260604073531_add_email_verification
-```
-
----
-
-# Authentication Database Updates
-
-## User Model Additions
-
-Implemented:
-
+### Step 2 — Add final profile fields to schema
+Add all at once before rebuilding UI. Do not do this twice.
 ```prisma
-emailVerified Boolean @default(false)
-
-verifyToken String? @unique
+displayName  String?
+location     String?
+website      String?
+instagramUrl String?
+youtubeUrl   String?
+tiktokUrl    String?
 ```
+Run: `npx prisma db push`
 
-Purpose:
+### Step 3 — Rebuild `/profile/edit`
+Mobile-first, shadcn Tabs. Four tabs:
 
-### emailVerified
+**General** — Avatar, Display Name, Username, Bio, Location, Website, Instagram, YouTube, TikTok
+**Password** — Current Password, New Password, Confirm Password
+**Email** — Current Email, New Email input, Resend Verification button
+**Danger Zone** — Delete Account button → confirmation dialog → password confirmation
 
-Used to determine whether a user has verified ownership of their email address.
+### Step 4 — Finish email change flow
+- Send verification email to new address via Resend
+- Verify token, update email in DB
+- Refresh session after change
+- Full error and success states
 
-### verifyToken
+### Step 5 — Rebuild `/profile/delete`
+- Danger card with warning messages
+- Password confirmation input
+- Final confirmation dialog (shadcn Dialog)
+- Proper destructive UX
 
-Stores a unique email verification token used during the verification process.
+### Step 6 — Rebuild `/users/[username]`
+Mobile-first public profile:
+- Avatar, Display Name, Bio
+- Stats row: Recipes | Followers | Following
+- Follow button (correct placement)
+- Tabs: Recipes | Saved
 
----
+### Step 7 — Rebuild `/users/[username]/followers` and `/users/[username]/following`
+- User cards: Avatar + Username + Follow button
+- Back navigation
+- Mobile list layout
 
-## Recommended Next Schema Update
-
-Planned:
-
-```prisma
-resetToken String? @unique
-
-resetTokenExpiry DateTime?
-```
-
-Suggested Migration Name:
-
-```txt
-add_password_reset
-```
-
----
-
-# Authentication Progress Tracker
-
-## Phase 13.5 — Authentication & Security
-
-Status:
-
-🚧 In Progress
-
-### Completed
-
-* Verification database fields
-* Verification token generation
-* Verification email sending
-* Resend integration
-* Prisma migration workflow
-* Dedicated CrunchLy Gmail setup
-* 2FA enabled on CrunchLy accounts
-* Cloudinary ownership transferred to CrunchLy account
-
-### Remaining
-
-* Verification API route
-* Verification page
-* Mark emailVerified=true
-* Clear verifyToken
-* Block unverified login
-* Resend verification email
-* Forgot password flow
-* Reset password flow
-* Profile settings expansion
-* Account deletion
-* Security audit
-
-### Current Phase
-
-Phase 13.5 — Authentication & Security
-
-### Next Implementation Order
-
-1. Verification API route
-2. Verification page
-3. Mark emailVerified=true
-4. Clear verifyToken
-5. Block login if unverified
-6. Resend verification email
-7. Forgot password schema
-8. Forgot password email
-9. Reset password page
-10. Reset password API
-11. Profile settings expansion
-12. Account deletion
-13. Security audit
-14. Vercel deployment
-
-### Suggested Branches
-
-```txt
-feat/email-verification
-feat/resend-verification
-feat/password-reset
-feat/profile-settings
-feat/account-deletion
-chore/security-audit
-chore/vercel-deployment
-```
+### Missing profile features — Phase 17 only, do not build now
+- Cooked It tab, creator stats (total likes, total cooks, total saves)
+- Streak tracker, achievement badges
+- Social links display on public profile
+- Featured / pinned recipe
+- Creator verification badge
 
 ---
 
-# Authentication Roadmap Expansion
+## UI Rules (Non-Negotiable)
 
-## Email Verification
-
-Completed:
-
-* Verification schema fields
-* Verification token generation
-* Verification email templates
-* Verification email delivery
-* Resend integration
-
-Remaining:
-
-* Verification API route
-* Verification success/failure page
-* Token validation
-* Mark emailVerified=true
-* Clear verifyToken after verification
-* Prevent duplicate verification
+- **Mobile-first.** Every layout starts at 375px. Desktop is a secondary enhancement.
+- **Fix UI page by page** as we work — never leave a page half-rebuilt.
+- **shadcn/ui** for all primitives: Button, Input, Card, Dialog, Sheet, Tabs, Avatar, Badge, Skeleton, Textarea, DropdownMenu.
+- **Lucide React** for all icons. No other icon library.
+- **Tailwind** for all styling. No inline styles. No CSS modules.
+- **Bottom nav on mobile:** Home | Search | Create | Saved | Profile
+- **Top bar:** Logo + Notifications icon
+- Components live in `components/` with single-responsibility names.
+- Test every page at 375px before marking done.
 
 ---
 
-## Login Protection
+## Revised Phase Order
 
-Planned:
-
-* Block login for unverified users
-* Display verification-required messaging
-* Allow verification resend
-
----
-
-## Forgot Password
-
-Not Started
-
-Planned:
-
-* Password reset schema
-* Reset token generation
-* Reset token expiry
-* Reset email template
-* Reset page
-* Reset API route
-
----
-
-## Profile Settings Expansion
-
-Not Started
-
-Planned:
-
-* Change username
-* Change email
-* Change password
-* Avatar management
-* Privacy settings
-* Security settings
+| # | Phase | Key decision |
+|---|---|---|
+| NOW | Profile system rebuild | Audit APIs → add fields → rebuild pages in order |
+| 13 | Deploy to Vercel | Right after profile is solid |
+| 14 | Auth polish + slug fix + NotificationPreference model | Before Resend emails |
+| 15 | Analytics (PostHog) + feed performance (cursor pagination, infinite scroll) | Before UI redesign |
+| 15.5 | **Get 50 real users** — Reddit, DMs, food groups | Do NOT skip |
+| 5 | **AI: moderation + recipe generation (Claude Sonnet 4)** | Was Phase 18 — moved forward. Starts AiTrainingLog clock. |
+| 5.5 | AI nutrition — macros per recipe | |
+| 6 | AiTrainingLog passive collection — target 15k–20k rows | Runs forever in background |
+| 16 | UI transformation — shadcn feed, mobile nav, Framer Motion, multi-image | After user validation |
+| 16.5 | Branding — logo, color tokens, brand book | |
+| 17 | Creator profiles — stats, badges, streaks, social links | |
+| 17.5 | Notifications — in-app + Resend with preference gates | |
+| 18 | CrunchLy AI fine-tuning | Only after 15k–20k rows |
+| 19 | Recipe Reels — vertical video | |
+| 20 | Monetization — affiliate + Stripe + creator rev share | |
+| 21 | AI Meal Planner | |
+| 22 | Expo mobile app | After web has active users |
+| 23 | Scale — Cloudflare, SEO, full-text search, referrals | When traffic justifies |
 
 ---
 
-## Account Deletion
+## Key Rules From the Master Plan
 
-Not Started
-
-Planned:
-
-* Account deletion confirmation
-* Password confirmation
-* Soft delete strategy evaluation
-* Related content cleanup
-
----
-
-
----
-
-# June 6, 2026 Authentication Completion Update
-
-## Authentication Status
-
-Phase 13.5 has advanced significantly.
-
-### Completed Since Last Update
-
-* NextAuth v4 fully installed
-* Prisma Adapter installed and configured
-* Credentials authentication integrated into NextAuth
-* JWT session strategy implemented
-* Session callbacks implemented
-* Google OAuth provider configured
-* Google OAuth environment variables configured
-* Registration page upgraded
-* Login page upgraded
-* Google Sign-In buttons connected
-* Email verification page completed
-* Email verification API route completed
-* Email verification token validation completed
-* emailVerified status updates implemented
-* verifyToken cleanup implemented
-* Unverified user login protection implemented
-* Forgot password page implemented
-* Forgot password API route implemented
-* Password reset email workflow implemented
-* Password reset page implemented
-* Password reset API route implemented
-* Password hashing during reset implemented
-* Reset token expiry validation implemented
-* Production build passing
-* TypeScript build passing
-* ESLint passing
+- 🚀 **Deploy first, build second.** An undeployed app is worth zero.
+- 👥 **Get users before building features.** 50 real users tell you more than 6 months of solo building.
+- 🤖 **AI is the differentiator — ship it at Phase 5.** Every week delayed is a week AiTrainingLog isn't growing.
+- 📊 **Analytics before UI redesign.** PostHog goes in Phase 15. You redesign in Phase 16.
+- 📧 **NotificationPreference before Resend.** emailLikes off by default. Email on every like = spam folder.
+- 🔧 **Fix slug collision in Phase 14.** Append userId or nanoid — e.g. `chicken-curry-u42`.
+- ⚡ **API first, always.** Build and test in Thunder Client before any UI.
+- 🛡️ **AI routes never block the main flow.** Always try/catch. Recipe saves even if Claude times out.
+- 🔐 **Secrets never touch the client.** ANTHROPIC_API_KEY, RESEND_API_KEY, DATABASE_URL — server only.
+- 📦 **Commit small and often.** One feature = one commit with `closes #N`.
+- 🧠 **15k–20k rows before fine-tuning, not 5k.** 5k gives a model worse than Claude on edge cases.
+- 🔀 **Shadow test before switching models.** Run Claude + CrunchLy AI in parallel for 1 full week first.
+- 🏗️ **Ugly working beats beautiful broken.** Functional first, polish in Phase 16.
 
 ---
 
-## User Model Status
+## Current Task & Status
 
-Implemented:
+**Current task:** Profile system — backend audit, schema fields, then rebuild pages one at a time
 
-```prisma
-emailVerified Boolean @default(false)
+**Current status:**
 
-verifyToken String? @unique
+DONE:
+- Auth fully complete (register, login, logout, verify email, forgot/reset password, Google OAuth)
+- Auth UI rebuilt with shadcn (AuthCard, AuthHeader, AuthSuccess, ResendVerificationButton)
+- Profile edit API working (username, avatar, bio)
+- Password change API exists
+- Account deletion route exists
+- Email change infrastructure added (API partial)
+- Public profile pages working
+- Followers / following pages working
+- shadcn/ui + Lucide React installed
 
-resetToken String? @unique
+IN PROGRESS:
+- Email change verification flow — infra added, UI and token validation flow incomplete
 
-resetTokenExpiry DateTime?
-```
+BROKEN / NEEDS WORK:
+- `/profile/edit` — API works, UI needs full mobile-first rebuild with shadcn tabs (General | Password | Email | Danger Zone)
+- `/profile/delete` — route exists, no confirmation UI, no password confirmation step
+- `/users/[username]` — works but needs mobile-first rebuild: stats bar, tabs, avatar, follow button
+- `/users/[username]/followers` and `/following` — work but need mobile-first user card layout
 
----
-
-## Authentication Routes
-
-Implemented:
-
-```txt
-POST /api/auth/register
-
-POST /api/auth/login
-
-POST /api/auth/forgot-password
-
-POST /api/auth/reset-password
-
-POST /api/auth/verify-email
-
-POST /api/auth/[...nextauth]
-```
+NEXT ACTION:
+Step 1 — audit the four profile API files for security and validation gaps.
+Step 2 — add displayName, location, website, instagramUrl, youtubeUrl, tiktokUrl to User schema and push.
+Step 3 — rebuild `/profile/edit` backend first, then mobile-first frontend with shadcn tabs.
 
 ---
 
-## Authentication Pages
+## How to Start Each Session
 
-Implemented:
-
-```txt
-/login
-
-/register
-
-/verify-email
-
-/forgot-password
-
-/reset-password
-```
-
----
-
-## Google OAuth Status
-
-Implemented:
-
-* Google OAuth Provider
-* Prisma Adapter Integration
-* OAuth Account Creation
-* OAuth Session Creation
-* Dashboard Redirects
-
-Known Issue:
-
-```txt
-OAuthAccountNotLinked
-```
-
-Investigation Required:
-
-* Existing credentials users attempting Google sign-in
-* Account linking strategy
-* NextAuth account linking behavior review
-
----
-
-## Authentication Progress Tracker
-
-### Completed
-
-* Verification database fields
-* Verification token generation
-* Verification email sending
-* Verification page
-* Verification API route
-* Token validation
-* Mark emailVerified=true
-* Clear verifyToken
-* Block unverified login
-* Forgot password schema
-* Forgot password email
-* Forgot password page
-* Forgot password API
-* Reset password page
-* Reset password API
-* NextAuth installation
-* Credentials provider integration
-* Google OAuth integration
-* JWT session configuration
-* Prisma adapter integration
-* Login page redesign
-* Registration page redesign
-
-### Remaining
-
-* Resend verification email
-* Profile settings expansion
-* Account deletion
-* Route protection audit
-* Rate limiting
-* Security review
-* OAuth account linking improvements
-
----
-
-## Git Workflow
-
-Status:
-
-Pending Setup
-
-Recommended Branches:
-
-```txt
-main
-
-develop
-
-feat/profile-settings
-
-feat/account-deletion
-
-feat/resend-verification
-
-chore/security-audit
-
-chore/vercel-deployment
-```
-
-Recommended Immediate Action:
-
-```txt
-1. Initialize proper branch workflow
-2. Push latest authentication work
-3. Create develop branch
-4. Tag authentication milestone
-```
-
----
-
-## Updated Current Recommended Next Step
-
-1. Git Branch Strategy Setup
-2. Push Authentication Milestone
-3. Profile Settings Expansion
-4. Account Deletion
-5. Resend Verification Email
-6. Security Audit
-7. Vercel Deployment
-8. Infinite Scroll
-9. Stitch UI Transformation
-10. Notifications
-
----
-
-## Updated Completion Estimate
-
-### Core Platform
-
-≈ 97%
-
-### Authentication System
-
-≈ 90%
-
-### Social Platform Vision
-
-≈ 65%
-
-### Business Vision
-
-≈ 25%
-
-### AI Vision
-
-≈ 0%
-
-### Full CrunchLy Vision
-
-≈ 55%
-
----
+Paste this file at the top. Update the **Current Task & Status** section before pasting.
+Then: backend first → test in Thunder Client → frontend with shadcn components → git commit.

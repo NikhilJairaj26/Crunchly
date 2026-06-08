@@ -13,6 +13,10 @@ export const authOptions: AuthOptions = {
     strategy: "jwt",
   },
 
+  pages: {
+    signIn: "/login",
+  },
+
   providers: [
     GoogleProvider({
       clientId:
@@ -138,6 +142,7 @@ export const authOptions: AuthOptions = {
             select: {
               username: true,
               email: true,
+              avatarUrl: true,
             },
           });
 
@@ -147,6 +152,9 @@ export const authOptions: AuthOptions = {
 
           token.email =
             dbUser.email;
+
+          token.avatarUrl =
+            dbUser.avatarUrl;
         }
       }
 
@@ -166,6 +174,9 @@ export const authOptions: AuthOptions = {
 
         session.user.email =
           token.email as string;
+
+        session.user.image =
+          token.avatarUrl as string;
       }
 
       return session;

@@ -12,7 +12,7 @@ export async function sendEmailChangeVerification(
   token: string
 ) {
   const verificationUrl =
-    `${process.env.NEXTAUTH_URL}/verify-email-change?token=${token}`;
+    `${process.env.NEXTAUTH_URL}/verify-email?token=${token}`;
 
   const html = `
     <div style="font-family:sans-serif;max-width:600px;margin:auto;">

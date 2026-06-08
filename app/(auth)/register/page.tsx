@@ -1,4 +1,4 @@
-import RegisterForm from "@/app/register/RegisterForm";
+import RegisterForm from "@/app/(auth)/register/RegisterForm";
 
 export default function RegisterPage() {
   return (
