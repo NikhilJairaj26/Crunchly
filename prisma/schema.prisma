@@ -20,8 +20,10 @@ model User {
   password String?
 
   emailVerified Boolean @default(false)
-  verifyToken   String? @unique
 
+  verifyToken   String? @unique
+  verifyTokenExpiry DateTime?
+  
   resetToken       String?   @unique
   resetTokenExpiry DateTime?
 

@@ -35,6 +35,22 @@ export async function POST(req: Request) {
       );
     }
 
+    if (
+      user.verifyTokenExpiry &&
+      user.verifyTokenExpiry <
+        new Date()
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "Verification link has expired",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
     /*
     ==================================
     EMAIL CHANGE FLOW
@@ -72,10 +88,13 @@ export async function POST(req: Request) {
         data: {
           email:
             user.pendingEmail,
+
           pendingEmail: null,
 
           emailVerified: true,
+
           verifyToken: null,
+          verifyTokenExpiry: null,
         },
       });
 
@@ -98,7 +117,9 @@ export async function POST(req: Request) {
       },
       data: {
         emailVerified: true,
+
         verifyToken: null,
+        verifyTokenExpiry: null,
       },
     });
 

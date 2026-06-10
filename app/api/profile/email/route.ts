@@ -25,15 +25,61 @@ export async function PATCH(req: Request) {
 
     const email =
       typeof body.email === "string"
-        ? body.email
-            .trim()
-            .toLowerCase()
+        ? body.email.trim().toLowerCase()
         : "";
 
     if (!email) {
       return NextResponse.json(
         {
           error: "Email is required",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    const emailRegex =
+      /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
+
+    if (!emailRegex.test(email)) {
+      return NextResponse.json(
+        {
+          error: "Invalid email address",
+        },
+        {
+          status: 400,
+        }
+      );
+    }
+
+    const currentUser =
+      await prisma.user.findUnique({
+        where: {
+          id: Number(session.user.id),
+        },
+      });
+
+    if (!currentUser) {
+      return NextResponse.json(
+        {
+          error: "User not found",
+        },
+        {
+          status: 404,
+        }
+      );
+    }
+
+    if (
+      currentUser.email
+        .trim()
+        .toLowerCase() === email
+    ) {
+      return NextResponse.json(
+        {
+          error:
+            "This is already your current email address",
         },
         {
           status: 400,
@@ -50,8 +96,7 @@ export async function PATCH(req: Request) {
 
     if (
       existingUser &&
-      existingUser.id !==
-        Number(session.user.id)
+      existingUser.id !== currentUser.id
     ) {
       return NextResponse.json(
         {
@@ -64,28 +109,14 @@ export async function PATCH(req: Request) {
       );
     }
 
-    const currentUser =
-      await prisma.user.findUnique({
-        where: {
-          id: Number(
-            session.user.id
-          ),
-        },
-      });
-
-    if (!currentUser) {
-      return NextResponse.json(
-        {
-          error: "User not found",
-        },
-        {
-          status: 404,
-        }
-      );
-    }
-
     const verifyToken =
       generateVerificationToken();
+
+    const verifyTokenExpiry =
+      new Date(
+        Date.now() +
+          1000 * 60 * 60 * 24
+      ); // 24 hours
 
     await prisma.user.update({
       where: {
@@ -93,7 +124,9 @@ export async function PATCH(req: Request) {
       },
       data: {
         pendingEmail: email,
+
         verifyToken,
+        verifyTokenExpiry,
       },
     });
 

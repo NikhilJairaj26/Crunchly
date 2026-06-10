@@ -22,6 +22,9 @@ export default function VerifyEmailContent() {
       "loading" | "success" | "error"
     >("loading");
 
+  const [message, setMessage] =
+    useState("");
+
   useEffect(() => {
     async function verify() {
       try {
@@ -39,10 +42,17 @@ export default function VerifyEmailContent() {
           }
         );
 
+        const data =
+          await response.json();
+
         if (!response.ok) {
           setStatus("error");
           return;
         }
+
+        setMessage(
+          data.message ?? ""
+        );
 
         setStatus("success");
       } catch {
@@ -94,8 +104,8 @@ export default function VerifyEmailContent() {
           </h1>
 
           <p className="text-muted-foreground">
-            We&apos;ve confirming your email
-            address...
+            We&apos;re confirming your
+            email address...
           </p>
         </div>
       </AuthCard>
@@ -103,12 +113,24 @@ export default function VerifyEmailContent() {
   }
 
   if (status === "success") {
+    const isEmailChange =
+      message ===
+      "Email updated successfully";
+
     return (
       <AuthCard>
         <AuthSuccess
           icon="✅"
-          title="Email Verified"
-          description="Welcome to CrunchLy. Your account is now active and ready to use."
+          title={
+            isEmailChange
+              ? "Email Updated"
+              : "Email Verified"
+          }
+          description={
+            isEmailChange
+              ? "Your new email address has been verified successfully."
+              : "Welcome to CrunchLy. Your account is now active and ready to use."
+          }
           buttonText="Go To Login"
           buttonHref="/login"
         />
@@ -149,15 +171,6 @@ export default function VerifyEmailContent() {
             </Link>
           </Button>
         </div>
-
-        {/*
-          Useful when user clicks an
-          old verification link and
-          wants a new email sent.
-          Only works if email is
-          passed in query params:
-          /verify-email?email=...
-        */}
 
         {searchParams.get("email") && (
           <ResendVerificationButton
