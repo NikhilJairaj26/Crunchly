@@ -183,6 +183,10 @@ POST   /api/profile/change-email       ✅ complete — validates, generates tok
 
 POST   /api/users/[username]/follow
 POST   /api/upload
+
+GET    /api/notifications
+PATCH  /api/notifications/read
+DELETE /api/notifications/clear
 ```
 
 ---
@@ -237,7 +241,11 @@ DangerZoneTab, ProfileForm
 AuthCard, AuthHeader, AuthSuccess, ResendVerificationButton
 
 // General
-LogoutButton, SearchBar
+LogoutButton
+SearchBar
+NotificationBell
+KitchenBell
+KitchenReceipt
 ```
 
 ---
@@ -280,7 +288,16 @@ LogoutButton, SearchBar
 - Tailwind CSS v4, shadcn/ui, Lucide React, Sonner — installed and in use
 - Mobile-first, card-based, reusable component structure
 
+### Notifications (MVP)
+- unread counter
+- mark all read
+- clear notifications
+- animated notification icon
+- kitchen-themed notification UI
+- thermal receipt dropdown
+
 ---
+
 
 ## What Is Incomplete / Still Needs Work
 
@@ -330,7 +347,7 @@ LogoutButton, SearchBar
 | 16 | UI transformation — mobile nav, Framer Motion, multi-image, feed redesign | After user validation |
 | 16.5 | Branding — logo, color tokens, brand book | |
 | 17 | Creator profiles — stats, badges, streaks, social links | |
-| 17.5 | Notifications — in-app + Resend with preference gates | |
+| 17.5 Email notifications + NotificationPreference + Resend preference gates|
 | 18 | CrunchLy AI fine-tuning | Only after 15k–20k rows |
 | 19 | Recipe Reels — vertical video | |
 | 20 | Monetization — affiliate + Stripe + creator rev share | |
@@ -360,7 +377,7 @@ LogoutButton, SearchBar
 
 ## Current Task & Status
 
-**Current task:** Search page audit + mobile-first rebuild, then Saved page, then deploy to Vercel
+Current task: Notification system polish and UI audit
 
 **Current status:**
 
@@ -374,12 +391,20 @@ DONE:
 - Resend live and sending verification + email-change emails
 
 IN PROGRESS:
-- Nothing currently in progress
+- Notification system
+  - read notifications
+  - clear notifications
+  - unread counter
+  - animated notification icon
+  - kitchen-themed notification UI
+  - thermal receipt notification panel
+  - notification UX polish
 
-NEEDS REVIEW / AUDIT NEXT (in order):
-1. `/search` — audit API + rebuild mobile-first UI: recipe search, user search, loading skeletons, empty states, query optimisation
-2. `/saved` — audit + rebuild mobile-first UI: skeleton loading, empty state, recipe cards
-3. Deploy prep — env vars, Vercel config, production test
+NEEDS REVIEW / AUDIT NEXT:
+1. Notification system final polish
+2. /search audit + rebuild
+3. /saved audit + rebuild
+4. Deploy prep
 
 KNOWN ISSUES (post-MVP, do not block deploy):
 - Account verify and email-change share the same token field — separate them Phase 14
@@ -392,7 +417,7 @@ KNOWN ISSUES (post-MVP, do not block deploy):
 - Security review not done
 
 NEXT ACTION:
-Start `/search` — show current API route and page file so we can audit and rebuild.
+Finish notification UI polish, then begin /search audit.
 
 ---
 

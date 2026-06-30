@@ -1,6 +1,6 @@
-# CrunchLy — Master Project Document (v9)
+# CrunchLy — Master Project Document (v10)
 
-**Last Updated: 24 June 2026**
+**Last Updated: 30 June 2026**
 
 ---
 
@@ -22,9 +22,10 @@ A recipe-sharing social platform. Instagram meets TikTok, food-only.
 | Language | TypeScript | ✅ Live |
 | Styling | Tailwind CSS v4 | ✅ Live |
 | UI Components | shadcn/ui | ✅ Installed |
-| Notifications | Sonner (toasts) | ✅ Installed |
-| Animation | Framer Motion | Phase 16 |
-| Icons | Lucide React | ✅ Installed |
+| Notifications (toasts) | Sonner | ✅ Installed |
+| Notifications (bell/printer) | Custom kitchen components (`KitchenBell`, `KitchenPrinter`, `KitchenReceipt`) | 🟡 In progress |
+| Icons | Lucide React, @phosphor-icons/react (`BellRingingIcon`) | ✅ Installed |
+| Animation | Framer Motion | Phase 16 (also used now for bell/printer micro-animations) |
 | ORM | Prisma | ✅ Live |
 | Database | PostgreSQL via Neon | ✅ Live |
 | Auth | NextAuth v4 — Credentials + Google OAuth, JWT, Prisma adapter | ✅ Live |
@@ -92,7 +93,7 @@ model RecipePost {
 | Model | Phase | Notes |
 |---|---|---|
 | `NotificationPreference` | 14 | Build BEFORE wiring Resend. emailLikes off by default |
-| `Notification` | 14 | |
+| `Notification` | 14 | Backs the in-progress KitchenBell/Printer/Receipt UI |
 | `RecipeSheet` | 5 | Structured AI-generated recipe data |
 | `AiTrainingLog` | 5 | Passive forever, target 15k–20k rows before fine-tuning |
 | `ModelVersion` | 18 | |
@@ -132,6 +133,8 @@ POST   /api/users/[username]/follow
 POST   /api/upload
 ```
 
+> No `/api/notifications` route yet — current bell/printer/receipt work is frontend-only (UI shell), backed by mock/placeholder data until the `Notification` model lands in Phase 14.
+
 ---
 
 ## 📄 Pages & Routes — Current
@@ -168,6 +171,14 @@ POST   /api/upload
 | Component | File | Reused In | Status |
 |---|---|---|---|
 | `Navbar` | `components/Navbar.tsx` | All pages | ✅ Done — needs mobile nav upgrade in Phase 16 |
+
+### Notifications (NEW — Kitchen Theme)
+| Component | File | Reused In | Status |
+|---|---|---|---|
+| `NotificationBell` | `components/NotificationBell.tsx` | Navbar | 🟡 Legacy wrapper — being replaced by `KitchenBell`/`KitchenPrinter` |
+| `KitchenBell` | `components/KitchenBell.tsx` | Navbar | ✅ Rebuilt — ringing animation, ding position, swing + ripple effects fixed |
+| `KitchenPrinter` | `components/KitchenPrinter.tsx` | Navbar | 🟡 In progress — LED status (green = unread, yellow = none) fixed via z-index/positioning; receipt animation needs further polish |
+| `KitchenReceipt` | `components/KitchenReceipt.tsx` | `KitchenPrinter` dropdown | ✅ Refactored — fixed nested-`<Link>` hydration error by converting outer wrapper to `<div>`, with username and recipe as separately clickable links |
 
 ### Recipe
 | Component | File | Reused In | Status |
@@ -295,6 +306,30 @@ The design system (DESIGN.md) and UI inspiration screens have been finalized. Th
 
 ---
 
+### Notifications — Kitchen Bell/Printer Redesign (NEW — In Progress)
+
+Replaced the generic notification bell with a custom concept matching CrunchLy's kitchen branding.
+
+**Direction decided:**
+- Keep the thermal-printer concept (not a generic bell)
+- Keep the receipt dropdown
+- Keep animated paper / kitchen theme throughout
+- Drop the old generic notification look entirely
+
+**What's done:**
+- [x] `KitchenBell` rebuilt on `@phosphor-icons/react`'s `BellRingingIcon` — fixed ringing animation, fixed "ding!" text position, added motion-based swing animation, added ripple circles, fixed off-screen text
+- [x] `KitchenPrinter` concept implemented: LED status indicator (green = unread notifications > 0, yellow = none), receipt animation on open (paper prints downward, "PRINT!" appears, printer shakes, receipt slides out)
+- [x] Fixed green LED bug — LED div was rendering underneath the printer icon; fixed with `z-20`, increased outward offset, and `shadow-green-500/50`
+- [x] Fixed `KitchenReceipt` hydration error (`<a> cannot be a descendant of <a>`) caused by nesting a username `<Link>` inside a recipe `<Link>`; refactored outer wrapper from `<Link>` to `<div>` with username and recipe as independently clickable links
+
+**Still remaining (tracked in Known Issues below):**
+- [ ] LED visual polish
+- [ ] Receipt print/slide animation polish
+- [ ] Responsive positioning (mobile dropdown placement)
+- [ ] Wire to real `Notification` model once Phase 14 lands (currently UI-only)
+
+---
+
 ## 🔲 Pending Phases
 
 ---
@@ -323,6 +358,15 @@ Apply inspo designs to real Next.js pages. Do auth pages first since they are th
 
 ---
 
+### Phase NOW — Notifications Polish (Finish Before Moving On)
+
+- [ ] Polish LED indicator (sizing, glow, transition timing)
+- [ ] Polish receipt print/slide animation (timing, easing, no clipping)
+- [ ] Confirm responsive/mobile dropdown positioning for `KitchenPrinter`
+- [ ] Retire legacy `NotificationBell.tsx` once `KitchenBell`/`KitchenPrinter` fully replace it
+
+---
+
 ### Phase NOW — Search + Saved Audit (Before Deploy)
 
 - [ ] `/search` — audit API + rebuild mobile-first UI: recipe search, user search, loading skeletons, empty states, query optimisation
@@ -345,7 +389,7 @@ Apply inspo designs to real Next.js pages. Do auth pages first since they are th
 - [ ] Shared Zod validation lib (`lib/validations.ts`) across all auth routes
 - [ ] Slug collision fix — append nanoid (e.g. `chicken-curry-u42`)
 - [ ] `NotificationPreference` model — emailLikes off by default
-- [ ] `Notification` model
+- [ ] `Notification` model — wire `KitchenBell`/`KitchenPrinter`/`KitchenReceipt` to real data
 - [ ] Resend verification email rate limiting
 - [ ] Route protection full audit
 - [ ] Separate account-verify and email-change tokens (currently share same field)
@@ -418,9 +462,9 @@ Apply inspo designs to real Next.js pages. Do auth pages first since they are th
 
 ---
 
-### Phase 17.5 — Notifications
+### Phase 17.5 — Notifications (Backend Completion)
 
-- [ ] In-app notifications
+- [ ] In-app notifications backed by real `Notification` model (frontend kitchen UI already built — see above)
 - [ ] Resend email notifications with `NotificationPreference` gates
 
 ---
@@ -492,12 +536,14 @@ Apply inspo designs to real Next.js pages. Do auth pages first since they are th
 | Cloudinary upload endpoint | ✅ Complete |
 | Design system tokens in Tailwind | ✅ Complete |
 | UI inspo screens (auth + account) | ✅ Done — awaiting Next.js implementation |
+| Notification UI (KitchenBell/Printer/Receipt) | 🟡 In progress — UI built, needs polish + real data |
 | Search page | 🟡 Exists — needs audit + mobile-first UI rebuild |
 | Saved page | 🟡 Exists — needs audit + mobile-first UI rebuild |
 | Dashboard pagination | 🔲 Phase 15 |
 | Bottom nav | 🔲 Phase 16 |
 | Zod validation lib | 🔲 Phase 14 |
 | Slug fix (nanoid) | 🔲 Phase 14 |
+| `Notification` / `NotificationPreference` models | 🔲 Phase 14 |
 | AI recipe generation | 🔲 Phase 5 |
 | AiTrainingLog | 🔲 Phase 5 |
 | Analytics (PostHog) | 🔲 Phase 15 |
@@ -507,15 +553,18 @@ Apply inspo designs to real Next.js pages. Do auth pages first since they are th
 
 ## 🎯 Next Steps (Priority Order)
 
-1. **UI rebuild — auth pages** (Splash → Login → Register → Forgot PW → Reset PW → Verify Email) using DESIGN.md + inspo screens
-2. **UI rebuild — account pages** (Profile Edit, Account Settings) using inspo screens
-3. `/search` audit + mobile-first rebuild
-4. `/saved` audit + mobile-first rebuild
-5. Deploy to Vercel (Phase 13)
-6. Phase 14 auth polish (Zod, slug fix, NotificationPreference, rate limiting)
-7. Phase 15 analytics + feed pagination
-8. Phase 15.5 — get 50 real users
-9. Phase 5 — AI integration
+1. **Finish notification polish** (LED, receipt animation, responsive positioning) — small, nearly done, close it out before moving on
+2. **UI rebuild — auth pages** (Splash → Login → Register → Forgot PW → Reset PW → Verify Email) using DESIGN.md + inspo screens
+3. **UI rebuild — account pages** (Profile Edit, Account Settings) using inspo screens
+4. `/search` audit + mobile-first rebuild
+5. `/saved` audit + mobile-first rebuild
+6. Deploy to Vercel (Phase 13)
+7. Phase 14 auth polish (Zod, slug fix, NotificationPreference + Notification models, rate limiting) — also wires the kitchen notification UI to real data
+8. Phase 15 analytics + feed pagination
+9. Phase 15.5 — get 50 real users
+10. Phase 5 — AI integration
+
+> **Reminder (Do Not Build):** Avoid chat, forums, marketplace, generic AI assistant features, or subscriptions until real users ask for them.
 
 ---
 
@@ -523,6 +572,10 @@ Apply inspo designs to real Next.js pages. Do auth pages first since they are th
 
 | Issue | Detail | Fix In |
 |---|---|---|
+| Notification UI not wired to real data | `KitchenBell`/`KitchenPrinter`/`KitchenReceipt` built but backed by placeholder/mock data | Phase 14 |
+| Notification LED/animation polish incomplete | LED sizing/glow and receipt print/slide animation need final pass | NOW |
+| Notification dropdown responsive positioning | Needs verification on mobile breakpoints | NOW |
+| Legacy `NotificationBell.tsx` still present | Should be retired once kitchen components fully replace it | NOW |
 | Account verify + email-change share same token field | Currently `verifyToken` used for both flows | Phase 14 |
 | No automatic session refresh after email-change verify | Requires re-login after email change | Phase 14 |
 | No resend rate limiting | Can spam resend endpoint | Phase 14 |
@@ -596,4 +649,4 @@ Paste this file at the top of every session. Then tell Claude:
 
 ---
 
-*CrunchLy · Food Social Platform · Next.js + Neon + Cloudinary + Resend · Last updated: 24 June 2026*
+*CrunchLy · Food Social Platform · Next.js + Neon + Cloudinary + Resend · Last updated: 30 June 2026*

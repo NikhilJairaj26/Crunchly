@@ -84,29 +84,25 @@ function getHref(n: Notification) {
 
 function timeAgo(date: string) {
   const seconds = Math.floor(
-    (Date.now() -
-      new Date(date).getTime()) /
+    (Date.now() - new Date(date).getTime()) /
       1000
   );
 
   if (seconds < 60) return "NOW";
 
-  const minutes =
-    Math.floor(seconds / 60);
+  const minutes = Math.floor(seconds / 60);
 
   if (minutes < 60) {
     return `${minutes}M`;
   }
 
-  const hours =
-    Math.floor(minutes / 60);
+  const hours = Math.floor(minutes / 60);
 
   if (hours < 24) {
     return `${hours}H`;
   }
 
-  const days =
-    Math.floor(hours / 24);
+  const days = Math.floor(hours / 24);
 
   return `${days}D`;
 }
@@ -144,7 +140,7 @@ export default function KitchenReceipt({
             w-[380px]
           "
         >
-          {/* paper connector */}
+          {/* paper feed */}
 
           <div
             className="
@@ -168,7 +164,7 @@ export default function KitchenReceipt({
               font-mono
             "
           >
-            {/* top */}
+            {/* header */}
 
             <div
               className="
@@ -197,109 +193,101 @@ export default function KitchenReceipt({
                 No kitchen activity.
               </div>
             ) : (
-              notifications.map(
-                (n, index) => (
-                  <motion.div
-                    key={n.id}
-                    initial={{
-                      opacity: 0,
-                      y: 12,
-                    }}
-                    animate={{
-                      opacity: 1,
-                      y: 0,
-                    }}
-                    transition={{
-                      delay:
-                        index * 0.06,
-                    }}
+              notifications.map((n, index) => (
+                <motion.div
+                  key={n.id}
+                  initial={{
+                    opacity: 0,
+                    y: 12,
+                  }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                  }}
+                  transition={{
+                    delay: index * 0.06,
+                  }}
+                >
+                  <div
+                    className="
+                      flex
+                      gap-3
+                      px-5
+                      py-4
+                      border-b
+                      border-dashed
+                      hover:bg-amber-50
+                      transition
+                    "
                   >
-                    <Link
-                      href={getHref(n)}
-                      className="
-                        flex
-                        gap-3
-                        px-5
-                        py-4
-                        border-b
-                        border-dashed
-                        hover:bg-amber-50
-                        transition
-                      "
-                    >
-                      <div>
-                        {n.type ===
-                          "LIKE" && (
-                          <Donut
-                            size={18}
-                            className="text-amber-600"
-                          />
-                        )}
+                    <div className="pt-1">
+                      {n.type === "LIKE" && (
+                        <Donut
+                          size={18}
+                          className="text-amber-600"
+                        />
+                      )}
 
-                        {n.type ===
-                          "COMMENT" && (
-                          <BookOpen
-                            size={18}
-                            className="text-blue-600"
-                          />
-                        )}
+                      {n.type === "COMMENT" && (
+                        <BookOpen
+                          size={18}
+                          className="text-blue-600"
+                        />
+                      )}
 
-                        {n.type ===
-                          "FOLLOW" && (
-                          <ChefHat
-                            size={18}
-                            className="text-green-600"
-                          />
-                        )}
-                      </div>
+                      {n.type === "FOLLOW" && (
+                        <ChefHat
+                          size={18}
+                          className="text-green-600"
+                        />
+                      )}
+                    </div>
 
-                      <div className="flex-1">
-                        <Link
-                          href={`/users/${n.actor.username}`}
-                          className="
-                            font-bold
-                            hover:text-amber-700
-                          "
-                        >
-                          @{n.actor.username}
-                        </Link>
+                    <div className="flex-1">
+                      <Link
+                        href={`/users/${n.actor.username}`}
+                        className="
+                          font-bold
+                          hover:text-amber-700
+                          inline-block
+                        "
+                      >
+                        @{n.actor.username}
+                      </Link>
 
-                        <Link
-                          href={getHref(n)}
-                          className="block"
-                        >
-                          <p className="text-sm text-gray-700">
-                            {getMessage(n)}
+                      <Link
+                        href={getHref(n)}
+                        className="block mt-1"
+                      >
+                        <p className="text-sm text-gray-700">
+                          {getMessage(n)}
+                        </p>
+
+                        {n.recipe && (
+                          <p className="text-xs text-gray-500 mt-1">
+                            {n.recipe.title}
                           </p>
-
-                          {n.recipe && (
-                            <p className="text-xs text-gray-500 mt-1">
-                              {n.recipe.title}
-                            </p>
-                          )}
-                        </Link>
-                      </div>
-
-                      <div className="text-xs text-gray-400">
-                        {timeAgo(
-                          n.createdAt
                         )}
-                      </div>
-                    </Link>
-                  </motion.div>
-                )
-              )
-            )}
+                      </Link>
+                    </div>
 
-            {/* footer */}
+                    <div className="text-xs text-gray-400">
+                      {timeAgo(
+                        n.createdAt
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              ))
+            )}
 
             <div className="p-4 text-center">
               <button
                 onClick={onClear}
                 className="
                   text-xs
-                  tracking-[0.2em]
                   uppercase
+                  tracking-[0.2em]
                   text-gray-500
                   hover:text-red-500
                 "
