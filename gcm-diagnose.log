@@ -1,0 +1,194 @@
+﻿Diagnose log at 2026-06-30T07:25:25Z
+
+AppPath: C:\Program Files\Git\mingw64\bin\git-credential-manager.exe
+InstallDir: C:\Program Files\Git\mingw64\bin\
+Version: 2.6.1+786ab03440ddc82e807a97c0e540f5247e44cec6
+
+------------
+Diagnostic: Environment
+Skipped: False
+Success: True
+Exception: None
+Log:
+OSType: Windows
+OSVersion: 10.0 (build 26200)
+Reading environment variables... OK
+ Variables:
+HOMEPATH=\Users\Poornasree
+DriverData=C:\Windows\System32\Drivers\DriverData
+COMPUTERNAME=PSR-1
+GIT_TRACE2_PARENT_SID=bf52c521-4fba-4aa8-8994-d9eb5d1fa54a
+CommonProgramFiles(x86)=C:\Program Files (x86)\Common Files
+OneDrive=C:\Users\Poornasree\OneDrive
+LANG=en_US.UTF-8
+VSCODE_PYTHON_AUTOACTIVATE_GUARD=1
+PROCESSOR_REVISION=5000
+PATHEXT=.COM;.EXE;.BAT;.CMD;.VBS;.VBE;.JS;.JSE;.WSF;.WSH;.MSC;.CPL
+GIT_ASKPASS=c:\Users\Poornasree\AppData\Roaming\Code\User\globalStorage\vscode.git\askpass\70789581cae28aa7\askpass.sh
+TMP=C:\Users\POORNA~1\AppData\Local\Temp
+TEMP=C:\Users\POORNA~1\AppData\Local\Temp
+LOCALAPPDATA=C:\Users\Poornasree\AppData\Local
+MSYSTEM=MINGW64
+TERM=xterm-256color
+COPILOT_DEBUG_NONCE=f98dec05f03a029d4367424d7e13e233
+ERLANG_HOME=C:\Program Files\Erlang OTP
+COLORTERM=truecolor
+USERDOMAIN=PSR-1
+ProgramFiles(x86)=C:\Program Files (x86)
+Path=C:/Program Files/Git/mingw64/libexec/git-core;C:\Program Files\Git\mingw64\bin;C:\Program Files\Git\usr\bin;C:\Users\Poornasree\bin;c:\Users\Poornasree\AppData\Roaming\Code\User\globalStorage\github.copilot-chat\debugCommand;c:\Users\Poornasree\AppData\Roaming\Code\User\globalStorage\github.copilot-chat\copilotCli;F:\flutter\bin\cache\dart-sdk\bin\;C:\Windows\system32;C:\Windows;C:\Windows\System32\Wbem;C:\Windows\System32\WindowsPowerShell\v1.0\;C:\Windows\System32\OpenSSH\;C:\Program Files\Git\cmd;C:\Program Files\nodejs\;C:\Program Files\Microsoft SQL Server\170\Tools\Binn\;C:\Program Files\Microsoft SQL Server\Client SDK\ODBC\170\Tools\Binn\;C:\Program Files\dotnet\;C:\Program Files (x86)\Windows Kits\10\Windows Performance Toolkit\;C:\Program Files\GitHub CLI\;C:\Users\Poornasree\AppData\Local\Programs\Python\Python312\Scripts\;C:\Users\Poornasree\AppData\Local\Programs\Python\Python312\;C:\Users\Poornasree\AppData\Local\Programs\Python\Launcher\;C:\Program Files\MySQL\MySQL Shell 8.0\bin\;c:\Users\Poornasree\AppData\Roaming\Code\User\globalStorage\github.copilot-chat\debugCommand;c:\Users\Poornasree\AppData\Roaming\Code\User\globalStorage\github.copilot-chat\copilotCli;C:\Program Files\Google\Chrome\Application;C:\Users\Poornasree\AppData\Local\Microsoft\WindowsApps;C:\Users\Poornasree\.dotnet\tools;C:\Users\Poornasree\AppData\Local\Programs\Microsoft VS Code\bin;F:\flutter\bin;C:\Users\Poornasree\AppData\Local\Microsoft\WinGet\Packages\GitHub.Copilot_Microsoft.Winget.Source_8wekyb3d8bbwe;C:\Users\Poornasree\AppData\Local\Microsoft\WinGet\Packages\GitHub.Copilot.Prerelease_Microsoft.Winget.Source_8wekyb3d8bbwe;C:\Users\Poornasree\AppData\Local\Microsoft\WinGet\Packages\NSSM.NSSM_Microsoft.Winget.Source_8wekyb3d8bbwe\nssm-2.24-101-g897c7ad\win64;C:\Users\Poornasree\AppData\Local\Programs\cursor\resources\app\bin;C:\Users\Poornasree\AppData\Local\Programs\Antigravity IDE\bin
+TERM_PROGRAM=vscode
+PROCESSOR_LEVEL=25
+PROCESSOR_IDENTIFIER=AMD64 Family 25 Model 80 Stepping 0, AuthenticAMD
+TMPDIR=C:\Users\POORNA~1\AppData\Local\Temp
+VSCODE_GIT_ASKPASS_EXTRA_ARGS=
+TERM_PROGRAM_VERSION=1.126.0
+VSCODE_GIT_ASKPASS_MAIN=c:\Users\Poornasree\AppData\Roaming\Code\User\globalStorage\vscode.git\askpass\70789581cae28aa7\askpass-main.js
+PSModulePath=C:\Users\Poornasree\OneDrive\Documents\WindowsPowerShell\Modules;C:\Program Files\WindowsPowerShell\Modules;C:\Windows\system32\WindowsPowerShell\v1.0\Modules
+PUBLIC=C:\Users\Public
+NUMBER_OF_PROCESSORS=12
+CommonProgramFiles=C:\Program Files (x86)\Common Files
+VSCODE_INJECTION=1
+VSCODE_GIT_IPC_HANDLE=\\.\pipe\vscode-git-5714e8e782-sock
+CHROME_CRASHPAD_PIPE_NAME=\\.\pipe\crashpad_7124_TWWPPSTMRSTAUNFW
+PLINK_PROTOCOL=ssh
+ProgramData=C:\ProgramData
+ProgramW6432=C:\Program Files
+ProgramFiles=C:\Program Files (x86)
+VSCODE_GIT_ASKPASS_NODE=C:\Users\Poornasree\AppData\Local\Programs\Microsoft VS Code\Code.exe
+SystemRoot=C:\Windows
+HOME=C:\Users\Poornasree
+CommonProgramW6432=C:\Program Files\Common Files
+LOGONSERVER=\\PSR-1
+GIT_EXEC_PATH=C:/Program Files/Git/mingw64/libexec/git-core
+USERDOMAIN_ROAMINGPROFILE=PSR-1
+APPDATA=C:\Users\Poornasree\AppData\Roaming
+HOMEDRIVE=C:
+USERNAME=Poornasree
+PROCESSOR_ARCHITEW6432=AMD64
+PROCESSOR_ARCHITECTURE=x86
+USERPROFILE=C:\Users\Poornasree
+OS=Windows_NT
+ComSpec=C:\Windows\system32\cmd.exe
+SystemDrive=C:
+windir=C:\Windows
+OneDriveConsumer=C:\Users\Poornasree\OneDrive
+ALLUSERSPROFILE=C:\ProgramData
+
+
+------------
+Diagnostic: File system
+Skipped: False
+Success: True
+Exception: None
+Log:
+Temporary directory is 'C:\Users\Poornasree\AppData\Local\Temp\'...
+Checking basic file I/O...
+Writing to temporary file 'C:\Users\Poornasree\AppData\Local\Temp\b6604125bfe1cd1742acf861'... OK
+Reading from temporary file 'C:\Users\Poornasree\AppData\Local\Temp\b6604125bfe1cd1742acf861'... OK
+Deleting temporary file 'C:\Users\Poornasree\AppData\Local\Temp\b6604125bfe1cd1742acf861'... OK
+Testing IFileSystem instance...
+UserHomePath: C:\Users\Poornasree
+UserDataDirectoryPath: C:\Users\Poornasree\.gcm
+GetCurrentDirectory(): F:\Nikhil\CrunchLy\crunchly
+
+------------
+Diagnostic: Networking
+Skipped: False
+Success: True
+Exception: None
+Log:
+Checking networking and HTTP stack...
+Creating HTTP client... OK
+IsNetworkAvailable: True
+Sending HEAD request to http://example.com...Sending HEAD request to https://example.com... OK
+ OK
+Acquiring free TCP port... OK
+Testing local HTTP loopback connections...
+Creating new HTTP listener for http://localhost:56782/... OK
+Waiting for loopback connection... OK
+Writing response... OK
+Waiting for response data... OK
+Loopback connection data OK
+
+------------
+Diagnostic: Git
+Skipped: False
+Success: True
+Exception: None
+Log:
+Getting Git version... OK
+Git version is '2.52.0.windows.1'
+Locating current repository...Git repository at 'F:/Nikhil/CrunchLy/crunchly/.git'
+ OK
+Listing all Git configuration... OK
+Git configuration:
+file:C:/Program Files/Git/etc/gitconfig	diff.astextplain.textconv=astextplain
+file:C:/Program Files/Git/etc/gitconfig	filter.lfs.clean=git-lfs clean -- %f
+file:C:/Program Files/Git/etc/gitconfig	filter.lfs.smudge=git-lfs smudge -- %f
+file:C:/Program Files/Git/etc/gitconfig	filter.lfs.process=git-lfs filter-process
+file:C:/Program Files/Git/etc/gitconfig	filter.lfs.required=true
+file:C:/Program Files/Git/etc/gitconfig	http.sslbackend=schannel
+file:C:/Program Files/Git/etc/gitconfig	core.autocrlf=true
+file:C:/Program Files/Git/etc/gitconfig	core.fscache=true
+file:C:/Program Files/Git/etc/gitconfig	core.symlinks=false
+file:C:/Program Files/Git/etc/gitconfig	pull.rebase=false
+file:C:/Program Files/Git/etc/gitconfig	credential.helper=manager
+file:C:/Program Files/Git/etc/gitconfig	credential.https://dev.azure.com.usehttppath=true
+file:C:/Program Files/Git/etc/gitconfig	init.defaultbranch=master
+file:C:/Users/Poornasree/.gitconfig	user.name=rndpsrnikhiljairaj-afk
+file:C:/Users/Poornasree/.gitconfig	user.email=rndpsrnikhiljairaj@gmail.com
+file:C:/Users/Poornasree/.gitconfig	safe.directory=D:/pydart.in
+file:C:/Users/Poornasree/.gitconfig	safe.directory=D:/Rinucare/rinucare-admin
+file:C:/Users/Poornasree/.gitconfig	credential.https://github.com.helper=
+file:C:/Users/Poornasree/.gitconfig	credential.https://github.com.helper=!'C:\Program Files\GitHub CLI\gh.exe' auth git-credential
+file:C:/Users/Poornasree/.gitconfig	credential.https://gist.github.com.helper=
+file:C:/Users/Poornasree/.gitconfig	credential.https://gist.github.com.helper=!'C:\Program Files\GitHub CLI\gh.exe' auth git-credential
+file:C:/Users/Poornasree/.gitconfig	credential.helper=manager
+file:.git/config	core.repositoryformatversion=0
+file:.git/config	core.filemode=false
+file:.git/config	core.bare=false
+file:.git/config	core.logallrefupdates=true
+file:.git/config	core.symlinks=false
+file:.git/config	core.ignorecase=true
+file:.git/config	remote.origin.url=https://github.com/NikhilJairaj26/crunchly.git
+file:.git/config	remote.origin.fetch=+refs/heads/*:refs/remotes/origin/*
+file:.git/config	branch.main.remote=origin
+file:.git/config	branch.main.merge=refs/heads/main
+file:.git/config	branch.main.vscode-merge-base=origin/main
+
+
+------------
+Diagnostic: Credential storage
+Skipped: False
+Success: True
+Exception: None
+Log:
+ICredentialStore instance is of type: CredentialStore
+Writing test credential... OK
+Reading test credential... OK
+Deleting test credential... OK
+
+------------
+Diagnostic: Microsoft authentication (AAD/MSA)
+Skipped: False
+Success: True
+Exception: None
+Log:
+Broker is not enabled.
+Flow type is: Auto
+Gathering MSAL token cache data... OK
+CacheDirectory: C:\Users\Poornasree\AppData\Local\.IdentityService
+CacheFileName: msal.cache
+CacheFilePath: C:\Users\Poornasree\AppData\Local\.IdentityService\msal.cache
+Creating cache helper... OK
+Verifying MSAL token cache persistence... OK
+
+------------
+Diagnostic: GitHub API
+Skipped: False
+Success: True
+Exception: None
+Log:
+Using 'https://github.com/' as API target.
+Querying '/meta' endpoint... OK
+

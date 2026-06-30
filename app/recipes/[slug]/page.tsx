@@ -152,7 +152,10 @@ export default async function RecipePage({
 
         <CommentForm recipeId={recipe.id} />
 
-        <div className="mt-10 bg-white border rounded-3xl p-6">
+        <div
+          id="comments"
+          className="mt-10 bg-white border rounded-3xl p-6"
+        >
         <h2 className="text-2xl font-bold mb-4">
             Comments
         </h2>

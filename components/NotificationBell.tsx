@@ -1,24 +1,19 @@
 "use client";
 
-import { useEffect, useState } from "react";
-
 import {
-  Bell,
-  Heart,
-  MessageCircle,
-  UserPlus,
-} from "lucide-react";
+  useEffect,
+  useState,
+  useRef,
+} from "react";
 
-import {
-  DropdownMenu,
-  DropdownMenuContent,
-  DropdownMenuTrigger,
-} from "@/components/ui/dropdown-menu";
+import KitchenBell from "./KitchenBell";
+import KitchenReceipt from "./KitchenReceipt";
 
 type Notification = {
   id: number;
   type: string;
   read: boolean;
+  createdAt: string;
 
   actor: {
     username: string;
@@ -27,12 +22,22 @@ type Notification = {
 
   recipe?: {
     title: string;
+    slug: string;
   };
 };
 
 export default function NotificationBell() {
   const [notifications, setNotifications] =
     useState<Notification[]>([]);
+
+  const [bellOpen, setBellOpen] =
+    useState(false);
+
+  const [receiptOpen, setReceiptOpen] =
+    useState(false);
+
+  const containerRef =
+    useRef<HTMLDivElement>(null);
 
   useEffect(() => {
     fetch("/api/notifications")
@@ -45,7 +50,23 @@ export default function NotificationBell() {
       (n) => !n.read
     ).length;
 
-  async function handleOpen() {
+  async function openNotifications() {
+    if (receiptOpen) {
+      setReceiptOpen(false);
+
+      setTimeout(() => {
+        setBellOpen(false);
+      }, 150);
+
+      return;
+    }
+
+    setBellOpen(true);
+
+    setTimeout(() => {
+      setReceiptOpen(true);
+    }, 550);
+
     await fetch(
       "/api/notifications/read",
       {
@@ -61,112 +82,90 @@ export default function NotificationBell() {
     );
   }
 
+  async function clearNotifications() {
+    await fetch(
+      "/api/notifications/clear",
+      {
+        method: "DELETE",
+      }
+    );
+
+    setNotifications([]);
+  }
+
+  useEffect(() => {
+    function handleClick(
+      event: MouseEvent
+    ) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(
+          event.target as Node
+        )
+      ) {
+        setReceiptOpen(false);
+
+        setTimeout(() => {
+          setBellOpen(false);
+        }, 150);
+      }
+    }
+
+    function handleEscape(
+      event: KeyboardEvent
+    ) {
+      if (event.key === "Escape") {
+        setReceiptOpen(false);
+
+        setTimeout(() => {
+          setBellOpen(false);
+        }, 150);
+      }
+    }
+
+    document.addEventListener(
+      "mousedown",
+      handleClick
+    );
+
+    document.addEventListener(
+      "keydown",
+      handleEscape
+    );
+
+    return () => {
+      document.removeEventListener(
+        "mousedown",
+        handleClick
+      );
+
+      document.removeEventListener(
+        "keydown",
+        handleEscape
+      );
+    };
+  }, []);
+
   return (
-    <DropdownMenu>
-      <DropdownMenuTrigger asChild>
-        <button
-          onClick={handleOpen}
-          className="
-            relative
-            w-11
-            h-11
-            rounded-full
-            border
-            flex
-            items-center
-            justify-center
-            hover:bg-slate-50
-          "
-        >
-          <Bell size={20} />
+    <div
+      ref={containerRef}
+      className="relative"
+    >
+      <KitchenBell
+        unread={unread}
+        open={bellOpen}
+        onClick={openNotifications}
+      />
 
-          {unread > 0 && (
-            <span
-              className="
-                absolute
-                -top-1
-                -right-1
-                h-5
-                min-w-5
-                px-1
-                rounded-full
-                bg-amber-600
-                text-white
-                text-xs
-                flex
-                items-center
-                justify-center
-              "
-            >
-              {unread}
-            </span>
-          )}
-        </button>
-      </DropdownMenuTrigger>
-
-      <DropdownMenuContent
-        align="end"
-        className="w-80"
-      >
-        <div className="p-2 font-semibold border-b">
-          Notifications
-        </div>
-
-        {notifications.length === 0 ? (
-          <div className="p-6 text-center text-sm text-muted-foreground">
-            No notifications yet.
-          </div>
-        ) : (
-          notifications.map((n) => (
-            <div
-              key={n.id}
-              className="
-                flex
-                gap-3
-                p-4
-                border-b
-                hover:bg-slate-50
-              "
-            >
-              {n.type === "LIKE" && (
-                <Heart
-                  size={18}
-                  className="text-red-500"
-                />
-              )}
-
-              {n.type === "COMMENT" && (
-                <MessageCircle
-                  size={18}
-                  className="text-blue-500"
-                />
-              )}
-
-              {n.type === "FOLLOW" && (
-                <UserPlus
-                  size={18}
-                  className="text-amber-600"
-                />
-              )}
-
-              <div className="text-sm">
-                <span className="font-medium">
-                  {n.actor.username}
-                </span>
-
-                {n.type === "LIKE" &&
-                  " liked your recipe."}
-
-                {n.type === "COMMENT" &&
-                  " commented on your recipe."}
-
-                {n.type === "FOLLOW" &&
-                  " followed you."}
-              </div>
-            </div>
-          ))
-        )}
-      </DropdownMenuContent>
-    </DropdownMenu>
+      <KitchenReceipt
+        open={receiptOpen}
+        notifications={
+          notifications
+        }
+        onClear={
+          clearNotifications
+        }
+      />
+    </div>
   );
 }
