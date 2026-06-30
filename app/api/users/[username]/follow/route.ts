@@ -88,6 +88,14 @@ export async function POST(
       },
     });
 
+    await prisma.notification.create({
+      data: {
+        userId: targetUser.id,
+        actorId: currentUserId,
+        type: "FOLLOW",
+      },
+    });
+
     return NextResponse.json({
       following: true,
     });

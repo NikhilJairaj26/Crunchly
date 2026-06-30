@@ -12,6 +12,12 @@ datasource db {
   url      = env("DATABASE_URL")
 }
 
+enum NotificationType {
+  LIKE
+  COMMENT
+  FOLLOW
+}
+
 model User {
   id Int @id @default(autoincrement())
 
@@ -52,25 +58,32 @@ model User {
   instagramUrl String?
   youtubeUrl   String?
   tiktokUrl    String?
+
+  notifications Notification[] @relation("NotificationRecipient")
+
+  sentNotifications Notification[] @relation("NotificationActor")
 }
 
 model RecipePost {
-  id          Int     @id @default(autoincrement())
+  id Int @id @default(autoincrement())
+
   title       String
   description String?
   imageUrl    String?
-  slug        String  @unique
+  slug        String @unique
 
   createdAt DateTime @default(now())
   updatedAt DateTime @updatedAt
 
   userId Int
-  user   User @relation(fields: [userId], references: [id])
+  user User @relation(fields: [userId], references: [id])
 
   comments Comment[]
-  likes    RecipeLike[]
+  likes RecipeLike[]
 
   savedBy SavedRecipe[]
+
+  notifications Notification[]
 }
 
 model Comment {
@@ -127,6 +140,26 @@ model Follow {
   createdAt DateTime @default(now())
 
   @@unique([followerId, followingId])
+}
+
+
+model Notification {
+  id Int @id @default(autoincrement())
+
+  userId Int
+  user User @relation("NotificationRecipient", fields: [userId], references: [id], onDelete: Cascade)
+
+  actorId Int
+  actor User @relation("NotificationActor", fields: [actorId], references: [id], onDelete: Cascade)
+
+  recipeId Int?
+  recipe RecipePost? @relation(fields: [recipeId], references: [id], onDelete: Cascade)
+
+  type NotificationType
+
+  read Boolean @default(false)
+
+  createdAt DateTime @default(now())
 }
 
 model Account {

@@ -36,10 +36,12 @@ export async function POST(
       );
     }
 
+    const recipeId = Number(id);
+
     const comment = await prisma.comment.create({
       data: {
         content,
-        recipeId: Number(id),
+        recipeId,
         userId: Number(session.user.id),
       },
       include: {
@@ -51,6 +53,30 @@ export async function POST(
         },
       },
     });
+
+    const recipe =
+      await prisma.recipePost.findUnique({
+        where: {
+          id: recipeId,
+        },
+        select: {
+          userId: true,
+        },
+      });
+
+    if (
+      recipe &&
+      recipe.userId !== Number(session.user.id)
+    ) {
+      await prisma.notification.create({
+        data: {
+          userId: recipe.userId,
+          actorId: Number(session.user.id),
+          recipeId,
+          type: "COMMENT",
+        },
+      });
+    }
 
     return NextResponse.json(comment, {
       status: 201,

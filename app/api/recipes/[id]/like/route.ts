@@ -57,6 +57,30 @@ export async function POST(
       },
     });
 
+    const recipe =
+      await prisma.recipePost.findUnique({
+        where: {
+          id: recipeId,
+        },
+        select: {
+          userId: true,
+        },
+      });
+
+    if (
+      recipe &&
+      recipe.userId !== userId
+    ) {
+      await prisma.notification.create({
+        data: {
+          userId: recipe.userId,
+          actorId: userId,
+          recipeId,
+          type: "LIKE",
+        },
+      });
+    }
+
     return NextResponse.json({
       liked: true,
     });

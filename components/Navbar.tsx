@@ -6,6 +6,8 @@ import { prisma } from "@/lib/prisma";
 import LogoutButton from "./LogoutButton";
 import SearchBar from "./SearchBar";
 
+import NotificationBell from "./NotificationBell";
+
 import {
   Sheet,
   SheetContent,
@@ -101,7 +103,8 @@ export default async function Navbar() {
             >
               Create Recipe
             </Link>
-
+            <NotificationBell />
+            
             <Sheet>
 
               <SheetTrigger asChild>
