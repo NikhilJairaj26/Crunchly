@@ -4,7 +4,7 @@ import { useState, useId } from "react";
 import Link from "next/link";
 import { motion, AnimatePresence } from "framer-motion";
 
-const LOGO_TEXT = "CrunchLy";
+const LOGO_TEXT = "Crunchly";
 
 // Deterministic pseudo-random per letter, so each candle flickers
 // a little differently but consistently across renders.
