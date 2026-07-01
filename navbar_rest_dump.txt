@@ -1,0 +1,1463 @@
+
+===== components\navbar\logo\Logo.tsx =====
+
+import Link from "next/link";
+
+export default function Logo() {
+  return (
+    <Link
+      href="/dashboard"
+      className="
+        text-3xl
+        font-bold
+        text-amber-700
+      "
+    >
+      CrunchLy
+    </Link>
+  );
+}
+
+===== components\navbar\background\NavbarBackground.tsx =====
+
+type Props = {
+  children: React.ReactNode;
+};
+
+export default function NavbarBackground({
+  children,
+}: Props) {
+  return (
+    <nav
+      className="
+        sticky
+        top-0
+        z-50
+        border-b
+        bg-white
+      "
+    >
+      {children}
+    </nav>
+  );
+}
+
+===== components\navbar\notifications\NotificationBell.tsx =====
+
+"use client";
+
+import {
+  useEffect,
+  useState,
+  useRef,
+} from "react";
+
+import KitchenBell from "./KitchenBell";
+import KitchenReceipt from "./KitchenReceipt";
+
+type Notification = {
+  id: number;
+  type: string;
+  read: boolean;
+  createdAt: string;
+
+  actor: {
+    username: string;
+    avatarUrl: string | null;
+  };
+
+  recipe?: {
+    title: string;
+    slug: string;
+  };
+};
+
+export default function NotificationBell() {
+  const [notifications, setNotifications] =
+    useState<Notification[]>([]);
+
+  const [bellOpen, setBellOpen] =
+    useState(false);
+
+  const [receiptOpen, setReceiptOpen] =
+    useState(false);
+
+  const containerRef =
+    useRef<HTMLDivElement>(null);
+
+  useEffect(() => {
+    fetch("/api/notifications")
+      .then((res) => res.json())
+      .then(setNotifications);
+  }, []);
+
+  const unread =
+    notifications.filter(
+      (n) => !n.read
+    ).length;
+
+  async function openNotifications() {
+    if (receiptOpen) {
+      setReceiptOpen(false);
+
+      setTimeout(() => {
+        setBellOpen(false);
+      }, 150);
+
+      return;
+    }
+
+    setBellOpen(true);
+
+    setTimeout(() => {
+      setReceiptOpen(true);
+    }, 550);
+
+    await fetch(
+      "/api/notifications/read",
+      {
+        method: "PATCH",
+      }
+    );
+
+    setNotifications((prev) =>
+      prev.map((n) => ({
+        ...n,
+        read: true,
+      }))
+    );
+  }
+
+  async function clearNotifications() {
+    await fetch(
+      "/api/notifications/clear",
+      {
+        method: "DELETE",
+      }
+    );
+
+    setNotifications([]);
+  }
+
+  useEffect(() => {
+    function handleClick(
+      event: MouseEvent
+    ) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(
+          event.target as Node
+        )
+      ) {
+        setReceiptOpen(false);
+
+        setTimeout(() => {
+          setBellOpen(false);
+        }, 150);
+      }
+    }
+
+    function handleEscape(
+      event: KeyboardEvent
+    ) {
+      if (event.key === "Escape") {
+        setReceiptOpen(false);
+
+        setTimeout(() => {
+          setBellOpen(false);
+        }, 150);
+      }
+    }
+
+    document.addEventListener(
+      "mousedown",
+      handleClick
+    );
+
+    document.addEventListener(
+      "keydown",
+      handleEscape
+    );
+
+    return () => {
+      document.removeEventListener(
+        "mousedown",
+        handleClick
+      );
+
+      document.removeEventListener(
+        "keydown",
+        handleEscape
+      );
+    };
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative"
+    >
+      <KitchenBell
+        unread={unread}
+        open={bellOpen}
+        onClick={openNotifications}
+      />
+
+      <KitchenReceipt
+        open={receiptOpen}
+        notifications={
+          notifications
+        }
+        onClear={
+          clearNotifications
+        }
+      />
+    </div>
+  );
+}
+
+===== components\navbar\notifications\KitchenBell.tsx =====
+
+"use client";
+
+import {
+  AnimatePresence,
+  motion,
+} from "framer-motion";
+
+type Props = {
+  unread: number;
+  open: boolean;
+  onClick: () => void;
+};
+
+export default function KitchenBell({
+  unread,
+  open,
+  onClick,
+}: Props) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label="Notifications"
+      className="
+        relative
+        w-14
+        h-14
+        flex
+        items-center
+        justify-center
+        select-none
+      "
+    >
+      {/* shadow */}
+
+      <motion.div
+        animate={{
+          scaleX: open ? 0.85 : 1,
+          opacity: open ? 0.15 : 0.08,
+        }}
+        transition={{
+          duration: 0.4,
+        }}
+        className="
+          absolute
+          bottom-2
+          w-8
+          h-2
+          rounded-full
+          bg-black
+          blur-sm
+        "
+      />
+
+      {/* printer */}
+
+      <motion.div
+        animate={{
+          y: open ? -2 : 0,
+          x: open
+            ? [0, -1, 1, -1, 0]
+            : 0,
+        }}
+        transition={{
+          duration: 0.45,
+        }}
+        className="
+          relative
+          w-10
+          h-8
+        "
+      >
+        {/* printer body */}
+
+        <div
+          className="
+            absolute
+            inset-0
+            rounded-xl
+            border
+            border-stone-500
+            bg-stone-200
+            shadow-md
+            overflow-hidden
+          "
+        >
+          {/* top */}
+
+          <div
+            className="
+              absolute
+              top-0
+              left-0
+              right-0
+              h-3
+              bg-stone-700
+            "
+          />
+
+          {/* LED */}
+
+          <motion.div
+            animate={{
+              scale:
+                unread > 0
+                  ? [1, 1.3, 1]
+                  : 1,
+
+              opacity:
+                unread > 0
+                  ? [1, 0.4, 1]
+                  : 1,
+            }}
+            transition={{
+              duration: 1.4,
+              repeat: unread > 0 ? Infinity : undefined,
+            }}
+            className={`
+              absolute
+              top-1
+              right-1.5
+              w-2
+              h-2
+              rounded-full
+              shadow-lg
+              ${
+                unread > 0
+                  ? "bg-green-400 shadow-green-400/80"
+                  : "bg-amber-300 shadow-amber-300/60"
+              }
+            `}
+          />
+
+          {/* slot */}
+
+          <div
+            className="
+              absolute
+              bottom-1.5
+              left-2
+              right-2
+              h-1
+              rounded-full
+              bg-black/20
+            "
+          />
+        </div>
+
+        {/* paper */}
+
+        <motion.div
+          animate={{
+            height: open ? 16 : 4,
+          }}
+          transition={{
+            duration: 0.45,
+            ease: "easeOut",
+          }}
+          className="
+            absolute
+            left-2
+            right-2
+            top-6
+            origin-top
+            overflow-hidden
+            rounded-b-sm
+            bg-white
+            border-x
+            border-b
+            border-stone-300
+          "
+        >
+          <div className="pt-1 px-1 space-y-1">
+            <div className="h-[1px] bg-stone-300" />
+            <div className="h-[1px] bg-stone-300" />
+            <div className="h-[1px] bg-stone-300" />
+          </div>
+        </motion.div>
+      </motion.div>
+
+      {/* printer sound */}
+
+      <AnimatePresence>
+        {open && (
+          <motion.div
+            initial={{
+              opacity: 0,
+              y: 2,
+              scale: 0.85,
+            }}
+            animate={{
+              opacity: [0, 1, 1, 0],
+              y: [2, -2, -6],
+              scale: [0.85, 1, 1],
+            }}
+            exit={{
+              opacity: 0,
+            }}
+            transition={{
+              duration: 0.7,
+            }}
+            className="
+              absolute
+              -top-1
+              left-1/2
+              -translate-x-1/2
+              text-[10px]
+              font-bold
+              tracking-widest
+              text-stone-600
+              pointer-events-none
+            "
+          >
+            chk!
+          </motion.div>
+        )}
+      </AnimatePresence>
+
+      {/* notification badge */}
+
+      <AnimatePresence>
+        {unread > 0 && (
+          <motion.div
+            initial={{
+              scale: 0,
+            }}
+            animate={{
+              scale: 1,
+            }}
+            exit={{
+              scale: 0,
+            }}
+            transition={{
+              type: "spring",
+              stiffness: 500,
+              damping: 20,
+            }}
+            className="
+              absolute
+              -top-1
+              -right-1
+              min-w-5
+              h-5
+              px-1
+              rounded-full
+              bg-red-500
+              border-2
+              border-white
+              text-white
+              text-xs
+              font-semibold
+              flex
+              items-center
+              justify-center
+              shadow-md
+            "
+          >
+            {unread > 99
+              ? "99+"
+              : unread}
+          </motion.div>
+        )}
+      </AnimatePresence>
+    </button>
+  );
+}
+
+===== components\navbar\notifications\KitchenReceipt.tsx =====
+
+"use client";
+
+import Link from "next/link";
+
+import {
+  AnimatePresence,
+  motion,
+} from "framer-motion";
+
+import {
+  Donut,
+  BookOpen,
+  ChefHat,
+} from "lucide-react";
+
+type Notification = {
+  id: number;
+  type: string;
+  read: boolean;
+  createdAt: string;
+
+  actor: {
+    username: string;
+    avatarUrl: string | null;
+  };
+
+  recipe?: {
+    title: string;
+    slug: string;
+  };
+};
+
+type Props = {
+  open: boolean;
+  notifications: Notification[];
+  onClear: () => void;
+};
+
+function getMessage(n: Notification) {
+  const likes = [
+    "took a bite.",
+    "asked for seconds.",
+    "cleaned the plate.",
+    "couldn't resist.",
+    "saved room for dessert.",
+  ];
+
+  const comments = [
+    "seasoned your dish.",
+    "left a kitchen note.",
+    "added secret spice.",
+    "complimented the chef.",
+  ];
+
+  const follows = [
+    "entered the kitchen.",
+    "pulled up a chair.",
+    "joined your table.",
+    "became a regular.",
+  ];
+
+  if (n.type === "LIKE") {
+    return likes[n.id % likes.length];
+  }
+
+  if (n.type === "COMMENT") {
+    return comments[n.id % comments.length];
+  }
+
+  return follows[n.id % follows.length];
+}
+
+function getHref(n: Notification) {
+  if (n.type === "FOLLOW") {
+    return `/users/${n.actor.username}`;
+  }
+
+  if (n.type === "COMMENT") {
+    return `/recipes/${n.recipe?.slug}#comments`;
+  }
+
+  return `/recipes/${n.recipe?.slug}`;
+}
+
+function timeAgo(date: string) {
+  const seconds = Math.floor(
+    (Date.now() - new Date(date).getTime()) /
+      1000
+  );
+
+  if (seconds < 60) return "NOW";
+
+  const minutes = Math.floor(seconds / 60);
+
+  if (minutes < 60) {
+    return `${minutes}M`;
+  }
+
+  const hours = Math.floor(minutes / 60);
+
+  if (hours < 24) {
+    return `${hours}H`;
+  }
+
+  const days = Math.floor(hours / 24);
+
+  return `${days}D`;
+}
+
+export default function KitchenReceipt({
+  open,
+  notifications,
+  onClear,
+}: Props) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{
+            opacity: 0,
+            scaleY: 0,
+          }}
+          animate={{
+            opacity: 1,
+            scaleY: 1,
+          }}
+          exit={{
+            opacity: 0,
+            scaleY: 0,
+          }}
+          transition={{
+            duration: 0.45,
+          }}
+          className="
+            absolute
+            right-0
+            top-12
+            z-50
+            origin-top
+            w-[380px]
+          "
+        >
+          {/* paper feed */}
+
+          <div
+            className="
+              h-4
+              w-[2px]
+              bg-stone-300
+              mx-auto
+            "
+          />
+
+          {/* receipt */}
+
+          <div
+            className="
+              bg-stone-50
+              border
+              border-stone-300
+              shadow-2xl
+              rounded-b-lg
+              overflow-hidden
+              font-mono
+            "
+          >
+            {/* header */}
+
+            <div
+              className="
+                border-b
+                border-dashed
+                px-6
+                py-5
+                text-center
+              "
+            >
+              <p className="text-xs text-gray-400">
+                CRUNCHLY KITCHEN
+              </p>
+
+              <h3 className="text-lg font-bold">
+                ORDER TICKET
+              </h3>
+
+              <p className="text-xs text-gray-500">
+                fresh from the kitchen
+              </p>
+            </div>
+
+            {notifications.length === 0 ? (
+              <div className="p-10 text-center text-gray-500">
+                No kitchen activity.
+              </div>
+            ) : (
+              notifications.map((n, index) => (
+                <motion.div
+                  key={n.id}
+                  initial={{
+                    opacity: 0,
+                    y: 12,
+                  }}
+                  animate={{
+                    opacity: 1,
+                    y: 0,
+                  }}
+                  transition={{
+                    delay: index * 0.06,
+                  }}
+                >
+                  <div
+                    className="
+                      flex
+                      gap-3
+                      px-5
+                      py-4
+                      border-b
+                      border-dashed
+                      hover:bg-amber-50
+                      transition
+                    "
+                  >
+                    <div className="pt-1">
+                      {n.type === "LIKE" && (
+                        <Donut
+                          size={18}
+                          className="text-amber-600"
+                        />
+                      )}
+
+                      {n.type === "COMMENT" && (
+                        <BookOpen
+                          size={18}
+                          className="text-blue-600"
+                        />
+                      )}
+
+                      {n.type === "FOLLOW" && (
+                        <ChefHat
+                          size={18}
+                          className="text-green-600"
+                        />
+                      )}
+                    </div>
+
+                    <div className="flex-1">
+                      <Link
+                        href={`/users/${n.actor.username}`}
+                        className="
+                          font-bold
+                          hover:text-amber-700
+                          inline-block
+                        "
+                      >
+                        @{n.actor.username}
+                      </Link>
+
+                      <Link
+                        href={getHref(n)}
+                        className="block mt-1"
+                      >
+                        <p className="text-sm text-gray-700">
+                          {getMessage(n)}
+                        </p>
+
+                        {n.recipe && (
+                          <p className="text-xs text-gray-500 mt-1">
+                            {n.recipe.title}
+                          </p>
+                        )}
+                      </Link>
+                    </div>
+
+                    <div className="text-xs text-gray-400">
+                      {timeAgo(
+                        n.createdAt
+                      )}
+                    </div>
+                  </div>
+                </motion.div>
+              ))
+            )}
+
+            <div className="p-4 text-center">
+              <button
+                onClick={onClear}
+                className="
+                  text-xs
+                  uppercase
+                  tracking-[0.2em]
+                  text-gray-500
+                  hover:text-red-500
+                "
+              >
+                Tear Receipt
+              </button>
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+===== components\navbar\profile\ProfileMenu.tsx =====
+
+"use client";
+
+import { useEffect, useRef, useState } from "react";
+
+import ChefButton from "./ChefButton";
+import KitchenMenu from "./KitchenMenu";
+
+type Props = {
+  username: string;
+};
+
+export default function ProfileMenu({
+  username,
+}: Props) {
+  const [open, setOpen] =
+    useState(false);
+
+  const containerRef =
+    useRef<HTMLDivElement>(null);
+
+  function toggleMenu() {
+    setOpen((prev) => !prev);
+  }
+
+  useEffect(() => {
+    function handleClick(
+      event: MouseEvent
+    ) {
+      if (
+        containerRef.current &&
+        !containerRef.current.contains(
+          event.target as Node
+        )
+      ) {
+        setOpen(false);
+      }
+    }
+
+    function handleEscape(
+      event: KeyboardEvent
+    ) {
+      if (event.key === "Escape") {
+        setOpen(false);
+      }
+    }
+
+    document.addEventListener(
+      "mousedown",
+      handleClick
+    );
+
+    document.addEventListener(
+      "keydown",
+      handleEscape
+    );
+
+    return () => {
+      document.removeEventListener(
+        "mousedown",
+        handleClick
+      );
+
+      document.removeEventListener(
+        "keydown",
+        handleEscape
+      );
+    };
+  }, []);
+
+  return (
+    <div
+      ref={containerRef}
+      className="relative"
+    >
+      <ChefButton
+        open={open}
+        onClick={toggleMenu}
+      />
+
+      <KitchenMenu
+        open={open}
+        username={username}
+      />
+    </div>
+  );
+}
+
+===== components\navbar\profile\ChefButton.tsx =====
+
+"use client";
+
+import { motion } from "framer-motion";
+import { ChefHat } from "lucide-react";
+
+type Props = {
+  open: boolean;
+  onClick: () => void;
+};
+
+export default function ChefButton({
+  open,
+  onClick,
+}: Props) {
+  return (
+    <button
+      onClick={onClick}
+      aria-label="Kitchen Menu"
+      className="
+        relative
+        w-16
+        h-14
+        flex
+        items-center
+        justify-center
+        group
+      "
+    >
+      {/* Shadow */}
+
+      <motion.div
+        animate={{
+          scale: open ? 1.1 : 1,
+          opacity: open ? 0.18 : 0.08,
+        }}
+        className="
+          absolute
+          bottom-1
+          w-10
+          h-2
+          rounded-full
+          bg-black
+          blur-md
+        "
+      />
+
+      {/* Pass Rail */}
+
+      <motion.div
+        animate={{
+          y: open ? -1 : 0,
+        }}
+        className="
+          absolute
+          top-2
+          w-11
+          h-1
+          rounded-full
+          bg-stone-700
+        "
+      />
+
+      {/* Chef Hat */}
+
+      <motion.div
+        animate={{
+          y: open ? -5 : 0,
+          rotate: open ? -5 : 0,
+        }}
+        whileHover={{
+          y: -3,
+        }}
+        transition={{
+          type: "spring",
+          stiffness: 300,
+          damping: 16,
+        }}
+        className="
+          absolute
+          top-0
+        "
+      >
+        <ChefHat
+          size={20}
+          className="text-white fill-white stroke-stone-700"
+        />
+      </motion.div>
+
+      {/* Ticket */}
+
+      <motion.div
+        animate={{
+          y: open ? 4 : 0,
+          rotate: open ? -2 : 0,
+        }}
+        transition={{
+          type: "spring",
+          stiffness: 280,
+        }}
+        className="
+          absolute
+          top-4
+          w-10
+          rounded-md
+          border
+          border-stone-300
+          bg-stone-50
+          shadow-md
+          overflow-hidden
+        "
+      >
+        <div className="px-2 py-2">
+          <div className="h-[2px] bg-stone-300 rounded-full mb-1" />
+          <div className="h-[2px] bg-stone-300 rounded-full mb-1 w-3/4" />
+          <div className="h-[2px] bg-stone-300 rounded-full w-1/2" />
+        </div>
+      </motion.div>
+    </button>
+  );
+}
+
+===== components\navbar\profile\KitchenMenu.tsx =====
+
+"use client";
+
+import {
+  AnimatePresence,
+  motion,
+} from "framer-motion";
+
+import {
+  ChefHat,
+  BookMarked,
+  CookingPot,
+  DoorOpen,
+} from "lucide-react";
+
+import LogoutButton from "./LogoutButton";
+import KitchenMenuItem from "./KitchenMenuItem";
+
+import {
+  chefHatVariants,
+  recipeBookVariants,
+  potVariants,
+  doorVariants,
+} from "./menuAnimations";
+
+type Props = {
+  open: boolean;
+  username: string;
+};
+
+export default function KitchenMenu({
+  open,
+  username,
+}: Props) {
+  return (
+    <AnimatePresence>
+      {open && (
+        <motion.div
+          initial={{
+            opacity: 0,
+            scaleY: 0,
+          }}
+          animate={{
+            opacity: 1,
+            scaleY: 1,
+          }}
+          exit={{
+            opacity: 0,
+            scaleY: 0,
+          }}
+          transition={{
+            duration: 0.45,
+          }}
+          className="
+            absolute
+            right-0
+            top-12
+            z-50
+            origin-top
+            w-[380px]
+          "
+        >
+          {/* paper feed */}
+
+          <div
+            className="
+              h-4
+              w-[2px]
+              bg-stone-300
+              mx-auto
+            "
+          />
+
+          {/* receipt */}
+
+          <div
+            className="
+              bg-stone-50
+              border
+              border-stone-300
+              shadow-2xl
+              rounded-b-lg
+              overflow-hidden
+              font-mono
+            "
+          >
+            {/* header */}
+
+            <div
+              className="
+                border-b
+                border-dashed
+                px-6
+                py-5
+                text-center
+              "
+            >
+              <p className="text-xs text-gray-400">
+                CRUNCHLY KITCHEN
+              </p>
+
+              <h3 className="text-lg font-bold">
+                KITCHEN PASS
+              </h3>
+
+              <p className="text-xs text-gray-500">
+                chef workspace
+              </p>
+            </div>
+
+            {/* menu */}
+
+            <motion.div
+              initial="hidden"
+              animate="show"
+              variants={{
+                hidden: {},
+                show: {
+                  transition: {
+                    staggerChildren: 0.06,
+                  },
+                },
+              }}
+            >
+              <motion.div
+                variants={{
+                  hidden: {
+                    opacity: 0,
+                    y: 12,
+                  },
+                  show: {
+                    opacity: 1,
+                    y: 0,
+                  },
+                }}
+              >
+                <KitchenMenuItem
+                  href={`/users/${username}`}
+                  label="My Kitchen"
+                  icon={<ChefHat size={18} />}
+                  iconVariants={chefHatVariants}
+                />
+              </motion.div>
+
+              <motion.div
+                variants={{
+                  hidden: {
+                    opacity: 0,
+                    y: 12,
+                  },
+                  show: {
+                    opacity: 1,
+                    y: 0,
+                  },
+                }}
+              >
+                <KitchenMenuItem
+                  href="/saved"
+                  label="Saved Recipes"
+                  icon={<BookMarked size={18} />}
+                  iconVariants={recipeBookVariants}
+                />
+              </motion.div>
+
+              <motion.div
+                variants={{
+                  hidden: {
+                    opacity: 0,
+                    y: 12,
+                  },
+                  show: {
+                    opacity: 1,
+                    y: 0,
+                  },
+                }}
+              >
+                <KitchenMenuItem
+                  href="/profile/edit"
+                  label="Kitchen Settings"
+                  icon={<CookingPot size={18} />}
+                  iconVariants={potVariants}
+                />
+              </motion.div>
+            </motion.div>
+
+            {/* footer */}
+
+            <div className="border-t border-dashed">
+              <KitchenMenuItem
+                label="Leave Kitchen"
+                icon={<DoorOpen size={18} />}
+                iconVariants={doorVariants}
+                danger
+              />
+
+              <div className="hidden">
+                <LogoutButton />
+              </div>
+            </div>
+          </div>
+        </motion.div>
+      )}
+    </AnimatePresence>
+  );
+}
+
+===== components\navbar\profile\KitchenMenuItem.tsx =====
+
+"use client";
+
+import Link from "next/link";
+import { motion, Variants } from "framer-motion";
+
+type Props = {
+  href?: string;
+  label: string;
+  icon: React.ReactNode;
+  iconVariants: Variants;
+  danger?: boolean;
+  onClick?: () => void;
+};
+
+export default function KitchenMenuItem({
+  href,
+  label,
+  icon,
+  iconVariants,
+  danger = false,
+  onClick,
+}: Props) {
+  const content = (
+    <motion.div
+      initial="rest"
+      whileHover="hover"
+      whileTap="tap"
+      animate="rest"
+      className="
+        group
+        flex
+        items-center
+        gap-4
+        px-6
+        py-4
+        cursor-pointer
+        transition-colors
+        duration-200
+        hover:bg-amber-50
+      "
+    >
+      <motion.div
+        variants={iconVariants}
+        transition={{
+          duration: 0.28,
+          ease: "easeOut",
+        }}
+        className={
+          danger
+            ? "text-red-500"
+            : "text-amber-700"
+        }
+      >
+        {icon}
+      </motion.div>
+
+      <span
+        className={`font-medium ${
+          danger
+            ? "text-red-600"
+            : "text-stone-700"
+        }`}
+      >
+        {label}
+      </span>
+    </motion.div>
+  );
+
+  if (href) {
+    return <Link href={href}>{content}</Link>;
+  }
+
+  return (
+    <button
+      onClick={onClick}
+      className="w-full text-left"
+    >
+      {content}
+    </button>
+  );
+}
+
+===== components\navbar\profile\LogoutButton.tsx =====
+
+"use client";
+
+import { signOut } from "next-auth/react";
+
+export default function LogoutButton() {
+  return (
+    <button
+      onClick={() => signOut()}
+      className="text-sm"
+    >
+      Logout
+    </button>
+  );
+}
+
+===== components\navbar\profile\menuAnimations.ts =====
+
+import { Variants } from "framer-motion";
+
+/*
+|--------------------------------------------------------------------------
+| Chef Hat
+|--------------------------------------------------------------------------
+*/
+
+export const chefHatVariants: Variants = {
+  rest: {
+    scale: 1,
+    y: 0,
+    rotate: 0,
+  },
+
+  hover: {
+    scale: 1.12,
+    y: -3,
+    rotate: -5,
+    transition: {
+      type: "spring",
+      stiffness: 350,
+      damping: 15,
+    },
+  },
+
+  tap: {
+    scale: 0.96,
+  },
+};
+
+/*
+|--------------------------------------------------------------------------
+| Recipe Book
+|--------------------------------------------------------------------------
+|
+| No rotateY (causes SVG blur).
+|
+*/
+
+export const recipeBookVariants: Variants = {
+  rest: {
+    scale: 1,
+    rotate: 0,
+    y: 0,
+  },
+
+  hover: {
+    scale: 1.08,
+    rotate: -8,
+    y: -2,
+    transition: {
+      type: "spring",
+      stiffness: 320,
+      damping: 14,
+    },
+  },
+
+  tap: {
+    scale: 0.96,
+  },
+};
+
+/*
+|--------------------------------------------------------------------------
+| Cooking Pot
+|--------------------------------------------------------------------------
+*/
+
+export const potVariants: Variants = {
+  rest: {
+    scale: 1,
+    rotate: 0,
+    y: 0,
+  },
+
+  hover: {
+    scale: 1.08,
+    rotate: -6,
+    y: -2,
+    transition: {
+      type: "spring",
+      stiffness: 320,
+      damping: 14,
+    },
+  },
+
+  tap: {
+    scale: 0.96,
+  },
+};
+
+/*
+|--------------------------------------------------------------------------
+| Door
+|--------------------------------------------------------------------------
+|
+| Again, avoid rotateY.
+|
+*/
+
+export const doorVariants: Variants = {
+  rest: {
+    scale: 1,
+    rotate: 0,
+    x: 0,
+  },
+
+  hover: {
+    scale: 1.08,
+    rotate: 12,
+    x: 2,
+    transition: {
+      type: "spring",
+      stiffness: 340,
+      damping: 15,
+    },
+  },
+
+  tap: {
+    scale: 0.96,
+  },
+};
+
+===== components\navbar\profile\menuItems.ts =====
+
+import {
+  User,
+  Bookmark,
+  Settings,
+} from "lucide-react";
+
+export const menuItems = [
+  {
+    title: "My Kitchen",
+    icon: User,
+    href: "",
+  },
+  {
+    title: "Saved Recipes",
+    icon: Bookmark,
+    href: "/saved",
+  },
+  {
+    title: "Settings",
+    icon: Settings,
+    href: "/profile/edit",
+  },
+];

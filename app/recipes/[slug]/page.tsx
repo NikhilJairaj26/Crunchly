@@ -7,7 +7,7 @@ import LikeButton from "@/components/LikeButton";
 import Link from "next/link";
 import Image from "next/image";
 import DeleteRecipeButton from "@/components/DeleteRecipeButton";
-import SaveButton from "@/components/SaveButton";
+import SaveButton from "@/components/navbar/actions/SaveButton";
 
 type Props = {
   params: Promise<{
