@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-import { getSession } from "@/lib/session";
-import { prisma } from "@/lib/prisma";
+import { getSession } from "@/lib/auth/session";
+import { prisma } from "@/lib/db/prisma";
 
 import NavbarBackground from "./background/NavbarBackground";
 import Logo from "./logo/Logo";
@@ -54,7 +54,6 @@ export default async function Navbar() {
               hover:text-amber-700
             "
           >
-            Feed
           </Link>
         </div>
 

@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/db/prisma";
 
 import {
   generateVerificationToken,
-} from "@/lib/auth-utils";
+} from "@/lib/auth/auth-utils";
 
 import {
   sendVerificationEmail,
-} from "@/lib/sendVerificationEmail";
+} from "@/lib/emails/sendVerificationEmail";
 
 export async function POST(
   req: Request

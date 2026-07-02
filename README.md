@@ -100,3 +100,4 @@ app/api/profile/delete/route.ts
 lib/auth.ts  
 components/Navbar.tsx  
 app/users/[username]/page.tsx
+

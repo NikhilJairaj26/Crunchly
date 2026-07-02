@@ -1,5 +1,5 @@
-import RecipeForm from "@/app/recipes/RecipeForm";
-import { getSession } from "@/lib/session";
+import RecipeEditor from "@/components/recipe/editor/RecipeEditor";
+import { getSession } from "@/lib/auth/session";
 import { redirect } from "next/navigation";
 
 export default async function NewRecipePage() {
@@ -15,7 +15,7 @@ export default async function NewRecipePage() {
         Create Recipe
       </h1>
 
-      <RecipeForm />
+      <RecipeEditor mode="create" />
     </div>
   );
 }

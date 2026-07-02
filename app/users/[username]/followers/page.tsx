@@ -1,7 +1,7 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/db/prisma";
 import { notFound } from "next/navigation";
 
-import UserCard from "@/components/UserCard";
+import UserCard from "@/components/user/UserCard";
 
 type Props = {
   params: Promise<{

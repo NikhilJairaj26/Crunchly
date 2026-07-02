@@ -1,7 +1,7 @@
 import { NextResponse } from "next/server";
 
-import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { prisma } from "@/lib/db/prisma";
+import { getSession } from "@/lib/auth/session";
 
 
 async function generateUniqueSlug(title: string) {
@@ -73,8 +73,8 @@ export async function POST(req: Request) {
     return NextResponse.json(recipe, {
       status: 201,
     });
-  } catch (error) {
-    console.error(error);
+  } catch (e) {
+    console.error(e);
 
     return NextResponse.json(
       { error: "Something went wrong" },
@@ -100,12 +100,14 @@ export async function GET() {
     });
 
     return NextResponse.json(recipes);
-  } catch (error) {
-    console.error(error);
+  }  catch (e) {
+      console.error("Recipe create error:", e);
 
-    return NextResponse.json(
-      { error: "Something went wrong" },
-      { status: 500 }
-    );
-  }
+      return NextResponse.json(
+        {
+          error: e instanceof Error ? e.message : "Unknown error",
+        },
+        { status: 500 }
+      );
+    }
 }

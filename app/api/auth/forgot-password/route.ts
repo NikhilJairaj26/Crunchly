@@ -1,14 +1,14 @@
 import { NextResponse } from "next/server";
 
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/db/prisma";
 
 import {
   generateResetToken,
-} from "@/lib/auth-utils";
+} from "@/lib/auth/auth-utils";
 
 import {
   sendPasswordResetEmail,
-} from "@/lib/sendPasswordResetEmail";
+} from "@/lib/emails/sendPasswordResetEmail";
 
 export async function POST(
   req: Request

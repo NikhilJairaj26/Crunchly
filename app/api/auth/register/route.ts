@@ -1,9 +1,9 @@
 import { NextResponse } from "next/server";
 import bcrypt from "bcryptjs";
-import { generateVerificationToken } from "@/lib/auth-utils";
-import { sendVerificationEmail } from "@/lib/sendVerificationEmail";
+import { generateVerificationToken } from "@/lib/auth/auth-utils";
+import { sendVerificationEmail } from "@/lib/emails/sendVerificationEmail";
 
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/db/prisma";
 import { z } from "zod";
 
 const registerSchema = z.object({

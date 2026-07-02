@@ -1,7 +1,7 @@
 import { redirect } from "next/navigation";
 
-import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { prisma } from "@/lib/db/prisma";
+import { getSession } from "@/lib/auth/session";
 
 import ProfileTabs from "@/components/profile/ProfileTabs";
 

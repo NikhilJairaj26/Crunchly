@@ -1,6 +1,6 @@
 import { NextResponse } from "next/server";
-import cloudinary from "@/lib/cloudinary";
-import { getSession } from "@/lib/session";
+import cloudinary from "@/lib/upload/cloudinary";
+import { getSession } from "@/lib/auth/session";
 
 export async function POST(req: Request) {
   try {

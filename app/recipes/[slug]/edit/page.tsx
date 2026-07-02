@@ -1,8 +1,8 @@
-import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { prisma } from "@/lib/db/prisma";
+import { getSession } from "@/lib/auth/session";
 import { notFound, redirect } from "next/navigation";
 
-import EditRecipeForm from "@/components/EditRecipeForm";
+import RecipeEditor from "@/components/recipe/editor/RecipeEditor";
 
 type Props = {
   params: Promise<{
@@ -45,7 +45,10 @@ export default async function EditRecipePage({
         Edit Recipe
       </h1>
 
-      <EditRecipeForm recipe={recipe} />
+      <RecipeEditor
+        mode="edit"
+        recipe={recipe}
+      />
     </div>
   );
 }

@@ -1,13 +1,21 @@
-import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { prisma } from "@/lib/db/prisma";
+import { getSession } from "@/lib/auth/session";
 import { notFound } from "next/navigation";
 
-import CommentForm from "@/components/CommentForm";
-import LikeButton from "@/components/LikeButton";
+import CommentForm from "@/components/recipe/comments/CommentForm";
+import DeleteRecipeButton from "@/components/recipe/actions/DeleteRecipeButton";
+import RecipeActions from "@/components/recipe/actions/RecipeActions";
+
+import KitchenCard from "@/components/theme/KitchenCard";
+import PageSection from "@/components/theme/PageSection";
+import {
+  pageTitle,
+  sectionTitle,
+  body,
+} from "@/components/theme/typography";
+
 import Link from "next/link";
 import Image from "next/image";
-import DeleteRecipeButton from "@/components/DeleteRecipeButton";
-import SaveButton from "@/components/navbar/actions/SaveButton";
 
 type Props = {
   params: Promise<{
@@ -33,172 +41,215 @@ export default async function RecipePage({
           username: true,
         },
       },
-        comments: {
-            include: {
-            user: {
-                select: {
-                id: true,
-                username: true,
-                },
-            },
-            },
 
-            orderBy: {
-            createdAt: "desc",
+      comments: {
+        include: {
+          user: {
+            select: {
+              id: true,
+              username: true,
             },
+          },
         },
-        likes: true,
-        savedBy: true,
+
+        orderBy: {
+          createdAt: "desc",
+        },
+      },
+
+      likes: true,
+      savedBy: true,
     },
   });
 
   if (!recipe) {
     notFound();
   }
-    const likedByCurrentUser =
+
+  const likedByCurrentUser =
     session &&
     recipe.likes.some(
-        (like) =>
+      (like) =>
         like.userId === Number(session.user.id)
     );
-    const savedByCurrentUser =
-      session &&
-      recipe.savedBy.some(
-        (save) =>
-          save.userId === Number(session.user.id)
-      );     
+
+  const savedByCurrentUser =
+    session &&
+    recipe.savedBy.some(
+      (save) =>
+        save.userId === Number(session.user.id)
+    );
+
   return (
-    <div className="max-w-5xl mx-auto px-6 py-8">
-      <h1 className="text-5xl font-bold mb-4">
+    <PageSection className="max-w-5xl">
+      <h1 className={`${pageTitle} mb-8`}>
         {recipe.title}
       </h1>
-        {recipe.imageUrl && (
+
+      {recipe.imageUrl && (
         <Image
-            src={recipe.imageUrl}
-            alt={recipe.title}
-            width={1200}
-            height={800}
-            className="w-full h-96 object-cover rounded mb-6"
-            priority
+          src={recipe.imageUrl}
+          alt={recipe.title}
+          width={1200}
+          height={800}
+          priority
+          className="
+            mb-10
+            h-[520px]
+            w-full
+            rounded-[32px]
+            border
+            border-kitchen-border
+            object-cover
+            shadow-[var(--kitchen-shadow-lg)]
+          "
         />
-        )}
-        <div className="bg-white border rounded-2xl p-6 mb-6">
-          <h2 className="text-xl font-semibold mb-3">
-            Description
-          </h2>
+      )}
 
-          <p className="text-gray-700 leading-7">
-            {recipe.description}
+      <KitchenCard className="mb-8">
+        <h2 className={`${sectionTitle} mb-5`}>
+          Description
+        </h2>
+
+        <p
+          className={`${body} whitespace-pre-wrap leading-8`}
+        >
+          {recipe.description}
+        </p>
+      </KitchenCard>
+
+      <KitchenCard className="mb-8 flex items-center justify-between">
+        <div>
+          <p className="text-sm text-kitchen-text-muted">
+            Recipe Author
           </p>
-        </div>
-        <div className="flex items-center justify-between bg-white border rounded-2xl p-4 mb-6">
-          <div>
-            <p className="text-sm text-gray-500">
-              Recipe Author
-            </p>
-
-            <Link
-              href={`/users/${recipe.user.username}`}
-              className="font-semibold hover:text-amber-700"
-            >
-              @{recipe.user.username}
-            </Link>
-          </div>
 
           <Link
             href={`/users/${recipe.user.username}`}
             className="
-              px-4
-              py-2
-              rounded-full
-              bg-amber-100
-              text-amber-700
-              text-sm
-              font-medium
+              font-semibold
+              text-kitchen-text
+              transition-colors
+              hover:text-kitchen-primary
             "
           >
-            View Profile
+            @{recipe.user.username}
           </Link>
-        </div>        
+        </div>
 
+        <Link
+          href={`/users/${recipe.user.username}`}
+          className="
+            inline-flex
+            items-center
+            rounded-full
+            bg-kitchen-primary-soft
+            px-5
+            py-2.5
+            text-sm
+            font-semibold
+            text-kitchen-primary
+            transition-all
+            hover:bg-kitchen-primary
+            hover:text-white
+          "
+        >
+          View Profile
+        </Link>
+      </KitchenCard>
 
       <div className="mb-4">
-
         {session &&
-          Number(session.user.id) ===
-            recipe.userId && (
+          Number(session.user.id) === recipe.userId && (
             <div className="mt-4">
               <Link
                 href={`/recipes/${recipe.slug}/edit`}
-                className="border px-3 py-2 rounded mr-2 inline-block"
+                className="mr-2 inline-block rounded border px-3 py-2"
               >
                 Edit Recipe
               </Link>
+
               <DeleteRecipeButton
                 recipeId={recipe.id}
               />
             </div>
           )}
       </div>
-      <LikeButton
+
+      <RecipeActions
         recipeId={recipe.id}
+        slug={recipe.slug}
+
         likesCount={recipe.likes.length}
+        commentsCount={recipe.comments.length}
+        savesCount={recipe.savedBy.length}
+
         likedByCurrentUser={!!likedByCurrentUser}
-      />
-      <SaveButton
-        recipeId={recipe.id}
         savedByCurrentUser={!!savedByCurrentUser}
       />
 
-        <CommentForm recipeId={recipe.id} />
+      <CommentForm recipeId={recipe.id} />
 
-        <div
-          id="comments"
-          className="mt-10 bg-white border rounded-3xl p-6"
-        >
-        <h2 className="text-2xl font-bold mb-4">
-            Comments
+      <div
+        id="comments"
+        className="mt-10 rounded-3xl border bg-white p-6"
+      >
+        <h2 className="mb-4 text-2xl font-bold">
+          Comments
         </h2>
 
         {recipe.comments.length === 0 ? (
-            <p className="text-gray-500">
-              No comments yet. Be the first to comment.
-            </p>
+          <p className="text-gray-500">
+            No comments yet. Be the first to
+            comment.
+          </p>
         ) : (
-            recipe.comments.map((comment) => (
+          recipe.comments.map((comment) => (
             <div
-                key={comment.id}
-                className="
-                  border
-                  rounded-2xl
-                  p-4
-                  mb-4
-                  bg-slate-50
-                "
+              key={comment.id}
+              className="
+                mb-4
+                rounded-2xl
+                border
+                bg-slate-50
+                p-4
+              "
             >
-            <div className="mb-2 flex items-center gap-2">
-              <Link
-                href={`/users/${comment.user.username}`}
-                className="font-semibold hover:text-amber-700"
-              >
-                @{comment.user.username}
-              </Link>
+              <div className="mb-2 flex items-center gap-2">
+                <Link
+                  href={`/users/${comment.user.username}`}
+                  className="
+                    font-semibold
+                    hover:text-amber-700
+                  "
+                >
+                  @{comment.user.username}
+                </Link>
 
-              {comment.user.id === recipe.user.id && (
-                <span className="text-xs bg-amber-100 text-amber-700 px-2 py-1 rounded-full">
-                  Author
-                </span>
-              )}
+                {comment.user.id ===
+                  recipe.user.id && (
+                  <span
+                    className="
+                      rounded-full
+                      bg-amber-100
+                      px-2
+                      py-1
+                      text-xs
+                      text-amber-700
+                    "
+                  >
+                    Author
+                  </span>
+                )}
+              </div>
+
+              <p className="text-gray-700">
+                {comment.content}
+              </p>
             </div>
-
-            <p className="text-gray-700">
-              {comment.content}
-            </p>
-
-            </div>
-            ))
+          ))
         )}
-        </div>
-    </div>
+      </div>
+    </PageSection>
   );
 }

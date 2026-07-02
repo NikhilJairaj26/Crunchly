@@ -1,10 +1,10 @@
 import { NextResponse } from "next/server";
 
-import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { prisma } from "@/lib/db/prisma";
+import { getSession } from "@/lib/auth/session";
 
-import { generateVerificationToken } from "@/lib/auth-utils";
-import { sendEmailChangeVerification } from "@/lib/sendEmailChangeVerification";
+import { generateVerificationToken } from "@/lib/auth/auth-utils";
+import { sendEmailChangeVerification } from "@/lib/emails/sendEmailChangeVerification";
 
 export async function PATCH(req: Request) {
   try {

@@ -1,7 +1,13 @@
 import Image from "next/image";
 import Link from "next/link";
 
-import FollowButton from "@/components/FollowButton";
+import FollowButton from "@/components/profile/social/FollowButton";
+import KitchenCard from "@/components/theme/KitchenCard";
+import {
+  pageTitle,
+  body,
+  muted,
+} from "@/components/theme/typography";
 
 type Props = {
   user: {
@@ -41,15 +47,7 @@ export default function ProfileHeader({
   sessionUserId,
 }: Props) {
   return (
-    <div
-      className="
-        bg-white
-        border
-        rounded-3xl
-        p-6
-        mb-8
-      "
-    >
+    <KitchenCard className="mb-8">
       <div className="flex flex-col items-center text-center">
         {user.avatarUrl ? (
           <Image
@@ -85,18 +83,18 @@ export default function ProfileHeader({
         )}
 
         <div className="mt-4">
-          <h1 className="text-2xl font-bold">
+          <h1 className={pageTitle}>
             {user.displayName ||
               user.username}
           </h1>
 
-          <p className="text-gray-500">
+          <p className={muted}>
             @{user.username}
           </p>
         </div>
 
         {user.bio && (
-          <p className="mt-4 text-gray-600 max-w-xl">
+          <p className={`${body} mt-4 max-w-xl`}>
             {user.bio}
           </p>
         )}
@@ -115,12 +113,16 @@ export default function ProfileHeader({
                 inline-flex
                 items-center
                 justify-center
+                rounded-full
                 border
+                border-kitchen-border
+                bg-kitchen-surface
                 px-5
                 py-2.5
-                rounded-full
-                hover:bg-slate-50
-                transition
+                font-medium
+                text-kitchen-text
+                transition-all
+                hover:bg-kitchen-surface-hover
               "
             >
               Edit Profile
@@ -146,15 +148,20 @@ export default function ProfileHeader({
         >
           <div
             className="
-              rounded-xl
-              p-2
+            rounded-2xl
+            border
+            border-kitchen-border
+            bg-kitchen-surface-secondary
+            p-4
+            transition-all
+            hover:bg-kitchen-surface-hover
             "
           >
-            <p className="text-xl font-bold">
+            <p className="text-2xl font-semibold text-kitchen-text">
               {user._count.recipes}
             </p>
 
-            <p className="text-sm text-gray-500">
+            <p className={muted}>
               Recipes
             </p>
           </div>
@@ -162,17 +169,22 @@ export default function ProfileHeader({
           <Link
             href={`/users/${user.username}/followers`}
             className="
-              rounded-xl
-              p-2
+              rounded-2xl
+              border
+              border-kitchen-border
+              bg-kitchen-surface-secondary
+              p-4
+              transition-all
+              hover:bg-kitchen-surface-hover
               hover:bg-slate-50
               transition
             "
           >
-            <p className="text-xl font-bold">
+            <p className="text-2xl font-semibold text-kitchen-text">
               {user.followers.length}
             </p>
 
-            <p className="text-sm text-gray-500">
+            <p className={muted}>
               Followers
             </p>
           </Link>
@@ -180,22 +192,27 @@ export default function ProfileHeader({
           <Link
             href={`/users/${user.username}/following`}
             className="
-              rounded-xl
-              p-2
+              rounded-2xl
+              border
+              border-kitchen-border
+              bg-kitchen-surface-secondary
+              p-4
+              transition-all
+              hover:bg-kitchen-surface-hover
               hover:bg-slate-50
               transition
             "
           >
-            <p className="text-xl font-bold">
+            <p className="text-2xl font-semibold text-kitchen-text">
               {user.following.length}
             </p>
 
-            <p className="text-sm text-gray-500">
+            <p className={muted}>
               Following
             </p>
           </Link>
         </div>
       </div>
-    </div>
+    </KitchenCard>
   );
 }

@@ -1,5 +1,5 @@
-import { prisma } from "@/lib/prisma";
-import RecipeCard from "@/components/RecipeCard";
+import { prisma } from "@/lib/db/prisma";
+import RecipeCard from "@/components/recipe/RecipeCard";
 
 type Props = {
   searchParams: Promise<{
@@ -62,6 +62,7 @@ export default async function SearchPage({
         recipes.map((recipe) => (
             <RecipeCard
             key={recipe.id}
+            id={recipe.id}
             title={recipe.title}
             description={recipe.description}
             username={recipe.user.username}

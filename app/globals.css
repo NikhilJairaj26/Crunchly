@@ -43,6 +43,77 @@
   --sidebar-accent-foreground: oklch(0.205 0 0);
   --sidebar-border: oklch(0.922 0 0);
   --sidebar-ring: oklch(0.708 0 0);
+
+  /* ==========================================================
+    CrunchLy Design System
+  ========================================================== */
+
+  /* Background */
+
+  --kitchen-bg: #f7f4ee;
+
+  /* Surfaces */
+
+  --kitchen-surface: #fffdf8;
+
+  --kitchen-surface-raised: #fcfaf6;
+
+  --kitchen-surface-floating: #ffffff;
+
+  /* Typography */
+
+  --kitchen-text: #322c28;
+
+  --kitchen-text-soft: #655d57;
+
+  --kitchen-text-muted: #8d857d;
+
+  /* Borders */
+
+  --kitchen-border: #e7ddd1;
+
+  --kitchen-border-strong: #d7cab8;
+
+  /* Brand */
+
+  --kitchen-primary: #b65d39;
+
+  --kitchen-primary-hover: #9b4d2f;
+
+  --kitchen-primary-soft: #f7ece5;
+
+  /* Secondary Accent */
+
+  --kitchen-sage: #75896f;
+
+  /* Shadows */
+
+  --kitchen-shadow-sm:
+    0 4px 12px rgba(40, 28, 18, 0.05);
+
+  --kitchen-shadow-md:
+    0 14px 36px rgba(40, 28, 18, 0.08);
+
+  --kitchen-shadow-lg:
+    0 30px 80px rgba(40, 28, 18, 0.12);
+
+  /* Radius */
+
+  --kitchen-radius-sm: 14px;
+
+  --kitchen-radius-md: 22px;
+
+  --kitchen-radius-lg: 34px;
+
+  --kitchen-space-xs: 8px;
+
+  --kitchen-space-sm: 12px;
+
+  --kitchen-space-md: 20px;
+
+  --kitchen-space-lg: 32px;
+
+  --kitchen-space-xl: 48px;
 }
 
 @theme inline {
@@ -88,6 +159,35 @@
   --radius-2xl: calc(var(--radius) * 1.8);
   --radius-3xl: calc(var(--radius) * 2.2);
   --radius-4xl: calc(var(--radius) * 2.6);
+
+  /* Kitchen Design System */
+
+  --color-kitchen-bg: var(--kitchen-bg);
+
+  --color-kitchen-surface: var(--kitchen-surface);
+
+  --color-kitchen-surface-raised: var(--kitchen-surface-raised);
+
+  --color-kitchen-surface-floating: var(--kitchen-surface-floating);
+
+  --color-kitchen-border: var(--kitchen-border);
+
+  --color-kitchen-border-strong: var(--kitchen-border-strong);
+
+  --color-kitchen-text: var(--kitchen-text);
+
+  --color-kitchen-text-soft: var(--kitchen-text-soft);
+
+  --color-kitchen-text-muted: var(--kitchen-text-muted);
+
+  --color-kitchen-primary: var(--kitchen-primary);
+
+  --color-kitchen-primary-hover: var(--kitchen-primary-hover);
+
+  --color-kitchen-primary-soft: var(--kitchen-primary-soft);
+
+  --color-kitchen-sage: var(--kitchen-sage);
+
 }
 
 .dark {

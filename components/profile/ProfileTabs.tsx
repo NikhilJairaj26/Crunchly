@@ -7,8 +7,8 @@ import {
   TabsTrigger,
 } from "@/components/ui/tabs";
 
-import ProfileForm from "@/app/profile/ProfileForm";
-import DangerZoneTab from "@/components/profile/DangerZoneTab";
+import ProfileForm from "@/app/profile/edit/ProfileForm";
+import DangerZoneTab from "@/components/profile/settings/DangerZoneTab";
 
 type Props = {
   user: {

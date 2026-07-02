@@ -1,11 +1,11 @@
-import { prisma } from "@/lib/prisma";
+import { prisma } from "@/lib/db/prisma";
 import { notFound } from "next/navigation";
 
-import { getSession } from "@/lib/session";
+import { getSession } from "@/lib/auth/session";
 
 import ProfileHeader from "@/components/profile/ProfileHeader";
-import ProfileSocialLinks from "@/components/profile/ProfileSocialLinks";
-import ProfileRecipeSection from "@/components/profile/ProfileRecipeSection";
+import ProfileSocialLinks from "@/components/profile/social/ProfileSocialLinks";
+import ProfileRecipeSection from "@/components/profile/recipes/ProfileRecipeSection";
 
 type Props = {
   params: Promise<{

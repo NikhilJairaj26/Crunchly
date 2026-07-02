@@ -1,9 +1,9 @@
 import { redirect } from "next/navigation";
 
-import { prisma } from "@/lib/prisma";
-import { getSession } from "@/lib/session";
+import { prisma } from "@/lib/db/prisma";
+import { getSession } from "@/lib/auth/session";
 
-import RecipeCard from "@/components/RecipeCard";
+import RecipeCard from "@/components/recipe/RecipeCard";
 
 export default async function SavedRecipesPage() {
   const session = await getSession();
@@ -65,6 +65,7 @@ export default async function SavedRecipesPage() {
         {savedRecipes.map((saved) => (
             <RecipeCard
             key={saved.id}
+            id={saved.recipe.id}
             title={saved.recipe.title}
             description={saved.recipe.description}
             username={saved.recipe.user.username}

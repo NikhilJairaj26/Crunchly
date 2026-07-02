@@ -1,7 +1,7 @@
 import Link from "next/link";
 
-import RecipeCard from "@/components/RecipeCard";
-import { prisma } from "@/lib/prisma";
+import RecipeCard from "@/components/recipe/RecipeCard";
+import { prisma } from "@/lib/db/prisma";
 
 export default async function HomePage() {
   const featuredRecipes = await prisma.recipePost.findMany({
@@ -109,6 +109,7 @@ export default async function HomePage() {
             {featuredRecipes.map((recipe) => (
               <RecipeCard
                 key={recipe.id}
+                id={recipe.id}
                 title={recipe.title}
                 description={recipe.description}
                 username={recipe.user.username}
