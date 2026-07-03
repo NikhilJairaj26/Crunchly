@@ -95,13 +95,13 @@ export default async function RecipePage({
           priority
           className="
             mb-10
-            h-[520px]
+            h-130
             w-full
             rounded-[32px]
             border
             border-kitchen-border
             object-cover
-            shadow-[var(--kitchen-shadow-lg)]
+            shadow-(--kitchen-shadow-lg)
           "
         />
       )}
