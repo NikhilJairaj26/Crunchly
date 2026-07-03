@@ -25,8 +25,8 @@ export default function RecipeTitleCover({
 
         overflow-hidden
 
-        bg-gradient-to-br
-
+        bg-linear-to-br
+        
         from-[#fff8ed]
 
         via-[#fffdf9]

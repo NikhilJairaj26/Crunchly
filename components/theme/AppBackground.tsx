@@ -15,12 +15,12 @@ export default function AppBackground() {
       <div
         className="
           fixed
-          -top-[28rem]
+          -top-112
           left-1/2
           -translate-x-1/2
 
-          h-[90rem]
-          w-[90rem]
+          h-360
+          w-360
 
           rounded-full
 
@@ -37,8 +37,8 @@ export default function AppBackground() {
           top-40
           -left-80
 
-          h-[60rem]
-          w-[60rem]
+          h-240
+          w-240
 
           rounded-full
 
@@ -57,8 +57,8 @@ export default function AppBackground() {
           bottom-0
           -right-80
 
-          h-[60rem]
-          w-[60rem]
+          h-240
+          w-240
 
           rounded-full
 
@@ -79,9 +79,9 @@ export default function AppBackground() {
 
             opacity-[0.015]
 
-            [background-image:radial-gradient(#6d6257_0.7px,transparent_0.7px)]
+            bg-[radial-gradient(#6d6257_0.7px,transparent_0.7px)]
 
-            [background-size:24px_24px]
+            bg-size-[24px_24px]
         "
         />
 

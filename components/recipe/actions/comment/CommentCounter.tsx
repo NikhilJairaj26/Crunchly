@@ -23,7 +23,7 @@ export default function CommentCounter({
 
         flex
         h-7
-        min-w-[2.25rem]
+        min-w-9
 
         items-center
         justify-center

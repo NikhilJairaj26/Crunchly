@@ -43,7 +43,7 @@ export default function ImpactShadow({
 
         bg-black/20
 
-        blur-[4px]
+        blur-xs
 
         pointer-events-none
       "

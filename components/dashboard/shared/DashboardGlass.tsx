@@ -14,15 +14,15 @@ export default function DashboardGlass({
 
         overflow-hidden
 
-        rounded-[var(--kitchen-radius-lg)]
+        rounded-(--kitchen-radius-lg)
 
         border
 
-        bg-[var(--kitchen-surface)]
+        bg-kitchen-surface
 
-        border-[var(--kitchen-border)]
+        border-kitchen-border
 
-        shadow-[var(--kitchen-shadow-md)]
+        shadow-(--kitchen-shadow-md)
 
         transition-all
         duration-300
@@ -58,7 +58,7 @@ export default function DashboardGlass({
 
           rounded-full
 
-          bg-[var(--kitchen-primary-soft)]
+          bg-kitchen-primary-soft
 
           opacity-60
 
@@ -77,9 +77,9 @@ export default function DashboardGlass({
 
           opacity-[0.025]
 
-          [background-image:radial-gradient(#7c7368_0.8px,transparent_0.8px)]
+          bg-[radial-gradient(#7c7368_0.8px,transparent_0.8px)]
 
-          [background-size:22px_22px]
+          bg-size-[22px_22px]
         "
       />
 

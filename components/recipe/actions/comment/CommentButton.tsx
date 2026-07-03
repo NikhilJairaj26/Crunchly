@@ -96,13 +96,13 @@ export default function CommentButton({
             className={
             expanded
                 ? `
-                h-[18px]
-                w-[18px]
+                h-4.5
+                w-4.5
                 text-kitchen-primary
                 `
                 : `
-                h-[18px]
-                w-[18px]
+                h-4.5
+                w-4.5
                 text-zinc-500
 
                 group-hover:text-kitchen-primary

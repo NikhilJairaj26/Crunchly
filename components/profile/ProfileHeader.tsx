@@ -64,8 +64,8 @@ export default function ProfileHeader({
         ) : (
           <div
             className="
-              w-[120px]
-              h-[120px]
+              w-30
+              h-30
               rounded-full
               bg-amber-100
               flex
@@ -174,7 +174,6 @@ export default function ProfileHeader({
               border-kitchen-border
               bg-kitchen-surface-secondary
               p-4
-              transition-all
               hover:bg-kitchen-surface-hover
               hover:bg-slate-50
               transition
@@ -197,7 +196,6 @@ export default function ProfileHeader({
               border-kitchen-border
               bg-kitchen-surface-secondary
               p-4
-              transition-all
               hover:bg-kitchen-surface-hover
               hover:bg-slate-50
               transition

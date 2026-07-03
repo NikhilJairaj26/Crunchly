@@ -82,7 +82,7 @@ export default function ProfileSocialLinks({
 
               hover:-translate-y-0.5
               hover:border-kitchen-primary
-              hover:shadow-[var(--kitchen-shadow-md)]
+              hover:shadow-(--kitchen-shadow-md)
             "
           >
             <span className={body}>

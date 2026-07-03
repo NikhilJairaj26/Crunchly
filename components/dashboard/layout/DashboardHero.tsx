@@ -27,7 +27,7 @@ export default function DashboardHero() {
 
           rounded-full
 
-          bg-gradient-to-br
+          bg-linear-to-br
           from-amber-300/30
           to-orange-300/10
 
@@ -47,7 +47,7 @@ export default function DashboardHero() {
 
           w-full
 
-          bg-gradient-to-t
+          bg-linear-to-t
 
           from-amber-50/50
 

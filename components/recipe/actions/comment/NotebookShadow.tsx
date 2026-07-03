@@ -44,7 +44,7 @@ export default function NotebookShadow({
 
         bg-black/20
 
-        blur-[4px]
+        blur-xs
       "
     />
   );

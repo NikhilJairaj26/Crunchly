@@ -10,7 +10,7 @@ export default function RecipeOverlay() {
         absolute
         inset-0
 
-        bg-gradient-to-t
+        bg-linear-to-t
 
         from-black/40
 

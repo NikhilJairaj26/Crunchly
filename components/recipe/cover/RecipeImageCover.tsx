@@ -42,7 +42,7 @@ export default function RecipeImageCover({
           absolute
           inset-0
 
-          bg-gradient-to-t
+          bg-linear-to-t
 
           from-black/35
 
