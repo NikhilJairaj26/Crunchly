@@ -16,10 +16,28 @@ export default function LikeLabel({
     <div
       className="
         relative
+        grid
         h-6
-        overflow-hidden
+        items-center
       "
     >
+      <span
+        aria-hidden="true"
+        className="
+          invisible
+
+          col-start-1
+          row-start-1
+
+          whitespace-nowrap
+
+          text-sm
+          font-medium
+        "
+      >
+        Approved
+      </span>
+
       <AnimatePresence
         mode="wait"
         initial={false}
@@ -42,10 +60,13 @@ export default function LikeLabel({
             duration: 0.18,
           }}
           className="
-            absolute
+            col-start-1
+            row-start-1
+
             whitespace-nowrap
 
-            font-semibold
+            text-sm
+            font-medium
 
             text-kitchen-text
           "

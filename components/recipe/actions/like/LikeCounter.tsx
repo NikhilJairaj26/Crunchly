@@ -17,14 +17,22 @@ export default function LikeCounter({
       className="
         relative
 
+        ml-1
+
         flex
-        h-6
-        w-8
+        h-7
+        min-w-[2.25rem]
 
         items-center
         justify-center
 
         overflow-hidden
+
+        rounded-full
+
+        bg-kitchen-primary-soft
+
+        px-2.5
       "
     >
       <AnimatePresence
@@ -34,7 +42,7 @@ export default function LikeCounter({
         <motion.span
           key={count}
           initial={{
-            y: 12,
+            y: 10,
             opacity: 0,
             scale: 0.9,
           }}
@@ -44,18 +52,19 @@ export default function LikeCounter({
             scale: 1,
           }}
           exit={{
-            y: -12,
+            y: -10,
             opacity: 0,
             scale: 0.9,
           }}
           transition={{
             duration: 0.22,
+            ease: "easeOut",
           }}
           className="
             absolute
 
-            text-sm
-            font-bold
+            text-xs
+            font-semibold
 
             text-kitchen-primary
           "

@@ -1,8 +1,8 @@
 "use client";
 
 import { motion } from "framer-motion";
-import { UtensilsCrossed } from "lucide-react";
 
+import StampIcon from "./StampIcon";
 import { iconVariants } from "./likeAnimations";
 
 type Props = {
@@ -18,6 +18,7 @@ export default function LikeIcon({
       initial="idle"
       animate={liked ? "liked" : "idle"}
       whileHover="hover"
+      whileTap="tap"
       className="
         relative
         flex
@@ -25,16 +26,17 @@ export default function LikeIcon({
         justify-center
       "
     >
-      <UtensilsCrossed
-        size={18}
-        strokeWidth={2.3}
+      <StampIcon
         className={
           liked
             ? `
+              h-5
+              w-5
               text-kitchen-primary
-              fill-kitchen-primary/15
             `
             : `
+              h-5
+              w-5
               text-kitchen-text-muted
             `
         }

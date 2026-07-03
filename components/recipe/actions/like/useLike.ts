@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
 
 type Props = {
   recipeId: number;
@@ -25,6 +25,9 @@ export default function useLike({
   const [impact, setImpact] =
     useState(false);
 
+  const [showMessage, setShowMessage] =
+    useState(false);
+
   async function toggleLike() {
     if (loading) return;
 
@@ -38,6 +41,10 @@ export default function useLike({
         }
       );
 
+      if (!response.ok) {
+        throw new Error("Failed to update like");
+      }
+
       const data = await response.json();
 
       if (data.liked) {
@@ -45,24 +52,44 @@ export default function useLike({
         setCount((c) => c + 1);
 
         setImpact(true);
-
-        setTimeout(() => {
-          setImpact(false);
-        }, 700);
+        setShowMessage(true);
       } else {
         setLiked(false);
-        setCount((c) => c - 1);
+        setCount((c) => Math.max(0, c - 1));
       }
+    } catch (error) {
+      console.error(error);
     } finally {
       setLoading(false);
     }
   }
+
+  useEffect(() => {
+    if (!impact) return;
+
+    const timer = setTimeout(() => {
+      setImpact(false);
+    }, 450);
+
+    return () => clearTimeout(timer);
+  }, [impact]);
+
+  useEffect(() => {
+    if (!showMessage) return;
+
+    const timer = setTimeout(() => {
+      setShowMessage(false);
+    }, 900);
+
+    return () => clearTimeout(timer);
+  }, [showMessage]);
 
   return {
     liked,
     count,
     loading,
     impact,
+    showMessage,
     toggleLike,
   };
 }

@@ -2,6 +2,8 @@
 
 import { AnimatePresence, motion } from "framer-motion";
 
+import { stampMarkVariants } from "./likeAnimations";
+
 type Props = {
   show: boolean;
 };
@@ -13,25 +15,10 @@ export default function TasteTested({
     <AnimatePresence>
       {show && (
         <motion.div
-          initial={{
-            opacity: 0,
-            y: 8,
-            scale: 0.96,
-          }}
-          animate={{
-            opacity: 1,
-            y: -12,
-            scale: 1,
-          }}
-          exit={{
-            opacity: 0,
-            y: -24,
-            scale: 0.96,
-          }}
-          transition={{
-            duration: 0.35,
-            ease: "easeOut",
-          }}
+          variants={stampMarkVariants}
+          initial="hidden"
+          animate="visible"
+          exit="exit"
           className="
             pointer-events-none
 
@@ -43,7 +30,7 @@ export default function TasteTested({
 
             whitespace-nowrap
 
-            rounded-full
+            rounded-md
 
             border
             border-amber-200/70

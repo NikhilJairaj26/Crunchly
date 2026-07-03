@@ -1,16 +1,17 @@
 "use client";
 
-import { useEffect, useState } from "react";
 import { motion } from "framer-motion";
 
 import LikeIcon from "./LikeIcon";
+import LikeLabel from "./LikeLabel";
+import LikeCounter from "./LikeCounter";
+import ImpactFlash from "./ImpactFlash";
+import ImpactShadow from "./ImpactShadow";
 import FlourBurst from "./FlourBurst";
 import TasteTested from "./TasteTested";
+import useLike from "./useLike";
 
-import {
-  buttonVariants,
-  countVariants,
-} from "./likeAnimations";
+import { buttonVariants } from "./likeAnimations";
 
 type Props = {
   recipeId: number;
@@ -23,78 +24,18 @@ export default function LikeButton({
   likesCount,
   likedByCurrentUser,
 }: Props) {
-  const [liked, setLiked] = useState(
-    likedByCurrentUser
-  );
-
-  const [count, setCount] = useState(
-    likesCount
-  );
-
-  const [loading, setLoading] =
-    useState(false);
-
-  const [showFlour, setShowFlour] =
-    useState(false);
-
-  const [showTaste, setShowTaste] =
-    useState(false);
-
-  async function toggleLike() {
-    if (loading) return;
-
-    setLoading(true);
-
-    try {
-      const response = await fetch(
-        `/api/recipes/${recipeId}/like`,
-        {
-          method: "POST",
-        }
-      );
-
-      const data = await response.json();
-
-      if (!response.ok) {
-        throw new Error();
-      }
-
-      if (data.liked) {
-        setLiked(true);
-        setCount((c) => c + 1);
-
-        setShowFlour(true);
-        setShowTaste(true);
-      } else {
-        setLiked(false);
-        setCount((c) => Math.max(0, c - 1));
-      }
-    } catch (error) {
-      console.error(error);
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  useEffect(() => {
-    if (!showFlour) return;
-
-    const timer = setTimeout(() => {
-      setShowFlour(false);
-    }, 500);
-
-    return () => clearTimeout(timer);
-  }, [showFlour]);
-
-  useEffect(() => {
-    if (!showTaste) return;
-
-    const timer = setTimeout(() => {
-      setShowTaste(false);
-    }, 800);
-
-    return () => clearTimeout(timer);
-  }, [showTaste]);
+  const {
+    liked,
+    count,
+    loading,
+    impact,
+    showMessage,
+    toggleLike,
+  } = useLike({
+    recipeId,
+    likesCount,
+    likedByCurrentUser,
+  });
 
   return (
     <motion.button
@@ -108,10 +49,12 @@ export default function LikeButton({
       whileTap="tap"
       className="
         relative
+        w-full
 
         flex
         items-center
-        gap-3
+        justify-center
+        gap-2
 
         overflow-visible
 
@@ -119,8 +62,8 @@ export default function LikeButton({
 
         border
 
-        px-4
-        py-3
+        px-3
+        py-2.5
 
         transition-colors
         duration-300
@@ -138,51 +81,33 @@ export default function LikeButton({
         bg-white/80
       "
     >
+      <ImpactShadow
+        active={impact}
+      />
+
+      <ImpactFlash
+        active={impact}
+      />
+
       <FlourBurst
-        show={showFlour}
+        show={impact}
       />
 
       <TasteTested
-        show={showTaste}
+        show={showMessage}
       />
 
       <LikeIcon
         liked={liked}
       />
 
-      <span
-        className="
-          text-sm
-          font-medium
-          text-kitchen-text
-        "
-      >
-        Like
-      </span>
+      <LikeLabel
+        liked={liked}
+      />
 
-      <motion.span
-        key={count}
-        variants={countVariants}
-        initial="initial"
-        animate="animate"
-        className="
-          ml-1
-
-          rounded-full
-
-          bg-kitchen-primary-soft
-
-          px-2.5
-          py-1
-
-          text-xs
-          font-semibold
-
-          text-kitchen-primary
-        "
-      >
-        {count}
-      </motion.span>
+      <LikeCounter
+        count={count}
+      />
     </motion.button>
   );
 }

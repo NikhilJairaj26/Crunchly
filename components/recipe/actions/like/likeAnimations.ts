@@ -28,84 +28,81 @@ export const buttonVariants: Variants = {
 
 export const iconVariants: Variants = {
   idle: {
-    rotate: 0,
+    rotate: -6,
+    y: 0,
     scale: 1,
   },
 
   hover: {
-    rotate: -8,
-    scale: 1.06,
+    rotate: -12,
+    y: -2,
+    scale: [1, 1.07, 1],
 
     transition: {
-      duration: 0.2,
+      rotate: {
+        duration: 0.2,
+        ease: "easeOut",
+      },
+      y: {
+        duration: 0.2,
+        ease: "easeOut",
+      },
+      scale: {
+        duration: 0.9,
+        repeat: Infinity,
+        ease: "easeInOut",
+      },
+    },
+  },
+
+  tap: {
+    rotate: 6,
+    y: 3,
+    scale: 0.9,
+
+    transition: {
+      duration: 0.08,
       ease: "easeOut",
     },
   },
 
   liked: {
-    rotate: 0,
-    scale: [1, 1.18, 1],
+    rotate: [6, -4, 0],
+    y: [3, 0, 0],
+    scale: [0.9, 1.18, 1],
 
     transition: {
-      duration: 0.35,
+      duration: 0.4,
       ease: "easeOut",
     },
   },
 };
 
-export const countVariants: Variants = {
-  initial: {
+export const stampMarkVariants: Variants = {
+  hidden: {
     opacity: 0,
+    scale: 0.8,
+    rotate: -10,
     y: 6,
   },
 
-  animate: {
-    opacity: 1,
-    y: 0,
-
-    transition: {
-      duration: 0.2,
-      ease: "easeOut",
-    },
-  },
-};
-
-export const flourVariants: Variants = {
-  hidden: {
-    opacity: 0,
-  },
-
   visible: {
     opacity: 1,
-
-    transition: {
-      duration: 0.05,
-    },
-  },
-};
-
-export const labelVariants: Variants = {
-  hidden: {
-    opacity: 0,
-    y: 8,
-    scale: 0.96,
-  },
-
-  visible: {
-    opacity: 1,
-    y: -12,
     scale: 1,
+    rotate: -4,
+    y: -14,
 
     transition: {
-      duration: 0.3,
+      duration: 0.25,
       ease: "easeOut",
     },
   },
 
   exit: {
     opacity: 0,
-    y: -22,
-    scale: 0.96,
+    scale: 0.92,
+    rotate: -10,
+    y: -26,
 
     transition: {
       duration: 0.2,
