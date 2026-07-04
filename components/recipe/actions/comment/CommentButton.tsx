@@ -21,6 +21,7 @@ type Props = {
   opening: boolean;
   closing: boolean;
   onToggle: () => void;
+  compact?: boolean;
 };
 
 export default function CommentButton({
@@ -29,6 +30,7 @@ export default function CommentButton({
     opening,
     closing,
     onToggle,
+    compact = false,
 }: Props) {
     const impact = opening;
 
@@ -44,13 +46,14 @@ export default function CommentButton({
         className="
         relative
         w-full
+        min-w-0
 
         group
 
         flex
         items-center
         justify-center
-        gap-2
+        gap-1.5
 
         overflow-visible
 
@@ -62,7 +65,7 @@ export default function CommentButton({
         bg-white/80
         backdrop-blur-md
 
-        px-3
+        px-2
         py-2.5
 
         shadow-sm
@@ -111,9 +114,11 @@ export default function CommentButton({
         />
         </motion.div>
 
+        {!compact && (
         <CommentLabel
         expanded={expanded}
         />
+        )}
 
         <CommentCounter
         count={commentsCount}

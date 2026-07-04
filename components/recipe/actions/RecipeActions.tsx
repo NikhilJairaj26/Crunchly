@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { AnimatePresence, motion } from "framer-motion";
 
 import LikeButton from "./like/LikeButton";
@@ -40,6 +40,30 @@ export default function RecipeActions({
   const [closing, setClosing] =
     useState(false);
 
+  const rowRef = useRef<HTMLElement>(null);
+
+  const [compact, setCompact] =
+    useState(false);
+
+  useEffect(() => {
+    const el = rowRef.current;
+
+    if (!el) return;
+
+    const observer = new ResizeObserver(
+      (entries) => {
+        const width =
+          entries[0].contentRect.width;
+
+        setCompact(width < 320);
+      }
+    );
+
+    observer.observe(el);
+
+    return () => observer.disconnect();
+  }, []);
+
   function toggleComments() {
     if (commentsOpen) {
       setClosing(true);
@@ -64,12 +88,12 @@ export default function RecipeActions({
   return (
     <div>
       <section
+        ref={rowRef}
         className="
           flex
           items-center
-          justify-between
 
-          gap-3
+          gap-1.5
 
           border-y
           border-amber-100
@@ -77,25 +101,33 @@ export default function RecipeActions({
           py-4
         "
       >
-        <LikeButton
-          recipeId={recipeId}
-          likesCount={likesCount}
-          likedByCurrentUser={likedByCurrentUser}
-        />
+        <div className="min-w-0 flex-1">
+          <LikeButton
+            recipeId={recipeId}
+            likesCount={likesCount}
+            likedByCurrentUser={likedByCurrentUser}
+            compact={compact}
+          />
+        </div>
 
-        <CommentButton
-          commentsCount={commentsCount}
-          expanded={commentsOpen}
-          opening={opening}
-          closing={closing}
-          onToggle={toggleComments}
-        />
+        <div className="min-w-0 flex-1">
+          <CommentButton
+            commentsCount={commentsCount}
+            expanded={commentsOpen}
+            opening={opening}
+            closing={closing}
+            onToggle={toggleComments}
+            compact={compact}
+          />
+        </div>
 
-        <SaveButton
-          recipeId={recipeId}
-          savesCount={savesCount}
-          savedByCurrentUser={savedByCurrentUser}
-        />
+        <div className="min-w-0 flex-1">
+          <SaveButton
+            recipeId={recipeId}
+            savesCount={savesCount}
+            savedByCurrentUser={savedByCurrentUser}
+          />
+        </div>
       </section>
 
       <AnimatePresence initial={false}>

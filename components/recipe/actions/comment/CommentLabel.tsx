@@ -34,13 +34,13 @@ export default function CommentLabel({
           col-start-1
           row-start-1
 
-          whitespace-nowrap
+          truncate
 
-          text-sm
+          text-xs
           font-medium
         "
       >
-        Kitchen Notes
+        Notes
       </span>
 
       <AnimatePresence
@@ -57,9 +57,9 @@ export default function CommentLabel({
             col-start-1
             row-start-1
 
-            whitespace-nowrap
+            truncate
 
-            text-sm
+            text-xs
             font-medium
 
             text-kitchen-text

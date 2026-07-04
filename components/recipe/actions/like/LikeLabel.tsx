@@ -29,9 +29,9 @@ export default function LikeLabel({
           col-start-1
           row-start-1
 
-          whitespace-nowrap
+          truncate
 
-          text-sm
+          text-xs
           font-medium
         "
       >
@@ -63,9 +63,9 @@ export default function LikeLabel({
             col-start-1
             row-start-1
 
-            whitespace-nowrap
+            truncate
 
-            text-sm
+            text-xs
             font-medium
 
             text-kitchen-text

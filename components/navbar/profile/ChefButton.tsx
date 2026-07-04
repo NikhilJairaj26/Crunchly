@@ -18,102 +18,140 @@ export default function ChefButton({
       aria-label="Kitchen Menu"
       className="
         relative
-        w-16
-        h-14
+
         flex
+        h-14
+        w-14
+
         items-center
         justify-center
-        group
+
+        rounded-full
+
+        transition-colors
+        duration-200
+
+        hover:bg-amber-50
       "
     >
-      {/* Shadow */}
+      {/* Steam wisps, only while open */}
+      {open && (
+        <div
+          className="
+            absolute
+            -top-1
+
+            flex
+            gap-1.5
+          "
+        >
+            <motion.span
+              className="
+                block
+                h-3
+                w-0.5
+
+                rounded-full
+
+                bg-stone-300
+              "
+              initial={{ opacity: 0, y: 4 }}
+              animate={{
+                opacity: [0, 1, 0],
+                y: -8,
+              }}
+              exit={{ opacity: 0 }}
+              transition={{
+                duration: 1,
+                repeat: Infinity,
+                ease: "easeOut",
+              }}
+            />
+
+            <motion.span
+              className="
+                block
+                h-3
+                w-0.5
+
+                rounded-full
+
+                bg-stone-300
+              "
+              initial={{ opacity: 0, y: 4 }}
+              animate={{
+                opacity: [0, 1, 0],
+                y: -8,
+              }}
+              exit={{ opacity: 0 }}
+              transition={{
+                duration: 1,
+                repeat: Infinity,
+                ease: "easeOut",
+                delay: 0.3,
+              }}
+            />
+
+            <motion.span
+              className="
+                block
+                h-3
+                w-0.5
+
+                rounded-full
+
+                bg-stone-300
+              "
+              initial={{ opacity: 0, y: 4 }}
+              animate={{
+                opacity: [0, 1, 0],
+                y: -8,
+              }}
+              exit={{ opacity: 0 }}
+              transition={{
+                duration: 1,
+                repeat: Infinity,
+                ease: "easeOut",
+                delay: 0.6,
+              }}
+            />
+          </div>
+        )}
 
       <motion.div
-        animate={{
-          scale: open ? 1.1 : 1,
-          opacity: open ? 0.18 : 0.08,
-        }}
-        className="
-          absolute
-          bottom-1
-          w-10
-          h-2
-          rounded-full
-          bg-black
-          blur-md
-        "
-      />
-
-      {/* Pass Rail */}
-
-      <motion.div
-        animate={{
-          y: open ? -1 : 0,
-        }}
-        className="
-          absolute
-          top-2
-          w-11
-          h-1
-          rounded-full
-          bg-stone-700
-        "
-      />
-
-      {/* Chef Hat */}
-
-      <motion.div
-        animate={{
-          y: open ? -5 : 0,
-          rotate: open ? -5 : 0,
-        }}
+        initial={false}
+        animate={
+          open
+            ? {
+                scaleY: [1, 1.22, 1.1],
+                scaleX: [1, 0.92, 1],
+                rotate: -8,
+                y: -2,
+              }
+            : {
+                scaleY: 1,
+                scaleX: 1,
+                rotate: 0,
+                y: 0,
+              }
+        }
         whileHover={{
-          y: -3,
+          rotate: [0, -10, 8, -4, 0],
+          transition: {
+            duration: 0.5,
+            ease: "easeInOut",
+          },
         }}
         transition={{
-          type: "spring",
-          stiffness: 300,
-          damping: 16,
+          duration: 0.35,
+          ease: "easeOut",
         }}
-        className="
-          absolute
-          top-0
-        "
       >
         <ChefHat
-          size={20}
-          className="text-white fill-white stroke-stone-700"
+          size={24}
+          className="text-amber-700"
+          strokeWidth={2}
         />
-      </motion.div>
-
-      {/* Ticket */}
-
-      <motion.div
-        animate={{
-          y: open ? 4 : 0,
-          rotate: open ? -2 : 0,
-        }}
-        transition={{
-          type: "spring",
-          stiffness: 280,
-        }}
-        className="
-          absolute
-          top-4
-          w-10
-          rounded-md
-          border
-          border-stone-300
-          bg-stone-50
-          shadow-md
-          overflow-hidden
-        "
-      >
-        <div className="px-2 py-2">
-          <div className="h-[2px] bg-stone-300 rounded-full mb-1" />
-          <div className="h-[2px] bg-stone-300 rounded-full mb-1 w-3/4" />
-          <div className="h-[2px] bg-stone-300 rounded-full w-1/2" />
-        </div>
       </motion.div>
     </button>
   );

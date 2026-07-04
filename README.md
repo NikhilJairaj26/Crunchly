@@ -1,103 +1,87 @@
-# CrunchLy
+# CrunchLy 🍳
 
-A modern social platform for discovering, sharing, and saving recipes.
-
-Built with a scalable full-stack architecture using Next.js, TypeScript, Prisma, PostgreSQL, NextAuth, and Cloudinary.
+A social platform for discovering, sharing, and saving recipes — built with a modern, scalable full-stack architecture.
 
 ## Tech Stack
 
-### Frontend
+**Frontend**
+- Next.js 16 (App Router)
+- TypeScript
+- Tailwind CSS
+- Framer Motion
+- Lucide React
 
-* Next.js 16 (App Router)
-* TypeScript
-* Tailwind CSS
-* shadcn/ui (planned)
-* Framer Motion (planned)
-* Lucide React (planned)
+**Backend**
+- Next.js API Routes
+- Prisma ORM
+- PostgreSQL (Neon)
 
-### Backend
+**Auth**
+- NextAuth (Credentials)
 
-* Next.js API Routes
-* Prisma ORM
-* PostgreSQL (Neon)
-
-### Authentication
-
-* NextAuth
-* Credentials Authentication
-* Email Verification (planned)
-* Password Reset (planned)
-* Google OAuth (planned)
-
-### Storage
-
-* Cloudinary
+**Storage**
+- Cloudinary
 
 ## Features
 
-### User Accounts
-
-* User Registration
-* User Login
-* User Profiles
-* Avatar Uploads
-* Bio Editing
-* Follow / Unfollow Users
+### Accounts & Profiles
+- Registration & login
+- Profile pages with avatar and bio
+- Follow / unfollow users
+- Profile settings — update username, email, and password, or delete account
 
 ### Recipes
+- Create, edit, and view recipes
+- Recipe feed with search
 
-* Create Recipes
-* Edit Recipes
-* View Recipe Details
-* Recipe Feed
-* Recipe Search
+### Social
+- Likes, comments, and saved recipes
+- Followers & following
+- In-app notifications (kitchen-themed activity feed)
 
-### Social Features
+### Planned
+- Google OAuth
+- Email verification
+- Forgot password flow
+- AI recipe assistant
+- Recipe collections & recommendations
+- Recipe reels
 
-* Comments
-* Likes
-* Saved Recipes
-* Followers & Following
+## Project Structure
 
-### Planned Features
+```
+app/
+  profile/
+    edit/page.tsx        # Profile settings page
+    ProfileForm.tsx       # Profile edit form
+  api/
+    profile/
+      route.ts            # Update profile (name/bio/avatar)
+      username/route.ts    # Update username
+      email/route.ts       # Update email
+      password/route.ts    # Update password
+      delete/route.ts      # Delete account
+  users/
+    [username]/page.tsx   # Public profile page
 
-* Notifications
-* Google Login
-* Email Verification
-* Forgot Password
-* AI Recipe Assistant
-* Recipe Collections
-* Recipe Recommendations
-* Recipe Reels
+components/
+  Navbar.tsx
+
+lib/
+  auth.ts                 # NextAuth config
+```
 
 ## Infrastructure
 
-* PostgreSQL Database (Neon)
-* Cloudinary Media Storage
-* GitHub Version Control
-* Vercel Deployment (Upcoming)
+- PostgreSQL (Neon)
+- Cloudinary media storage
+- GitHub version control
+- Vercel deployment (upcoming)
 
 ## Development Status
 
-🚧 Active Development
+🚧 Active development — current focus:
 
-Current focus:
-
-* Authentication UX Improvements
-* shadcn/ui Integration
-* Framer Motion Animations
-* Notification System
-* Production Deployment
-
-
-app/profile/edit/page.tsx 
-app/profile/ProfileForm.tsx  
-app/api/profile/route.ts   
-app/api/profile/username/route.ts  
-app/api/profile/email/route.ts  
-app/api/profile/password/route.ts  
-app/api/profile/delete/route.ts  
-lib/auth.ts  
-components/Navbar.tsx  
-app/users/[username]/page.tsx
-
+- Profile settings UX
+- Notification system polish
+- Production deployment

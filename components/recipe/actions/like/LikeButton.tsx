@@ -17,12 +17,14 @@ type Props = {
   recipeId: number;
   likesCount: number;
   likedByCurrentUser: boolean;
+  compact?: boolean;
 };
 
 export default function LikeButton({
   recipeId,
   likesCount,
   likedByCurrentUser,
+  compact = false,
 }: Props) {
   const {
     liked,
@@ -50,11 +52,12 @@ export default function LikeButton({
       className="
         relative
         w-full
+        min-w-0
 
         flex
         items-center
         justify-center
-        gap-2
+        gap-1.5
 
         overflow-visible
 
@@ -62,7 +65,7 @@ export default function LikeButton({
 
         border
 
-        px-3
+        px-2
         py-2.5
 
         transition-colors
@@ -101,9 +104,11 @@ export default function LikeButton({
         liked={liked}
       />
 
-      <LikeLabel
-        liked={liked}
-      />
+      {!compact && (
+        <LikeLabel
+          liked={liked}
+        />
+      )}
 
       <LikeCounter
         count={count}

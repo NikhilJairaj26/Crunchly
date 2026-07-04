@@ -60,6 +60,14 @@ export default function KitchenBell({
             ? [0, -1, 1, -1, 0]
             : 0,
         }}
+        whileHover={{
+          rotate: [0, -3, 3, -1.5, 0],
+          y: -2,
+          transition: {
+            duration: 0.4,
+            ease: "easeInOut",
+          },
+        }}
         transition={{
           duration: 0.45,
         }}
@@ -67,6 +75,8 @@ export default function KitchenBell({
           relative
           w-10
           h-8
+
+          origin-bottom
         "
       >
         {/* printer body */}
@@ -109,6 +119,9 @@ export default function KitchenBell({
                 unread > 0
                   ? [1, 0.4, 1]
                   : 1,
+            }}
+            whileHover={{
+              scale: 1.25,
             }}
             transition={{
               duration: 1.4,
@@ -170,9 +183,9 @@ export default function KitchenBell({
           "
         >
           <div className="pt-1 px-1 space-y-1">
-            <div className="h-[1px] bg-stone-300" />
-            <div className="h-[1px] bg-stone-300" />
-            <div className="h-[1px] bg-stone-300" />
+            <div className="h-px bg-stone-300" />
+            <div className="h-px bg-stone-300" />
+            <div className="h-px bg-stone-300" />
           </div>
         </motion.div>
       </motion.div>

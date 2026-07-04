@@ -41,11 +41,12 @@ export default function ActionButton({
 
         flex
         items-center
-        gap-2
+        justify-center
+        gap-1.5
 
         rounded-xl
 
-        px-3
+        px-2
         py-2
 
         transition-all

@@ -15,7 +15,7 @@ export default function KitchenCard({
     <div
       className={cn(
         `
-        rounded-[var(--kitchen-radius-md)]
+        rounded-(--kitchen-radius-md)
 
         border
         border-kitchen-border
@@ -24,16 +24,16 @@ export default function KitchenCard({
 
         p-8
 
-        shadow-[var(--kitchen-shadow-sm)]
+        shadow-(--kitchen-shadow-sm)
 
         transition-all
         duration-300
       `,
         hover &&
           `
-          hover:-translate-y-[2px]
+          hover:-translate-y-0.5
           hover:border-kitchen-border-strong
-          hover:shadow-[var(--kitchen-shadow-lg)]
+          hover:shadow-(--kitchen-shadow-lg)
         `,
         className
       )}

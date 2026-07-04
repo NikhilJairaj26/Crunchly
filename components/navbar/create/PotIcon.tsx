@@ -10,9 +10,9 @@ type Props = {
 
 export default function PotIcon({ active }: Props) {
   return (
-    <div className="relative flex h-[18px] w-[22px] shrink-0 items-end justify-center">
+    <div className="relative flex h-4.5 w-5.5 shrink-0 items-end justify-center">
       {/* Steam — rises directly out of the pot, inside the button's own space */}
-      <div className="pointer-events-none absolute -top-2 flex gap-[3px]">
+      <div className="pointer-events-none absolute -top-2 flex gap-0.5">
         {[0, 1].map((i) => (
           <motion.span
             key={i}
@@ -20,7 +20,7 @@ export default function PotIcon({ active }: Props) {
             variants={steamVariants}
             initial="hidden"
             animate={active ? "visible" : "hidden"}
-            className="block h-[6px] w-[3px] rounded-full bg-stone-400/80 blur-[0.5px]"
+            className="block h-1.5 w-0.75 rounded-full bg-stone-400/80 blur-[0.5px]"
           />
         ))}
       </div>

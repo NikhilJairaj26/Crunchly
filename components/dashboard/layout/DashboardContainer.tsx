@@ -14,7 +14,7 @@ export default function DashboardContainer({
 
         w-full
 
-        max-w-[1500px]
+        max-w-375
 
         px-5
 

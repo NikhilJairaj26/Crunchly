@@ -84,8 +84,8 @@ export default function SearchRow({
                 width={42}
                 height={42}
                 className="
-                  h-[42px]
-                  w-[42px]
+                  h-10.5
+                  w-10.5
                   rounded-md
                   object-cover
                   border
@@ -96,8 +96,8 @@ export default function SearchRow({
               <div
                 className="
                   flex
-                  h-[42px]
-                  w-[42px]
+                  h-10.5
+                  w-10.5
                   items-center
                   justify-center
                   rounded-md

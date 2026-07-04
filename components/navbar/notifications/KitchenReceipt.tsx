@@ -137,7 +137,7 @@ export default function KitchenReceipt({
             top-12
             z-50
             origin-top
-            w-[380px]
+            w-95
           "
         >
           {/* paper feed */}
@@ -145,7 +145,7 @@ export default function KitchenReceipt({
           <div
             className="
               h-4
-              w-[2px]
+              w-0.5
               bg-stone-300
               mx-auto
             "
