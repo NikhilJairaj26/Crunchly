@@ -4,6 +4,14 @@ import { notFound, redirect } from "next/navigation";
 
 import RecipeEditor from "@/components/recipe/editor/RecipeEditor";
 
+import {
+  Container,
+  Stack,
+  PageSection,
+  Panel,
+  SectionHeader,
+} from "@/components/theme";
+
 type Props = {
   params: Promise<{
     slug: string;
@@ -40,15 +48,22 @@ export default async function EditRecipePage({
   }
 
   return (
-    <div className="max-w-2xl mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-6">
-        Edit Recipe
-      </h1>
+    <Container width="md" className="py-8">
+      <Stack>
+        <PageSection>
+          <Panel>
+            <SectionHeader
+              title="Edit Recipe"
+              description="Update your recipe and keep it fresh for the CrunchLy community."
+            />
 
-      <RecipeEditor
-        mode="edit"
-        recipe={recipe}
-      />
-    </div>
+            <RecipeEditor
+              mode="edit"
+              recipe={recipe}
+            />
+          </Panel>
+        </PageSection>
+      </Stack>
+    </Container>
   );
 }

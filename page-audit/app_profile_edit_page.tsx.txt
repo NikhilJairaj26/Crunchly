@@ -1,0 +1,84 @@
+   1: import { redirect } from "next/navigation";
+   2: 
+   3: import { prisma } from "@/lib/db/prisma";
+   4: import { getSession } from "@/lib/auth/session";
+   5: 
+   6: import ProfileTabs from "@/components/profile/ProfileTabs";
+   7: 
+   8: import {
+   9:   Container,
+  10:   Stack,
+  11:   PageSection,
+  12:   Panel,
+  13:   KitchenCard,
+  14:   SectionHeader,
+  15: } from "@/components/theme";
+  16: 
+  17: export default async function EditProfilePage() {
+  18:   const session =
+  19:     await getSession();
+  20: 
+  21:   if (!session) {
+  22:     redirect("/login");
+  23:   }
+  24: 
+  25:   const user =
+  26:     await prisma.user.findUnique({
+  27:       where: {
+  28:         id: Number(
+  29:           session.user.id
+  30:         ),
+  31:       },
+  32: 
+  33:       select: {
+  34:         username: true,
+  35:         email: true,
+  36: 
+  37:         bio: true,
+  38:         avatarUrl: true,
+  39: 
+  40:         displayName: true,
+  41:         location: true,
+  42: 
+  43:         website: true,
+  44:         instagramUrl: true,
+  45:         youtubeUrl: true,
+  46:         tiktokUrl: true,
+  47:       },
+  48:     });
+  49: 
+  50:   if (!user) {
+  51:     redirect("/dashboard");
+  52:   }
+  53: 
+  54:   return (
+  55:     <Container className="container max-w-5xl py-10">
+  56:       <div className="mb-8">
+  57:         <h1
+  58:           className="
+  59:             text-4xl
+  60:             font-bold
+  61:             tracking-tight
+  62:           "
+  63:         >
+  64:           Settings
+  65:         </h1>
+  66: 
+  67:         <p
+  68:           className="
+  69:             text-muted-foreground
+  70:             mt-2
+  71:           "
+  72:         >
+  73:           Manage your CrunchLy
+  74:           profile, account settings,
+  75:           social links and security.
+  76:         </p>
+  77:       </div>
+  78: 
+  79:       <ProfileTabs
+  80:         user={user}
+  81:       />
+  82:     </Container>
+  83:   );
+  84: }

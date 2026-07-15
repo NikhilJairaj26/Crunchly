@@ -1,13 +1,13 @@
 import { ChefHat, Plus } from "lucide-react";
 
-import DashboardChip from "../shared/DashboardChip";
-import DashboardHeading from "../shared/DashboardHeading";
-import DashboardIconButton from "../shared/DashboardIconButton";
-import DashboardPanel from "../shared/DashboardPanel";
+import DashboardChip from "../ui/DashboardChip";
+import DashboardHeading from "../ui/DashboardHeading";
+import DashboardIconButton from "../ui/DashboardIconButton";
+import Panel from "@/components/theme/Panel";
 
 export default function DashboardHero() {
   return (
-    <DashboardPanel
+    <Panel
       className="
         relative
         overflow-hidden
@@ -99,6 +99,6 @@ export default function DashboardHero() {
 
       </div>
 
-    </DashboardPanel>
+    </Panel>
   );
 }

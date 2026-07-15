@@ -1,10 +1,18 @@
 import type { FeedRecipe } from "@/lib/recipes/feed";
 
-import DashboardContainer from "./layout/DashboardContainer";
-import DashboardEmpty from "./layout/DashboardEmpty";
-import DashboardFeed from "./layout/DashboardFeed";
-import DashboardGrid from "./layout/DashboardGrid";
-import DashboardHero from "./layout/DashboardHero";
+import {
+  Container,
+  Stack,
+  PageSection,
+  Panel,
+  KitchenCard,
+  SectionHeader,
+} from "@/components/theme";
+
+import DashboardEmpty from "./sections/DashboardEmpty";
+import DashboardFeed from "./sections/DashboardFeed";
+import DashboardGrid from "./sections/DashboardGrid";
+import DashboardHero from "./sections/DashboardHero";
 
 import RecipeCard from "../recipe/RecipeCard";
 
@@ -18,7 +26,7 @@ export default function Dashboard({
     return (
     <>
 
-        <DashboardContainer>
+        <Container>
         <DashboardFeed>
             <DashboardHero />
 
@@ -47,7 +55,7 @@ export default function Dashboard({
             </DashboardGrid>
             )}
         </DashboardFeed>
-        </DashboardContainer>
+        </Container>
     </>
     );
 }

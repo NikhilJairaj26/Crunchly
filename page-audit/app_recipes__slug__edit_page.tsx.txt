@@ -1,0 +1,54 @@
+   1: import { prisma } from "@/lib/db/prisma";
+   2: import { getSession } from "@/lib/auth/session";
+   3: import { notFound, redirect } from "next/navigation";
+   4: 
+   5: import RecipeEditor from "@/components/recipe/editor/RecipeEditor";
+   6: 
+   7: type Props = {
+   8:   params: Promise<{
+   9:     slug: string;
+  10:   }>;
+  11: };
+  12: 
+  13: export default async function EditRecipePage({
+  14:   params,
+  15: }: Props) {
+  16:   const { slug } = await params;
+  17: 
+  18:   const session = await getSession();
+  19: 
+  20:   if (!session) {
+  21:     redirect("/api/auth/signin");
+  22:   }
+  23: 
+  24:   const recipe =
+  25:     await prisma.recipePost.findUnique({
+  26:       where: {
+  27:         slug,
+  28:       },
+  29:     });
+  30: 
+  31:   if (!recipe) {
+  32:     notFound();
+  33:   }
+  34: 
+  35:   if (
+  36:     recipe.userId !==
+  37:     Number(session.user.id)
+  38:   ) {
+  39:     redirect("/dashboard");
+  40:   }
+  41: 
+  42:   return (
+  43:     <div className="max-w-2xl mx-auto p-6">
+  44:       <h1 className="text-3xl font-bold mb-6">
+  45:         Edit Recipe
+  46:       </h1>
+  47: 
+  48:       <RecipeEditor
+  49:         mode="edit"
+  50:         recipe={recipe}
+  51:       />
+  52:     </div>
+  53:   );
+  54: }

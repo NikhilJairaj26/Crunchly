@@ -1,7 +1,7 @@
 "use client";
 
-import EmailSettingsTab from "./EmailSettingsTab";
-import PasswordSettingsTab from "./PasswordSettingsTab";
+import EmailSettingsTab from "./EmailSettingsSection";
+import PasswordSettingsTab from "./PasswordSettingsSection";
 
 type Props = {
   email: string;

@@ -1,5 +1,13 @@
-import { prisma } from "@/lib/db/prisma";
 import RecipeCard from "@/components/recipe/RecipeCard";
+
+import {
+  Container,
+  Stack,
+  PageSection,
+  SectionHeader,
+} from "@/components/theme";
+
+import { prisma } from "@/lib/db/prisma";
 
 type Props = {
   searchParams: Promise<{
@@ -45,21 +53,28 @@ export default async function SearchPage({
     : [];
 
   return (
-    <div className="max-w-2xl mx-auto p-6">
-      <h1 className="text-3xl font-bold mb-6">
-        Search Results
-      </h1>
+    <Container width="md" className="py-8">
+      <Stack>
+        <SectionHeader
+          title="Search Results"
+          description={
+            q
+              ? `Showing recipes matching "${q}".`
+              : "Search for recipes by title or description."
+          }
+        />
 
-      {q && (
-        <p className="mb-6">
-          Searching for: <strong>{q}</strong>
-        </p>
-      )}
+      <PageSection>
 
       {recipes.length === 0 ? (
-        <p>No matching recipes found.</p>
+        <div className="py-16 text-center">
+          <p className="text-muted-foreground">
+            No matching recipes found.
+          </p>
+        </div>
       ) : (
-        recipes.map((recipe) => (
+        <div className="space-y-8">
+          {recipes.map((recipe) => (
             <RecipeCard
             key={recipe.id}
             id={recipe.id}
@@ -77,8 +92,12 @@ export default async function SearchPage({
 
             createdAt={recipe.createdAt}
             />
-        ))
+        ))}
+        </div>
       )}
-    </div>
+        
+        </PageSection>
+      </Stack>
+    </Container>
   );
 }

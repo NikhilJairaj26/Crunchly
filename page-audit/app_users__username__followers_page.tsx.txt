@@ -1,0 +1,59 @@
+   1: import { prisma } from "@/lib/db/prisma";
+   2: import { notFound } from "next/navigation";
+   3: 
+   4: import UserCard from "@/components/user/UserCard";
+   5: 
+   6: type Props = {
+   7:   params: Promise<{
+   8:     username: string;
+   9:   }>;
+  10: };
+  11: 
+  12: export default async function FollowersPage({
+  13:   params,
+  14: }: Props) {
+  15:   const { username } = await params;
+  16: 
+  17:   const user = await prisma.user.findUnique({
+  18:     where: { username },
+  19: 
+  20:     include: {
+  21:       followers: {
+  22:         include: {
+  23:           follower: true,
+  24:         },
+  25:       },
+  26:     },
+  27:   });
+  28: 
+  29:   if (!user) {
+  30:     notFound();
+  31:   }
+  32: 
+  33:   return (
+  34:     <div className="max-w-4xl mx-auto px-6 py-8">
+  35:       <h1 className="text-4xl font-bold mb-2">
+  36:         Followers
+  37:       </h1>
+  38: 
+  39:       <p className="text-gray-500 mb-8">
+  40:         People following @{user.username}
+  41:       </p>
+  42: 
+  43:       <div className="space-y-4">
+  44:         {user.followers.map((follow) => (
+  45:           <UserCard
+  46:             key={follow.id}
+  47:             username={
+  48:               follow.follower.username
+  49:             }
+  50:             bio={follow.follower.bio}
+  51:             avatarUrl={
+  52:               follow.follower.avatarUrl
+  53:             }
+  54:           />
+  55:         ))}
+  56:       </div>
+  57:     </div>
+  58:   );
+  59: }

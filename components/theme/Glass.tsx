@@ -3,7 +3,7 @@ type Props = {
   className?: string;
 };
 
-export default function DashboardGlass({
+export default function Glass({
   children,
   className = "",
 }: Props) {

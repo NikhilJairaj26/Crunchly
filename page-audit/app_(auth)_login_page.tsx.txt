@@ -1,0 +1,19 @@
+   1: import LoginForm from "./LoginForm";
+   2: 
+   3: export default function LoginPage() {
+   4:   return (
+   5:     <div
+   6:       className="
+   7:         min-h-screen
+   8:         flex
+   9:         items-center
+  10:         justify-center
+  11:         px-6
+  12:         py-16
+  13:         bg-muted/30
+  14:       "
+  15:     >
+  16:       <LoginForm />
+  17:     </div>
+  18:   );
+  19: }

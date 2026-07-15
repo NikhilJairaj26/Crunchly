@@ -2,7 +2,7 @@
 
 import { motion } from "framer-motion";
 
-import DashboardPanel from "../dashboard/shared/DashboardPanel";
+import Panel from "../theme/Panel";
 
 import { cardVariants } from "./motion/recipeAnimations";
 
@@ -66,7 +66,7 @@ export default function RecipeCard({
       whileHover="hover"
       className="h-full"
     >
-      <DashboardPanel
+      <Panel
         className="
           flex
           h-full
@@ -117,7 +117,7 @@ export default function RecipeCard({
             />
           </div>
         </RecipeContent>
-      </DashboardPanel>
+      </Panel>
     </motion.article>
   );
 }

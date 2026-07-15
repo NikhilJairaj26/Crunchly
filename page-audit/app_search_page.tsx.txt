@@ -1,0 +1,84 @@
+   1: import { prisma } from "@/lib/db/prisma";
+   2: import RecipeCard from "@/components/recipe/RecipeCard";
+   3: 
+   4: type Props = {
+   5:   searchParams: Promise<{
+   6:     q?: string;
+   7:   }>;
+   8: };
+   9: 
+  10: export default async function SearchPage({
+  11:   searchParams,
+  12: }: Props) {
+  13:   const { q } = await searchParams;
+  14: 
+  15:   const recipes = q
+  16:     ? await prisma.recipePost.findMany({
+  17:         where: {
+  18:           OR: [
+  19:             {
+  20:               title: {
+  21:                 contains: q,
+  22:               },
+  23:             },
+  24:             {
+  25:               description: {
+  26:                 contains: q,
+  27:               },
+  28:             },
+  29:           ],
+  30:         },
+  31:         include: {
+  32:         user: {
+  33:             select: {
+  34:             id: true,
+  35:             username: true,
+  36:             avatarUrl: true,
+  37:             },
+  38:         },
+  39: 
+  40:         likes: true,
+  41:         comments: true,
+  42:         savedBy: true,
+  43:         },
+  44:       })
+  45:     : [];
+  46: 
+  47:   return (
+  48:     <div className="max-w-2xl mx-auto p-6">
+  49:       <h1 className="text-3xl font-bold mb-6">
+  50:         Search Results
+  51:       </h1>
+  52: 
+  53:       {q && (
+  54:         <p className="mb-6">
+  55:           Searching for: <strong>{q}</strong>
+  56:         </p>
+  57:       )}
+  58: 
+  59:       {recipes.length === 0 ? (
+  60:         <p>No matching recipes found.</p>
+  61:       ) : (
+  62:         recipes.map((recipe) => (
+  63:             <RecipeCard
+  64:             key={recipe.id}
+  65:             id={recipe.id}
+  66:             title={recipe.title}
+  67:             description={recipe.description}
+  68:             username={recipe.user.username}
+  69:             slug={recipe.slug}
+  70:             imageUrl={recipe.imageUrl}
+  71: 
+  72:             avatarUrl={recipe.user.avatarUrl}
+  73: 
+  74:             likesCount={recipe.likes.length}
+  75:             commentsCount={recipe.comments.length}
+  76:             savesCount={recipe.savedBy.length}
+  77: 
+  78:             createdAt={recipe.createdAt}
+  79:             />
+  80:         ))
+  81:       )}
+  82:     </div>
+  83:   );
+  84: }

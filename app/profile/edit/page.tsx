@@ -5,6 +5,13 @@ import { getSession } from "@/lib/auth/session";
 
 import ProfileTabs from "@/components/profile/ProfileTabs";
 
+import {
+  Container,
+  Stack,
+  PageSection,
+  SectionHeader,
+} from "@/components/theme";
+
 export default async function EditProfilePage() {
   const session =
     await getSession();
@@ -42,34 +49,18 @@ export default async function EditProfilePage() {
     redirect("/dashboard");
   }
 
-  return (
-    <div className="container max-w-5xl py-10">
-      <div className="mb-8">
-        <h1
-          className="
-            text-4xl
-            font-bold
-            tracking-tight
-          "
-        >
-          Settings
-        </h1>
+    return (
+    <Container width="lg" className="py-10">
+      <Stack>
+        <SectionHeader
+          title="Settings"
+          description="Manage your CrunchLy profile, account settings, social links and security."
+        />
 
-        <p
-          className="
-            text-muted-foreground
-            mt-2
-          "
-        >
-          Manage your CrunchLy
-          profile, account settings,
-          social links and security.
-        </p>
-      </div>
-
-      <ProfileTabs
-        user={user}
-      />
-    </div>
+        <PageSection>
+          <ProfileTabs user={user} />
+        </PageSection>
+      </Stack>
+    </Container>
   );
 }

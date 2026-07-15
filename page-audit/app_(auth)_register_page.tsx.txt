@@ -1,0 +1,11 @@
+   1: import RegisterForm from "@/app/(auth)/register/RegisterForm";
+   2: 
+   3: export default function RegisterPage() {
+   4:   return (
+   5:     <div className="min-h-screen flex items-center justify-center px-6 py-16">
+   6:       <div className="w-full max-w-lg">
+   7:         <RegisterForm />
+   8:       </div>
+   9:     </div>
+  10:   );
+  11: }

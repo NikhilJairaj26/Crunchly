@@ -1,6 +1,14 @@
 import Link from "next/link";
 
 import RecipeCard from "@/components/recipe/RecipeCard";
+
+import {
+  Container,
+  Stack,
+  PageSection,
+  SectionHeader,
+} from "@/components/theme";
+
 import { prisma } from "@/lib/db/prisma";
 
 export default async function HomePage() {
@@ -24,9 +32,23 @@ export default async function HomePage() {
 
   return (
     <main>
+      <Container>
+        <Stack>
       {/* Hero Section */}
-      <section className="bg-linear-to-b from-amber-50 to-white">
-        <div className="max-w-7xl mx-auto px-6 py-24 text-center">
+      <PageSection
+        className="
+          rounded-3xl
+          bg-linear-to-b
+          from-amber-50
+          to-white
+        "
+      >
+        <div
+          className="
+            py-24
+            text-center
+          "
+        >
           <h1 className="text-5xl md:text-6xl font-bold tracking-tight">
             Discover Amazing
             <span className="text-amber-600"> Recipes</span>
@@ -72,19 +94,14 @@ export default async function HomePage() {
             </Link>
           </div>
         </div>
-      </section>
+      </PageSection>
 
       {/* Featured Recipes */}
-      <section className="max-w-7xl mx-auto px-6 py-16">
-        <div className="mb-10">
-          <h2 className="text-3xl font-bold">
-            Featured Recipes
-          </h2>
-
-          <p className="text-gray-500 mt-2">
-            Fresh creations from the CrunchLy community.
-          </p>
-        </div>
+      <PageSection className="py-16">
+        <SectionHeader
+          title="Featured Recipes"
+          description="Fresh creations from the CrunchLy community."
+        />
 
         {featuredRecipes.length === 0 ? (
           <div className="text-center py-16">
@@ -127,7 +144,9 @@ export default async function HomePage() {
             ))}
           </div>
         )}
-      </section>
+      </PageSection>
+        </Stack>
+      </Container>
     </main>
   );
 }

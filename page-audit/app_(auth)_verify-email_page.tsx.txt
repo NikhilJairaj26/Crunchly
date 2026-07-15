@@ -1,0 +1,17 @@
+   1: import { Suspense } from "react";
+   2: 
+   3: import VerifyEmailContent from "./VerifyEmailContent";
+   4: 
+   5: export default function VerifyEmailPage() {
+   6:   return (
+   7:     <Suspense
+   8:       fallback={
+   9:         <div className="flex justify-center py-24">
+  10:           Loading...
+  11:         </div>
+  12:       }
+  13:     >
+  14:       <VerifyEmailContent />
+  15:     </Suspense>
+  16:   );
+  17: }

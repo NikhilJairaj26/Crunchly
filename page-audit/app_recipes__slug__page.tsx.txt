@@ -1,0 +1,255 @@
+   1: import { prisma } from "@/lib/db/prisma";
+   2: import { getSession } from "@/lib/auth/session";
+   3: import { notFound } from "next/navigation";
+   4: 
+   5: import CommentForm from "@/components/recipe/comments/CommentForm";
+   6: import DeleteRecipeButton from "@/components/recipe/actions/DeleteRecipeButton";
+   7: import RecipeActions from "@/components/recipe/actions/RecipeActions";
+   8: 
+   9: import KitchenCard from "@/components/theme/KitchenCard";
+  10: import PageSection from "@/components/theme/PageSection";
+  11: import {
+  12:   pageTitle,
+  13:   sectionTitle,
+  14:   body,
+  15: } from "@/components/theme/typography";
+  16: 
+  17: import Link from "next/link";
+  18: import Image from "next/image";
+  19: 
+  20: type Props = {
+  21:   params: Promise<{
+  22:     slug: string;
+  23:   }>;
+  24: };
+  25: 
+  26: export default async function RecipePage({
+  27:   params,
+  28: }: Props) {
+  29:   const { slug } = await params;
+  30: 
+  31:   const session = await getSession();
+  32: 
+  33:   const recipe = await prisma.recipePost.findUnique({
+  34:     where: {
+  35:       slug,
+  36:     },
+  37:     include: {
+  38:       user: {
+  39:         select: {
+  40:           id: true,
+  41:           username: true,
+  42:         },
+  43:       },
+  44: 
+  45:       comments: {
+  46:         include: {
+  47:           user: {
+  48:             select: {
+  49:               id: true,
+  50:               username: true,
+  51:             },
+  52:           },
+  53:         },
+  54: 
+  55:         orderBy: {
+  56:           createdAt: "desc",
+  57:         },
+  58:       },
+  59: 
+  60:       likes: true,
+  61:       savedBy: true,
+  62:     },
+  63:   });
+  64: 
+  65:   if (!recipe) {
+  66:     notFound();
+  67:   }
+  68: 
+  69:   const likedByCurrentUser =
+  70:     session &&
+  71:     recipe.likes.some(
+  72:       (like) =>
+  73:         like.userId === Number(session.user.id)
+  74:     );
+  75: 
+  76:   const savedByCurrentUser =
+  77:     session &&
+  78:     recipe.savedBy.some(
+  79:       (save) =>
+  80:         save.userId === Number(session.user.id)
+  81:     );
+  82: 
+  83:   return (
+  84:     <PageSection className="max-w-5xl">
+  85:       <h1 className={`${pageTitle} mb-8`}>
+  86:         {recipe.title}
+  87:       </h1>
+  88: 
+  89:       {recipe.imageUrl && (
+  90:         <Image
+  91:           src={recipe.imageUrl}
+  92:           alt={recipe.title}
+  93:           width={1200}
+  94:           height={800}
+  95:           priority
+  96:           className="
+  97:             mb-10
+  98:             h-130
+  99:             w-full
+ 100:             rounded-[32px]
+ 101:             border
+ 102:             border-kitchen-border
+ 103:             object-cover
+ 104:             shadow-(--kitchen-shadow-lg)
+ 105:           "
+ 106:         />
+ 107:       )}
+ 108: 
+ 109:       <KitchenCard className="mb-8">
+ 110:         <h2 className={`${sectionTitle} mb-5`}>
+ 111:           Description
+ 112:         </h2>
+ 113: 
+ 114:         <p
+ 115:           className={`${body} whitespace-pre-wrap leading-8`}
+ 116:         >
+ 117:           {recipe.description}
+ 118:         </p>
+ 119:       </KitchenCard>
+ 120: 
+ 121:       <KitchenCard className="mb-8 flex items-center justify-between">
+ 122:         <div>
+ 123:           <p className="text-sm text-kitchen-text-muted">
+ 124:             Recipe Author
+ 125:           </p>
+ 126: 
+ 127:           <Link
+ 128:             href={`/users/${recipe.user.username}`}
+ 129:             className="
+ 130:               font-semibold
+ 131:               text-kitchen-text
+ 132:               transition-colors
+ 133:               hover:text-kitchen-primary
+ 134:             "
+ 135:           >
+ 136:             @{recipe.user.username}
+ 137:           </Link>
+ 138:         </div>
+ 139: 
+ 140:         <Link
+ 141:           href={`/users/${recipe.user.username}`}
+ 142:           className="
+ 143:             inline-flex
+ 144:             items-center
+ 145:             rounded-full
+ 146:             bg-kitchen-primary-soft
+ 147:             px-5
+ 148:             py-2.5
+ 149:             text-sm
+ 150:             font-semibold
+ 151:             text-kitchen-primary
+ 152:             transition-all
+ 153:             hover:bg-kitchen-primary
+ 154:             hover:text-white
+ 155:           "
+ 156:         >
+ 157:           View Profile
+ 158:         </Link>
+ 159:       </KitchenCard>
+ 160: 
+ 161:       <div className="mb-4">
+ 162:         {session &&
+ 163:           Number(session.user.id) === recipe.userId && (
+ 164:             <div className="mt-4">
+ 165:               <Link
+ 166:                 href={`/recipes/${recipe.slug}/edit`}
+ 167:                 className="mr-2 inline-block rounded border px-3 py-2"
+ 168:               >
+ 169:                 Edit Recipe
+ 170:               </Link>
+ 171: 
+ 172:               <DeleteRecipeButton
+ 173:                 recipeId={recipe.id}
+ 174:               />
+ 175:             </div>
+ 176:           )}
+ 177:       </div>
+ 178: 
+ 179:       <RecipeActions
+ 180:         recipeId={recipe.id}
+ 181:         slug={recipe.slug}
+ 182: 
+ 183:         likesCount={recipe.likes.length}
+ 184:         commentsCount={recipe.comments.length}
+ 185:         savesCount={recipe.savedBy.length}
+ 186: 
+ 187:         likedByCurrentUser={!!likedByCurrentUser}
+ 188:         savedByCurrentUser={!!savedByCurrentUser}
+ 189:       />
+ 190: 
+ 191:       <CommentForm recipeId={recipe.id} />
+ 192: 
+ 193:       <div
+ 194:         id="comments"
+ 195:         className="mt-10 rounded-3xl border bg-white p-6"
+ 196:       >
+ 197:         <h2 className="mb-4 text-2xl font-bold">
+ 198:           Comments
+ 199:         </h2>
+ 200: 
+ 201:         {recipe.comments.length === 0 ? (
+ 202:           <p className="text-gray-500">
+ 203:             No comments yet. Be the first to
+ 204:             comment.
+ 205:           </p>
+ 206:         ) : (
+ 207:           recipe.comments.map((comment) => (
+ 208:             <div
+ 209:               key={comment.id}
+ 210:               className="
+ 211:                 mb-4
+ 212:                 rounded-2xl
+ 213:                 border
+ 214:                 bg-slate-50
+ 215:                 p-4
+ 216:               "
+ 217:             >
+ 218:               <div className="mb-2 flex items-center gap-2">
+ 219:                 <Link
+ 220:                   href={`/users/${comment.user.username}`}
+ 221:                   className="
+ 222:                     font-semibold
+ 223:                     hover:text-amber-700
+ 224:                   "
+ 225:                 >
+ 226:                   @{comment.user.username}
+ 227:                 </Link>
+ 228: 
+ 229:                 {comment.user.id ===
+ 230:                   recipe.user.id && (
+ 231:                   <span
+ 232:                     className="
+ 233:                       rounded-full
+ 234:                       bg-amber-100
+ 235:                       px-2
+ 236:                       py-1
+ 237:                       text-xs
+ 238:                       text-amber-700
+ 239:                     "
+ 240:                   >
+ 241:                     Author
+ 242:                   </span>
+ 243:                 )}
+ 244:               </div>
+ 245: 
+ 246:               <p className="text-gray-700">
+ 247:                 {comment.content}
+ 248:               </p>
+ 249:             </div>
+ 250:           ))
+ 251:         )}
+ 252:       </div>
+ 253:     </PageSection>
+ 254:   );
+ 255: }

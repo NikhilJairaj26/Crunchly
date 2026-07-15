@@ -1,0 +1,53 @@
+   1: import Link from "next/link";
+   2: 
+   3: export default function ProfileSettingsPage() {
+   4:   return (
+   5:     <div className="max-w-3xl mx-auto p-6">
+   6:       <h1 className="text-4xl font-bold mb-8">
+   7:         Settings
+   8:       </h1>
+   9: 
+  10:       <div className="space-y-6">
+  11: 
+  12:         <div className="border rounded-xl p-6">
+  13:           <h2 className="font-semibold mb-4">
+  14:             Account
+  15:           </h2>
+  16: 
+  17:           <div className="space-y-3">
+  18:             <Link href="/profile/settings/username">
+  19:               Change Username
+  20:             </Link>
+  21: 
+  22:             <br />
+  23: 
+  24:             <Link href="/profile/settings/email">
+  25:               Change Email
+  26:             </Link>
+  27:           </div>
+  28:         </div>
+  29: 
+  30:         <div className="border rounded-xl p-6">
+  31:           <h2 className="font-semibold mb-4">
+  32:             Security
+  33:           </h2>
+  34: 
+  35:           <Link href="/profile/settings/password">
+  36:             Change Password
+  37:           </Link>
+  38:         </div>
+  39: 
+  40:         <div className="border rounded-xl p-6">
+  41:           <h2 className="font-semibold text-red-600 mb-4">
+  42:             Danger Zone
+  43:           </h2>
+  44: 
+  45:           <Link href="/profile/delete">
+  46:             Delete Account
+  47:           </Link>
+  48:         </div>
+  49: 
+  50:       </div>
+  51:     </div>
+  52:   );
+  53: }

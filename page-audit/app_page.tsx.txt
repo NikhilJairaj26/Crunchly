@@ -1,0 +1,133 @@
+   1: import Link from "next/link";
+   2: 
+   3: import RecipeCard from "@/components/recipe/RecipeCard";
+   4: import { prisma } from "@/lib/db/prisma";
+   5: 
+   6: export default async function HomePage() {
+   7:   const featuredRecipes = await prisma.recipePost.findMany({
+   8:     include: {
+   9:       user: {
+  10:         select: {
+  11:           username: true,
+  12:           avatarUrl: true,
+  13:         },
+  14:       },
+  15:       likes: true,
+  16:       comments: true,
+  17:       savedBy: true,
+  18:     },
+  19:     orderBy: {
+  20:       createdAt: "desc",
+  21:     },
+  22:     take: 6,
+  23:   });
+  24: 
+  25:   return (
+  26:     <main>
+  27:       {/* Hero Section */}
+  28:       <section className="bg-linear-to-b from-amber-50 to-white">
+  29:         <div className="max-w-7xl mx-auto px-6 py-24 text-center">
+  30:           <h1 className="text-5xl md:text-6xl font-bold tracking-tight">
+  31:             Discover Amazing
+  32:             <span className="text-amber-600"> Recipes</span>
+  33:           </h1>
+  34: 
+  35:           <p className="mt-6 text-lg text-gray-600 max-w-2xl mx-auto">
+  36:             Share recipes, explore new dishes, and connect with food lovers
+  37:             around the world.
+  38:           </p>
+  39: 
+  40:           <div className="mt-10 flex flex-wrap justify-center gap-4">
+  41:             <Link
+  42:               href="/dashboard"
+  43:               className="
+  44:                 bg-amber-600
+  45:                 hover:bg-amber-700
+  46:                 text-white
+  47:                 px-6
+  48:                 py-3
+  49:                 rounded-full
+  50:                 font-medium
+  51:                 transition
+  52:               "
+  53:             >
+  54:               Browse Recipes
+  55:             </Link>
+  56: 
+  57:             <Link
+  58:               href="/recipes/new"
+  59:               className="
+  60:                 border
+  61:                 border-amber-600
+  62:                 text-amber-700
+  63:                 hover:bg-amber-50
+  64:                 px-6
+  65:                 py-3
+  66:                 rounded-full
+  67:                 font-medium
+  68:                 transition
+  69:               "
+  70:             >
+  71:               Share a Recipe
+  72:             </Link>
+  73:           </div>
+  74:         </div>
+  75:       </section>
+  76: 
+  77:       {/* Featured Recipes */}
+  78:       <section className="max-w-7xl mx-auto px-6 py-16">
+  79:         <div className="mb-10">
+  80:           <h2 className="text-3xl font-bold">
+  81:             Featured Recipes
+  82:           </h2>
+  83: 
+  84:           <p className="text-gray-500 mt-2">
+  85:             Fresh creations from the CrunchLy community.
+  86:           </p>
+  87:         </div>
+  88: 
+  89:         {featuredRecipes.length === 0 ? (
+  90:           <div className="text-center py-16">
+  91:             <h3 className="text-2xl font-semibold">
+  92:               No recipes yet 🍳
+  93:             </h3>
+  94: 
+  95:             <p className="text-gray-500 mt-2">
+  96:               Be the first person to share a recipe.
+  97:             </p>
+  98:           </div>
+  99:         ) : (
+ 100:           <div
+ 101:             className="
+ 102:               grid
+ 103:               gap-8
+ 104:               sm:grid-cols-1
+ 105:               lg:grid-cols-2
+ 106:               xl:grid-cols-3
+ 107:             "
+ 108:           >
+ 109:             {featuredRecipes.map((recipe) => (
+ 110:               <RecipeCard
+ 111:                 key={recipe.id}
+ 112:                 id={recipe.id}
+ 113:                 title={recipe.title}
+ 114:                 description={recipe.description}
+ 115:                 username={recipe.user.username}
+ 116:                 slug={recipe.slug}
+ 117:                 imageUrl={recipe.imageUrl}
+ 118: 
+ 119:                 avatarUrl={recipe.user.avatarUrl}
+ 120: 
+ 121:                 likesCount={recipe.likes.length}
+ 122:                 commentsCount={recipe.comments.length}
+ 123:                 savesCount={recipe.savedBy.length}
+ 124: 
+ 125:                 createdAt={recipe.createdAt}
+ 126:               />
+ 127:             ))}
+ 128:           </div>
+ 129:         )}
+ 130:       </section>
+ 131:     </main>
+ 132:   );
+ 133: }

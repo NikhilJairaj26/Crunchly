@@ -1,0 +1,112 @@
+   1: import { prisma } from "@/lib/db/prisma";
+   2: import { notFound } from "next/navigation";
+   3: 
+   4: import { getSession } from "@/lib/auth/session";
+   5: 
+   6: import ProfileHeader from "@/components/profile/ProfileHeader";
+   7: import ProfileSocialLinks from "@/components/profile/social/ProfileSocialLinks";
+   8: import ProfileRecipeSection from "@/components/profile/recipes/ProfileRecipeSection";
+   9: 
+  10: type Props = {
+  11:   params: Promise<{
+  12:     username: string;
+  13:   }>;
+  14: };
+  15: 
+  16: export default async function UserProfilePage({
+  17:   params,
+  18: }: Props) {
+  19:   const { username } = await params;
+  20: 
+  21:   const session = await getSession();
+  22: 
+  23:   const user = await prisma.user.findUnique({
+  24:     where: {
+  25:       username,
+  26:     },
+  27: 
+  28:     include: {
+  29:       recipes: {
+  30:         include: {
+  31:           user: {
+  32:             select: {
+  33:               id: true,
+  34:               username: true,
+  35:               avatarUrl: true,
+  36:             },
+  37:           },
+  38: 
+  39:           comments: true,
+  40:           likes: true,
+  41:           savedBy: true,
+  42:         },
+  43: 
+  44:         orderBy: {
+  45:           createdAt: "desc",
+  46:         },
+  47:       },
+  48: 
+  49:       followers: true,
+  50:       following: true,
+  51: 
+  52:       _count: {
+  53:         select: {
+  54:           recipes: true,
+  55:           comments: true,
+  56:           likes: true,
+  57:         },
+  58:       },
+  59:     },
+  60:   });
+  61: 
+  62:   if (!user) {
+  63:     notFound();
+  64:   }
+  65: 
+  66:   const isOwnProfile =
+  67:     session?.user?.id ===
+  68:     String(user.id);
+  69: 
+  70:   const isFollowing =
+  71:     !!session &&
+  72:     user.followers.some(
+  73:       (follow) =>
+  74:         follow.followerId ===
+  75:         Number(session.user.id)
+  76:     );
+  77: 
+  78:   return (
+  79:     <div className="max-w-7xl mx-auto px-4 py-6">
+  80: 
+  81:       <ProfileHeader
+  82:         user={user}
+  83:         isOwnProfile={isOwnProfile}
+  84:         isFollowing={isFollowing}
+  85:         sessionUserId={session?.user?.id}
+  86:       />
+  87: 
+  88:       <ProfileSocialLinks
+  89:         website={user.website}
+  90:         instagramUrl={
+  91:           user.instagramUrl
+  92:         }
+  93:         youtubeUrl={
+  94:           user.youtubeUrl
+  95:         }
+  96:         tiktokUrl={
+  97:           user.tiktokUrl
+  98:         }
+  99:       />
+ 100: 
+ 101:       <ProfileRecipeSection
+ 102:         username={
+ 103:           user.username
+ 104:         }
+ 105:         recipes={
+ 106:           user.recipes
+ 107:         }
+ 108:       />
+ 109: 
+ 110:     </div>
+ 111:   );
+ 112: }

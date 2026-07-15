@@ -1,16 +1,19 @@
-import DashboardGlass from "./DashboardGlass";
+import type { ReactNode } from "react";
+
+import Glass from "./Glass";
 
 type Props = {
-  children: React.ReactNode;
+  children: ReactNode;
   className?: string;
-};
+} & React.HTMLAttributes<HTMLDivElement>;
 
-export default function DashboardPanel({
+export default function Panel({
   children,
   className = "",
+  ...props
 }: Props) {
   return (
-    <DashboardGlass
+    <Glass
       className={`
         px-8
         py-8
@@ -23,8 +26,9 @@ export default function DashboardPanel({
 
         ${className}
       `}
+      {...props}
     >
       {children}
-    </DashboardGlass>
+    </Glass>
   );
 }

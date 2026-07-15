@@ -1,15 +1,24 @@
 import Link from "next/link";
 
+import {
+  Container,
+  Stack,
+  PageSection,
+  Panel,
+  SectionHeader,
+} from "@/components/theme";
+
 export default function ProfileSettingsPage() {
   return (
-    <div className="max-w-3xl mx-auto p-6">
-      <h1 className="text-4xl font-bold mb-8">
-        Settings
-      </h1>
+    <Container className="py-8">
+      <SectionHeader
+        title="Settings"
+        description="Manage your CrunchLy account and security."
+      />
+      <Stack>
 
-      <div className="space-y-6">
-
-        <div className="border rounded-xl p-6">
+        <PageSection>
+          <Panel>
           <h2 className="font-semibold mb-4">
             Account
           </h2>
@@ -25,29 +34,34 @@ export default function ProfileSettingsPage() {
               Change Email
             </Link>
           </div>
-        </div>
+          </Panel>
+        </PageSection>
 
-        <div className="border rounded-xl p-6">
-          <h2 className="font-semibold mb-4">
-            Security
-          </h2>
+        <PageSection>
+          <Panel>
+            <h2 className="font-semibold mb-4">
+              Security
+            </h2>
 
           <Link href="/profile/settings/password">
             Change Password
           </Link>
-        </div>
+          </Panel>
+        </PageSection>
 
-        <div className="border rounded-xl p-6">
-          <h2 className="font-semibold text-red-600 mb-4">
-            Danger Zone
-          </h2>
+        <PageSection>
+          <Panel>
+            <h2 className="font-semibold text-red-600 mb-4">
+              Danger Zone
+            </h2>
 
           <Link href="/profile/delete">
             Delete Account
           </Link>
-        </div>
+          </Panel>
+        </PageSection>
 
-      </div>
-    </div>
+      </Stack>
+    </Container>
   );
 }

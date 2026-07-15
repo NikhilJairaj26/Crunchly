@@ -1,0 +1,89 @@
+   1: import { redirect } from "next/navigation";
+   2: 
+   3: import { prisma } from "@/lib/db/prisma";
+   4: import { getSession } from "@/lib/auth/session";
+   5: 
+   6: import RecipeCard from "@/components/recipe/RecipeCard";
+   7: 
+   8: export default async function SavedRecipesPage() {
+   9:   const session = await getSession();
+  10: 
+  11:   if (!session) {
+  12:     redirect("/api/auth/signin");
+  13:   }
+  14: 
+  15:   const savedRecipes =
+  16:     await prisma.savedRecipe.findMany({
+  17:       where: {
+  18:         userId: Number(session.user.id),
+  19:       },
+  20: 
+  21:       include: {
+  22:         recipe: {
+  23:         include: {
+  24:             user: {
+  25:             select: {
+  26:                 id: true,
+  27:                 username: true,
+  28:                 avatarUrl: true,
+  29:             },
+  30:             },
+  31: 
+  32:             comments: true,
+  33:             likes: true,
+  34:             savedBy: true,
+  35:         },
+  36:         },
+  37:       },
+  38: 
+  39:       orderBy: {
+  40:         createdAt: "desc",
+  41:       },
+  42:     });
+  43: 
+  44:   return (
+  45:     <div className="max-w-4xl mx-auto p-6">
+  46:         <h1 className="text-3xl font-bold mb-2">
+  47:         Saved Recipes
+  48:         </h1>
+  49: 
+  50:         <p className="text-gray-500 mb-8">
+  51:         {savedRecipes.length} saved recipes
+  52:         </p>
+  53: 
+  54:       {savedRecipes.length === 0 ? (
+  55:         <p>No saved recipes yet.</p>
+  56:       ) : (
+  57:         <div
+  58:         className="
+  59:             grid
+  60:             gap-8
+  61:             sm:grid-cols-1
+  62:             lg:grid-cols-2
+  63:         "
+  64:         >
+  65:         {savedRecipes.map((saved) => (
+  66:             <RecipeCard
+  67:             key={saved.id}
+  68:             id={saved.recipe.id}
+  69:             title={saved.recipe.title}
+  70:             description={saved.recipe.description}
+  71:             username={saved.recipe.user.username}
+  72:             slug={saved.recipe.slug}
+  73:             imageUrl={saved.recipe.imageUrl}
+  74: 
+  75:             avatarUrl={saved.recipe.user.avatarUrl}
+  76: 
+  77:             likesCount={saved.recipe.likes.length}
+  78:             commentsCount={saved.recipe.comments.length}
+  79:             savesCount={saved.recipe.savedBy.length}
+  80: 
+  81:             createdAt={saved.recipe.createdAt}
+  82:             />
+  83:         ))}
+  84:         </div>
+  85:         )
+  86:       }
+  87:     </div>
+  88:   );
+  89: }
