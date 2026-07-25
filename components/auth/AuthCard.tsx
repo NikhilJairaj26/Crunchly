@@ -1,7 +1,7 @@
 import {
   Card,
   CardContent,
-} from "@/components/ui/Card";
+} from "@/components/ui/card";
 
 interface AuthCardProps {
   children: React.ReactNode;

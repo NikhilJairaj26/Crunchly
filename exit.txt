@@ -1,0 +1,1025 @@
+<!-- Explore -->
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Explore | Aesthetic</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container": "#f0eded",
+                        "outline": "#8e6f74",
+                        "surface-dim": "#dcd9d9",
+                        "on-background": "#1b1c1c",
+                        "on-surface-variant": "#5a4045",
+                        "secondary-container": "#ffb147",
+                        "surface-container-high": "#eae7e7",
+                        "primary-container": "#da2a67",
+                        "on-error-container": "#93000a",
+                        "background": "#fcf9f8",
+                        "secondary-fixed-dim": "#ffb95d",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary": "#8138b2",
+                        "surface-variant": "#e4e2e1",
+                        "on-tertiary-fixed-variant": "#6a1c9b",
+                        "secondary-fixed": "#ffddb7",
+                        "tertiary-fixed-dim": "#e3b5ff",
+                        "on-tertiary-container": "#fffbff",
+                        "primary-fixed-dim": "#ffb1c0",
+                        "primary": "#b7004f",
+                        "on-tertiary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "on-secondary": "#ffffff",
+                        "tertiary-container": "#9c53cd",
+                        "outline-variant": "#e2bec3",
+                        "tertiary-fixed": "#f4daff",
+                        "primary-fixed": "#ffd9df",
+                        "on-primary-container": "#fffbff",
+                        "surface-container-low": "#f6f3f2",
+                        "inverse-surface": "#303030",
+                        "on-secondary-container": "#704600",
+                        "inverse-primary": "#ffb1c0",
+                        "on-secondary-fixed": "#2a1700",
+                        "on-primary-fixed": "#3f0017",
+                        "surface": "#fcf9f8",
+                        "error-container": "#ffdad6",
+                        "on-surface": "#1b1c1c",
+                        "surface-container-highest": "#e4e2e1",
+                        "on-primary": "#ffffff",
+                        "secondary": "#855400",
+                        "on-error": "#ffffff",
+                        "surface-bright": "#fcf9f8",
+                        "on-primary-fixed-variant": "#90003d",
+                        "on-tertiary-fixed": "#2f004c",
+                        "inverse-on-surface": "#f3f0ef",
+                        "on-secondary-fixed-variant": "#653e00",
+                        "surface-tint": "#bb0452"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-desktop": "24px",
+                        "stack-sm": "8px",
+                        "feed-width": "600px",
+                        "stack-md": "12px",
+                        "margin-mobile": "12px",
+                        "stack-lg": "16px",
+                        "gutter": "16px",
+                        "container-max": "935px"
+                    },
+                    "fontFamily": {
+                        "label-xs": ["Inter"],
+                        "headline-sm-mobile": ["Inter"],
+                        "headline-sm": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "body-md-bold": ["Inter"],
+                        "body-md": ["Inter"],
+                        "display-bold": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-xs": ["10px", {"lineHeight": "12px", "fontWeight": "700"}],
+                        "headline-sm-mobile": ["14px", {"lineHeight": "20px", "fontWeight": "600"}],
+                        "headline-sm": ["16px", {"lineHeight": "24px", "fontWeight": "600"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "400"}],
+                        "body-md-bold": ["14px", {"lineHeight": "18px", "fontWeight": "600"}],
+                        "body-md": ["14px", {"lineHeight": "18px", "fontWeight": "400"}],
+                        "display-bold": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+<style>
+        body {
+            background-color: #fcf9f8;
+            color: #1b1c1c;
+        }
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 400, 'GRAD' 0, 'opsz' 24;
+        }
+        .active-nav .material-symbols-outlined {
+            font-variation-settings: 'FILL' 1, 'wght' 700;
+        }
+        /* Grid adjustments for 3-column explore layout */
+        .explore-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 4px;
+        }
+        @media (min-width: 768px) {
+            .explore-grid {
+                gap: 28px;
+            }
+        }
+        /* Custom reel/video styling */
+        .aspect-reel {
+            aspect-ratio: 9 / 16;
+            grid-row: span 2;
+        }
+        .aspect-photo {
+            aspect-ratio: 1 / 1;
+        }
+        .no-scrollbar::-webkit-scrollbar {
+            display: none;
+        }
+    </style>
+</head>
+<body class="font-body-md text-body-md overflow-x-hidden">
+<!-- Sidebar Navigation Shell -->
+<aside class="fixed left-0 top-0 h-full w-[244px] hidden md:flex flex-col py-5 px-3 space-y-2 bg-surface border-r border-outline-variant z-50">
+<div class="font-display-bold text-display-bold text-on-surface mb-8 px-4">Aesthetic</div>
+<nav class="flex-1 space-y-1">
+<!-- Nav Item: Home -->
+<a class="flex items-center gap-4 p-3 rounded-lg hover:bg-surface-container-low transition-colors duration-200 text-on-surface font-body-md group" href="#">
+<span class="material-symbols-outlined group-active:scale-95 transition-transform" data-icon="home">home</span>
+<span>Home</span>
+</a>
+<!-- Nav Item: Search -->
+<a class="flex items-center gap-4 p-3 rounded-lg hover:bg-surface-container-low transition-colors duration-200 text-on-surface font-body-md group" href="#">
+<span class="material-symbols-outlined group-active:scale-95 transition-transform" data-icon="search">search</span>
+<span>Search</span>
+</a>
+<!-- Nav Item: Explore (ACTIVE) -->
+<a class="flex items-center gap-4 p-3 rounded-lg bg-surface-container-low text-on-surface font-body-md-bold active-nav group" href="#">
+<span class="material-symbols-outlined group-active:scale-95 transition-transform" data-icon="explore" style="font-variation-settings: 'FILL' 1;">explore</span>
+<span>Explore</span>
+</a>
+<!-- Nav Item: Reels -->
+<a class="flex items-center gap-4 p-3 rounded-lg hover:bg-surface-container-low transition-colors duration-200 text-on-surface font-body-md group" href="#">
+<span class="material-symbols-outlined group-active:scale-95 transition-transform" data-icon="movie">movie</span>
+<span>Reels</span>
+</a>
+<!-- Nav Item: Messages -->
+<a class="flex items-center gap-4 p-3 rounded-lg hover:bg-surface-container-low transition-colors duration-200 text-on-surface font-body-md group" href="#">
+<span class="material-symbols-outlined group-active:scale-95 transition-transform" data-icon="chat_bubble">chat_bubble</span>
+<span>Messages</span>
+</a>
+<!-- Nav Item: Notifications -->
+<a class="flex items-center gap-4 p-3 rounded-lg hover:bg-surface-container-low transition-colors duration-200 text-on-surface font-body-md group" href="#">
+<span class="material-symbols-outlined group-active:scale-95 transition-transform" data-icon="favorite">favorite</span>
+<span>Notifications</span>
+</a>
+<!-- Nav Item: Create -->
+<a class="flex items-center gap-4 p-3 rounded-lg hover:bg-surface-container-low transition-colors duration-200 text-on-surface font-body-md group" href="#">
+<span class="material-symbols-outlined group-active:scale-95 transition-transform" data-icon="add_box">add_box</span>
+<span>Create</span>
+</a>
+<!-- Nav Item: Profile -->
+<a class="flex items-center gap-4 p-3 rounded-lg hover:bg-surface-container-low transition-colors duration-200 text-on-surface font-body-md group" href="#">
+<span class="material-symbols-outlined group-active:scale-95 transition-transform" data-icon="account_circle">account_circle</span>
+<span>Profile</span>
+</a>
+</nav>
+<div class="mt-auto px-4 py-4">
+<button class="flex items-center gap-4 p-3 w-full rounded-lg hover:bg-surface-container-low transition-colors duration-200">
+<span class="material-symbols-outlined" data-icon="menu">menu</span>
+<span>More</span>
+</button>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="md:ml-[244px] min-h-screen pb-20 md:pb-0">
+<!-- Mobile Header (Visible only on mobile) -->
+<header class="md:hidden flex items-center justify-between px-4 h-[60px] fixed top-0 left-0 w-full bg-surface/80 backdrop-blur-md z-40">
+<div class="font-display-bold text-display-bold text-on-surface">Aesthetic</div>
+<div class="flex items-center gap-4">
+<span class="material-symbols-outlined text-on-surface" data-icon="favorite">favorite</span>
+<span class="material-symbols-outlined text-on-surface" data-icon="chat_bubble">chat_bubble</span>
+</div>
+</header>
+<!-- Content Area -->
+<div class="max-w-[935px] mx-auto pt-[60px] md:pt-8 md:px-5">
+<!-- Floating Search Bar (Top of Explore Feed) -->
+<div class="mb-6 px-4 md:px-0">
+<div class="relative group">
+<div class="absolute inset-y-0 left-4 flex items-center pointer-events-none text-on-surface-variant">
+<span class="material-symbols-outlined text-[20px]" data-icon="search">search</span>
+</div>
+<input class="w-full h-11 pl-12 bg-surface-container-low border-none rounded-xl focus:ring-1 focus:ring-outline text-body-md transition-all" placeholder="Search" type="text"/>
+</div>
+</div>
+<!-- Bento-style Explore Grid -->
+<div class="explore-grid">
+<!-- Row 1: Typical Explore Block (Square, Square, Large Reel) -->
+<div class="relative aspect-photo overflow-hidden bg-surface-variant group cursor-pointer">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="A clean light-mode photography shot of a minimalist workspace with a sleek laptop, a small ceramic vase with a single branch, and soft morning light streaming through a window. The palette is dominated by off-whites and soft greys with a subtle touch of warmth. High clarity and professional focus." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAmblBRXZulXGq4ck8_ZZw7pB88om5llgyVIpgMp1eEgJYRBjcKTPsjHwm-haMO4UnUgemJfeNgFnxyn9MGWY2BgUP15-lb1Fa9rL4IUYhE7yRKURpuo0RTQ14gfIBUbgCs35Z9Jq_tQIhRTd5C7J5EGWD2_Xt1Kr6T6ZjXiZ1AIOok6mL6SR5BLsKQQS2DfQpDV6R5XEj_WxhFPP5sVEOU5rNVEsdv2Pq_c5y9fujbu17nqla1XnSx-TskU9KCq9_6l3BORZlcgOif"/>
+<div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4 text-white">
+<div class="flex items-center gap-1"><span class="material-symbols-outlined" data-icon="favorite" style="font-variation-settings: 'FILL' 1;">favorite</span><span class="font-body-md-bold">2.4k</span></div>
+<div class="flex items-center gap-1"><span class="material-symbols-outlined" data-icon="chat_bubble" style="font-variation-settings: 'FILL' 1;">chat_bubble</span><span class="font-body-md-bold">142</span></div>
+</div>
+</div>
+<div class="relative aspect-photo overflow-hidden bg-surface-variant group cursor-pointer">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="An artistic close-up of architectural lines featuring a modern building with ivory concrete and sharp shadows. The aesthetic is extremely minimalist and high-fashion, with a focus on geometric perfection and bright light. The overall mood is sophisticated and clean, fitting a premium contemporary brand." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD4pPxn_SDzFyv5HvcfbhttEdvrvN6LV-WqAKq9a0uKHATzIKiRpqDSDn87sLo3x9JlUeHO3dFSLDCuhvw5K4091E7lJlr-q0VPmu4Uwibk_8h3RcSNaZTdZ-pfsOiTKC9-mhysbaL4R7JzgHXdOjYeMboVsfwUeOGzjXVyYAJjTOcdV8eOb6F68dymyKAHkcZqgyfiddup14PQCJ0qZOAasnZQso4uRh6RW1EJImRzdmhPITrgy9Og_objpa7immgu1JStZx_HB6yO"/>
+<div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4 text-white">
+<div class="flex items-center gap-1"><span class="material-symbols-outlined" data-icon="favorite" style="font-variation-settings: 'FILL' 1;">favorite</span><span class="font-body-md-bold">890</span></div>
+</div>
+</div>
+<!-- Vertical Reel Block -->
+<div class="relative aspect-reel overflow-hidden bg-surface-variant group cursor-pointer row-span-2">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="A vertical cinematic shot of a person walking through a misty forest with tall pine trees. The lighting is ethereal and soft, reflecting a serene and aspirational mood. The color palette includes deep forest greens and soft white mists, creating a lush, moody atmosphere consistent with a minimalist lifestyle brand." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCZCdqA0JhFIOMedOWJrqfuDFgFfmhFMffETgqwyHKbp58VTnoVJsOi5CGqL4FqLLeaI_Q8rJar2MwpFt0CD8I1a1WP3M6Wch9SlTPIHU0JtLO52msb8IyGaIccb3jNQJLKjABfFmQBFq90hEnxrdi9JZs5Bijfwe4K-bfgJ_IUW1GThyitLSKmqrD-vy-nYLF-5llF5OwiycegQ_YNf0P_Jn4mRrylHgwEkq4xAAEAyUIC5JbS-8aTWhSBMS08Dr9uyWD0J5V1C8eb"/>
+<div class="absolute top-4 right-4 text-white">
+<span class="material-symbols-outlined" data-icon="movie">movie</span>
+</div>
+<div class="absolute inset-x-0 bottom-0 p-4 bg-gradient-to-t from-black/60 to-transparent text-white opacity-0 group-hover:opacity-100 transition-opacity">
+<p class="text-label-sm">Whispers of the forest... #nature #minimal</p>
+</div>
+</div>
+<!-- Row 2: Two squares to complete the reel's left side -->
+<div class="relative aspect-photo overflow-hidden bg-surface-variant group cursor-pointer">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="A high-end flat lay of aesthetic skincare products in glass bottles arranged on a marble surface. The lighting is soft and bright, highlighting the textures of the creams and the transparency of the glass. The color theme is white and pale pink, maintaining a luxurious and clean visual identity." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNKMiyU2d3Dco775wo1P5KKaJ3ff00HMpLaxodHnaTPmr3Q8AvE2U5lH_b2mcsKDhs1fgcPim7D22uVpNaE38Tn1g5dq-H12bdrWrbBbUApcKRhrweAVZCsD35WeotAkNWAiJMl0dDKbylidWz0gitGsCVF0HNxzG9ddBNjMm2vdtFyvULBMvN2nYWA9TlOZJ4ZmFvc-GKOaOpXyXzoRSX5AqWiQpRUAiVs7mvd77UWy1rg60r_DTYwzTsy7wGprHO4YPa_dByVv1p"/>
+<div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4 text-white">
+<span class="material-symbols-outlined" data-icon="collections">collections</span>
+</div>
+</div>
+<div class="relative aspect-photo overflow-hidden bg-surface-variant group cursor-pointer">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="A minimalist interior design shot of a living room with a single white designer chair, a neutral-toned rug, and an abstract black and white painting on the wall. The space is filled with bright, natural light, creating a calm and orderly environment. Professional architectural photography style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAva-A0xgn_ER_TI1XaHmRPLIWcjrJuGdwlgYUtkS3ugzjubzRfOb11cEX8mq7U6ohN8WJmNfImNbY5BHP3QGW7dZcT_8eYcZNz3n3bFzlz5SPnFKKraoOlz2em0pSiM2qO1KENiVQ3494Am0MRUGCu1HLxipOX01xGOPB8jnF0bJwM2WAFJ3feS6JgtUZKZ90rO8Kk5mBcOp2CViucjSHFQcU0vOHAeGHAYCtAiYErGenoeBAqRaUbTHN2-Yl3943Q4cZ2n_-NBURn"/>
+<div class="absolute inset-0 bg-black/10 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center gap-4 text-white">
+<div class="flex items-center gap-1"><span class="material-symbols-outlined" data-icon="favorite" style="font-variation-settings: 'FILL' 1;">favorite</span><span class="font-body-md-bold">1.2k</span></div>
+</div>
+</div>
+<!-- Row 3: Asymmetric Layout (Large Reel on Left, 4 Squares on Right) -->
+<div class="relative aspect-reel overflow-hidden bg-surface-variant group cursor-pointer row-span-2">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="A vibrant fashion editorial reel featuring a model in a bold red dress against a stark white studio background. The movements are fluid and high-energy. The composition is clean and focused, with sharp lighting that creates high-contrast shadows. Modern and aspirational fashion aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAJvMCiFqFr7g8oaJNjoVBRqsxc3F2WC1nTeSje-IW0r7ziFdLMWbWXfWyxz7kajfzeovvTfuwDLqluQ2-IOwW3-_-TZPaalVDysIKT_qWIdKsXnETxqPP2SyRSsVge-2xgb0754vXMwjO9eOXWF-fOR0KQ7rvuX5dhzOsZm8Huu0IGHdjJ2vJA9soUftpCl13nomt_EEZOr3P1CMDL_m7mDYv06W6AvY0We8spBn-adLq6gB5FXndWLIoH95PcOjcMa5e_JmhOrDNl"/>
+<div class="absolute top-4 right-4 text-white">
+<span class="material-symbols-outlined" data-icon="movie">movie</span>
+</div>
+</div>
+<div class="relative aspect-photo overflow-hidden bg-surface-variant group cursor-pointer">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="A macro shot of a single water droplet on a lush green leaf, capturing the intricate reflections within the drop. The background is a soft, out-of-focus green blur. The lighting is natural and bright, emphasizing clarity and organic beauty. Minimalist nature photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDGl40tZyTxVlCsUKSLwyw-0VRFAfMZ940WUUkCU0ZkEvEmcu8nGMExCkplgwweyuk7uNdBmRDJPYl_LBYuJU1nllIwl0ihOkH4N74_T_xv-jwdtfd5vrM0-ViGVpaXjkJ4GUhqguUPpnKWN2xH1hmlgl3Scp6YzfiYozDJArCaWGeGAbt4L1Z5Xc2l0gb2fc6Nu3Hgt3D2DK0rAMePUjkKIJrgajS-gviMxCuQGUAhaH8Wo-3EGGO_7b65aQ4xkUC7o9MDNMkwv6w"/>
+</div>
+<div class="relative aspect-photo overflow-hidden bg-surface-variant group cursor-pointer">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="A minimalist coffee shop scene with a single ceramic cup of latte art on a light wood table. The lighting is warm and inviting, coming from a nearby window. The background is simple and uncluttered, focusing on the texture of the milk and the wood. Serene and high-quality lifestyle imagery." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCst8vnhlLb4Dzn5kCAvMvDMMNbDlBho4XEu8JEP-gxVZtB5m5jcLM-hfwXX4b62Hr8bfXojYhD4nr7IwEvEDfDPC6wB4zB7cKT7TYUSz3yZCKact78jUlqxLnvioWOGFkljGYbaw9kbiceJZvoZCTc6LX-kuUNtAZP-oxrL0XxwvvaFH40Yw3xZr1hNgnXWc32U9UShPqyqZcPSp2NPkRhPC-6JJP4rmoX16H4ktYxo7fN1OTXFGsIHKFtfuOQVSi45V6hRtOCkquO"/>
+</div>
+<div class="relative aspect-photo overflow-hidden bg-surface-variant group cursor-pointer">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="A top-down view of an open notebook with elegant cursive writing and a vintage fountain pen resting on the page. The scene is set on a white linen tablecloth with soft, diffused lighting. The mood is intellectual and quiet, with a restricted color palette of white, black, and gold." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBUx4axDbf9EOLq1qBIPW6IpmUg0g34HLpql562C8NDKSw7YueLTnW6_hhwF1lTKcXS94jjPZ9OAaM_kxyQc7TX9_Bz4Gw8IkGd6rgTWnjb8T8Qh9Fx6--dQ8KPT7-JqT7uYJyehTh7EtFIvzDM7QWRvNh-RI1ikn32uotFEsDaogywtmWS7RTxmrRnkWVgeKOYmwGGJtra9H8D2jOk99KGjohp4ixqROdWBJVNNQq30eZXL_nZmTBPOZ_1lmLGnOVc67Ebj-OxdYOM"/>
+</div>
+<div class="relative aspect-photo overflow-hidden bg-surface-variant group cursor-pointer">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="A low-angle shot of a lone palm tree against a clear, pastel blue sky during golden hour. The silhouette of the tree is sharp, and the sky has a soft gradient of orange and pink at the horizon. The composition is minimal and peaceful, evoking a high-end travel aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCBKzQuaHQFkkDaSWzXe5D6gcCqmwJR8MJZ_4fe4gTj2gTooXq4-K0Rwu9a94-Z6VbsAVLwb1xkbWZzpgMvuJF9tkHB-l4-dJURwTmXLcVUfozbt0M8-spPkLWj99W2W4nLyUrAlgFPS7QPpus8_LDD8FvmuPZal-Rg1AWaxoPt6M_272H77HjmAvLaKe-zWpusyE6ZATmbDqZjaliPDFzCwVpzi5ARjE9YvwJaK3gWNb4uHoVtHIgin72_-IVvhKTxFX4HMsp_YTDE"/>
+</div>
+<!-- Row 4: Regular squares for balance -->
+<div class="relative aspect-photo overflow-hidden bg-surface-variant group cursor-pointer">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="A high-fashion accessory shot featuring a luxury leather handbag on a podium of polished stone. The setting is a minimalist gallery with soft spotlighting. The color palette is earth-toned and neutral, with a focus on the texture of the leather and the metallic hardware. Sharp and sophisticated." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDuvPqOSk0k8oETmvxn1nFyRFr0nxQdPfZX_RVJfCh7zmeqVQ4ca5ssZCZIMbOTbmxWkQyg8200tbSGtvxzkldPNBwCmr11B1SkmH9iGl5EBTGFeMLDf5JD9XZdEWZaP_s5gJh5P9R4SC9RwaktthfXSCFYxMfLviY6RL2W_RF8tZjMnjP6ToS_A3_apE64xKjLit9tSqKo9WniYaXzBESSJ1sRUtUbK2yH-Y2ZxSCADBNvL3JVjc_t1vXxAK4e2iR2sHjyQlE0-KNh"/>
+</div>
+<div class="relative aspect-photo overflow-hidden bg-surface-variant group cursor-pointer">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="A serene landscape of a calm lake at dawn, reflecting the soft purple and blue hues of the sky. A small wooden boat is tied to a simple dock in the foreground. The lighting is low-contrast and peaceful, creating a sense of total focus and visual calm. Professional nature photography." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCrQKtcqJy1aaGrdLH-KDDsX4vUyl8etJqBOyZZCCOUljVR_BZQrel68q94kDCIIkvgMYjXOsR7Es5hOfc13yHb6cgp6Kk_Yz3-T4PywExzpy08Rinj6FplwNHuBIEKmdz7QE1D-XHlcVaMqkRxhQpDDNGbgOvvHvB9i33Dn__LpcirVOejs_64yBs0zH_uVSnKgJBlcNqDSRryjRjjel5C6o3zkGrAAhI-YilMXvdym8w5cVhql0aBTqQ6UpOyhSP1tV1RweIvK_7G"/>
+</div>
+<div class="relative aspect-photo overflow-hidden bg-surface-variant group cursor-pointer">
+<img class="w-full h-full object-cover transition-transform duration-500 group-hover:scale-105" data-alt="An abstract art piece of swirling paint in shades of charcoal, white, and a single streak of deep red. The texture is thick and expressive, captured with high-detail macro photography. The background is a neutral grey, allowing the artwork to be the central focus of the minimalist layout." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD8GHL1VjdZ5E3YyjylvapWRSuKIw0JqwvpJ--qq7OC3AI2UTpfGhEZiJpOw4tZhJpg8maMa8Yeo_h2XctT6axKKJkJswPHxUrWM7TwX9QHQbxLE73lqp8RBYAlUFB62oH66lFq2YzsXvMaJ_0ySDDEhEmNvO8-z6R6DY-DEi4dapBxArXbm-1fJ6lyPOM7pd0rgkoHj-ulALVGzQErfhOjJ89uTdTmIXcywhiexqj6kfUX3KAgkD7JGhTaO1zUw98bG5h8TBKAEdQJ"/>
+</div>
+</div>
+<!-- Loading Spinner / End of content -->
+<div class="py-12 flex justify-center">
+<div class="w-8 h-8 border-2 border-outline border-t-transparent rounded-full animate-spin"></div>
+</div>
+</div>
+</main>
+<!-- Mobile Navigation Bar (Visible only on mobile) -->
+<nav class="md:hidden fixed bottom-0 left-0 w-full h-[50px] bg-surface/80 backdrop-blur-md flex items-center justify-around z-50 px-2">
+<a class="p-2 text-on-surface" href="#">
+<span class="material-symbols-outlined" data-icon="home">home</span>
+</a>
+<a class="p-2 text-on-surface" href="#">
+<span class="material-symbols-outlined" data-icon="search">search</span>
+</a>
+<a class="p-2 text-on-surface active-nav" href="#">
+<span class="material-symbols-outlined" data-icon="explore" style="font-variation-settings: 'FILL' 1;">explore</span>
+</a>
+<a class="p-2 text-on-surface" href="#">
+<span class="material-symbols-outlined" data-icon="movie">movie</span>
+</a>
+<a class="p-2 text-on-surface" href="#">
+<span class="material-symbols-outlined" data-icon="account_circle">account_circle</span>
+</a>
+</nav>
+<!-- Interaction Script -->
+<script>
+        // Simple hover interaction for the search bar
+        const searchInput = document.querySelector('input[type="text"]');
+        searchInput.addEventListener('focus', () => {
+            searchInput.parentElement.classList.add('ring-1', 'ring-primary');
+        });
+        searchInput.addEventListener('blur', () => {
+            searchInput.parentElement.classList.remove('ring-1', 'ring-primary');
+        });
+
+        // Add active states for nav items
+        const navLinks = document.querySelectorAll('nav a');
+        navLinks.forEach(link => {
+            link.addEventListener('click', (e) => {
+                // In a real app this would navigate, for now just toggle visual state
+                navLinks.forEach(l => {
+                    l.classList.remove('active-nav', 'bg-surface-container-low', 'font-body-md-bold');
+                    l.classList.add('font-body-md');
+                    const icon = l.querySelector('.material-symbols-outlined');
+                    if(icon) icon.style.fontVariationSettings = "'FILL' 0";
+                });
+                link.classList.add('active-nav', 'bg-surface-container-low', 'font-body-md-bold');
+                link.classList.remove('font-body-md');
+                const icon = link.querySelector('.material-symbols-outlined');
+                if(icon) icon.style.fontVariationSettings = "'FILL' 1";
+            });
+        });
+    </script>
+</body></html>
+
+<!-- Home Feed -->
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<title>Aesthetic - Home</title>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=swap" rel="stylesheet"/>
+<script id="tailwind-config">
+      tailwind.config = {
+        darkMode: "class",
+        theme: {
+          extend: {
+            "colors": {
+                    "surface-container": "#f0eded",
+                    "outline": "#8e6f74",
+                    "surface-dim": "#dcd9d9",
+                    "on-background": "#1b1c1c",
+                    "on-surface-variant": "#5a4045",
+                    "secondary-container": "#ffb147",
+                    "surface-container-high": "#eae7e7",
+                    "primary-container": "#da2a67",
+                    "on-error-container": "#93000a",
+                    "background": "#fcf9f8",
+                    "secondary-fixed-dim": "#ffb95d",
+                    "surface-container-lowest": "#ffffff",
+                    "tertiary": "#8138b2",
+                    "surface-variant": "#e4e2e1",
+                    "on-tertiary-fixed-variant": "#6a1c9b",
+                    "secondary-fixed": "#ffddb7",
+                    "tertiary-fixed-dim": "#e3b5ff",
+                    "on-tertiary-container": "#fffbff",
+                    "primary-fixed-dim": "#ffb1c0",
+                    "primary": "#b7004f",
+                    "on-tertiary": "#ffffff",
+                    "error": "#ba1a1a",
+                    "on-secondary": "#ffffff",
+                    "tertiary-container": "#9c53cd",
+                    "outline-variant": "#e2bec3",
+                    "tertiary-fixed": "#f4daff",
+                    "primary-fixed": "#ffd9df",
+                    "on-primary-container": "#fffbff",
+                    "surface-container-low": "#f6f3f2",
+                    "inverse-surface": "#303030",
+                    "on-secondary-container": "#704600",
+                    "inverse-primary": "#ffb1c0",
+                    "on-secondary-fixed": "#2a1700",
+                    "on-primary-fixed": "#3f0017",
+                    "surface": "#fcf9f8",
+                    "error-container": "#ffdad6",
+                    "on-surface": "#1b1c1c",
+                    "surface-container-highest": "#e4e2e1",
+                    "on-primary": "#ffffff",
+                    "secondary": "#855400",
+                    "on-error": "#ffffff",
+                    "surface-bright": "#fcf9f8",
+                    "on-primary-fixed-variant": "#90003d",
+                    "on-tertiary-fixed": "#2f004c",
+                    "inverse-on-surface": "#f3f0ef",
+                    "on-secondary-fixed-variant": "#653e00",
+                    "surface-tint": "#bb0452"
+            },
+            "borderRadius": {
+                    "DEFAULT": "0.125rem",
+                    "lg": "0.25rem",
+                    "xl": "0.5rem",
+                    "full": "0.75rem"
+            },
+            "spacing": {
+                    "margin-desktop": "24px",
+                    "stack-sm": "8px",
+                    "feed-width": "600px",
+                    "stack-md": "12px",
+                    "margin-mobile": "12px",
+                    "stack-lg": "16px",
+                    "gutter": "16px",
+                    "container-max": "935px"
+            },
+            "fontFamily": {
+                    "label-xs": ["Inter"],
+                    "headline-sm-mobile": ["Inter"],
+                    "headline-sm": ["Inter"],
+                    "label-sm": ["Inter"],
+                    "body-md-bold": ["Inter"],
+                    "body-md": ["Inter"],
+                    "display-bold": ["Inter"]
+            },
+            "fontSize": {
+                    "label-xs": ["10px", {"lineHeight": "12px", "fontWeight": "700"}],
+                    "headline-sm-mobile": ["14px", {"lineHeight": "20px", "fontWeight": "600"}],
+                    "headline-sm": ["16px", {"lineHeight": "24px", "fontWeight": "600"}],
+                    "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "400"}],
+                    "body-md-bold": ["14px", {"lineHeight": "18px", "fontWeight": "600"}],
+                    "body-md": ["14px", {"lineHeight": "18px", "fontWeight": "400"}],
+                    "display-bold": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+            }
+          },
+        },
+      }
+    </script>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .story-ring {
+            background: linear-gradient(45deg, #f09433 0%, #e6683c 25%, #dc2743 50%, #cc2366 75%, #bc1888 100%);
+            padding: 2px;
+        }
+        body {
+            background-color: #fcf9f8;
+            color: #1b1c1c;
+        }
+        .no-scrollbar::-webkit-scrollbar { display: none; }
+        .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+    </style>
+</head>
+<body class="font-body-md text-body-md">
+<!-- Sidebar Navigation -->
+<aside class="fixed left-0 top-0 h-full w-[244px] bg-surface border-r border-outline-variant flex flex-col py-5 px-3 space-y-2 z-50">
+<div class="font-display-bold text-display-bold text-on-surface mb-8 px-4">Aesthetic</div>
+<nav class="flex-1 space-y-1">
+<!-- Home (Active) -->
+<a class="flex items-center space-x-4 px-4 py-3 rounded-full hover:bg-surface-container-low transition-colors duration-200 text-on-surface font-body-md-bold" href="#">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+<span>Home</span>
+</a>
+<!-- Search -->
+<a class="flex items-center space-x-4 px-4 py-3 rounded-full hover:bg-surface-container-low transition-colors duration-200 text-on-surface font-body-md" href="#">
+<span class="material-symbols-outlined">search</span>
+<span>Search</span>
+</a>
+<!-- Explore -->
+<a class="flex items-center space-x-4 px-4 py-3 rounded-full hover:bg-surface-container-low transition-colors duration-200 text-on-surface font-body-md" href="#">
+<span class="material-symbols-outlined">explore</span>
+<span>Explore</span>
+</a>
+<!-- Reels -->
+<a class="flex items-center space-x-4 px-4 py-3 rounded-full hover:bg-surface-container-low transition-colors duration-200 text-on-surface font-body-md" href="#">
+<span class="material-symbols-outlined">movie</span>
+<span>Reels</span>
+</a>
+<!-- Messages -->
+<a class="flex items-center space-x-4 px-4 py-3 rounded-full hover:bg-surface-container-low transition-colors duration-200 text-on-surface font-body-md" href="#">
+<span class="material-symbols-outlined">chat_bubble</span>
+<span>Messages</span>
+</a>
+<!-- Notifications -->
+<a class="flex items-center space-x-4 px-4 py-3 rounded-full hover:bg-surface-container-low transition-colors duration-200 text-on-surface font-body-md" href="#">
+<span class="material-symbols-outlined">favorite</span>
+<span>Notifications</span>
+</a>
+<!-- Create -->
+<a class="flex items-center space-x-4 px-4 py-3 rounded-full hover:bg-surface-container-low transition-colors duration-200 text-on-surface font-body-md" href="#">
+<span class="material-symbols-outlined">add_box</span>
+<span>Create</span>
+</a>
+<!-- Profile -->
+<a class="flex items-center space-x-4 px-4 py-3 rounded-full hover:bg-surface-container-low transition-colors duration-200 text-on-surface font-body-md" href="#">
+<span class="material-symbols-outlined">account_circle</span>
+<span>Profile</span>
+</a>
+</nav>
+<div class="px-4 py-3">
+<a class="flex items-center space-x-4 text-on-surface font-body-md hover:bg-surface-container-low p-2 rounded-full transition-all" href="#">
+<span class="material-symbols-outlined">menu</span>
+<span>More</span>
+</a>
+</div>
+</aside>
+<!-- Main Content Canvas -->
+<main class="ml-[244px] flex justify-center min-h-screen">
+<div class="flex w-full max-w-[935px] pt-8 px-4 gap-8">
+<!-- Feed Column (600px) -->
+<section class="w-full max-w-[600px] flex-shrink-0">
+<!-- Stories Tray -->
+<div class="flex space-x-4 overflow-x-auto no-scrollbar mb-8 pb-2">
+<!-- User Story -->
+<div class="flex flex-col items-center space-y-1 flex-shrink-0 cursor-pointer">
+<div class="relative w-16 h-16">
+<img class="w-full h-full rounded-full object-cover p-[2px] border border-outline-variant" data-alt="A portrait of a young creative professional in a bright, minimalist studio setting. Soft natural lighting highlights clean facial features. The background is a soft beige wall with a single Monstera leaf visible, fitting a high-end minimalist social media aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDvt0pndv12Edx3xTNO1auhSQ8xTkuy5L_xTR5nQomt8V2PMaUFQ62CfamLus3mdqg7T50dONDXXP9rBdJZ_7_t9DLwkCOT_JNyqJKBuQJYF8Rabx-giJhhTqqRg69BwtT8lQJbRDIg-5rIKowmQhA3w0CXjJPxEcfh1_fRsjS3qcG7zHTh0lmyBytXInN85zUFgF30nta1a21ENvdlA2YhITw-TGAtH0yVpXkEj07sEFTK-jx1WgAXVqGXOruOkb3GEg1RP5C38zAb"/>
+<div class="absolute bottom-0 right-0 bg-primary text-white rounded-full p-0.5 border-2 border-surface flex items-center justify-center">
+<span class="material-symbols-outlined text-[12px] leading-none" style="font-variation-settings: 'wght' 700;">add</span>
+</div>
+</div>
+<span class="text-label-sm font-label-sm truncate w-16 text-center">Your Story</span>
+</div>
+<!-- Story Items -->
+<div class="flex flex-col items-center space-y-1 flex-shrink-0 cursor-pointer">
+<div class="story-ring rounded-full w-16 h-16">
+<img class="w-full h-full rounded-full object-cover border-2 border-surface" data-alt="A close-up portrait of a woman with vibrant style, wearing oversized designer glasses. The background is a soft-focus urban sunset with warm pink and orange tones. The lighting is ethereal and high-clarity, emphasizing a premium social media lifestyle feel." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBPG7gAQb7EaA7UUy4ma4f5tNE5i5s-DX5QEUK3WCaBwjEi_FQkRuAIJQP4_LUZg9c-y_3_YI0tTXaeQJOo_YKWj_hE34slIvjrlXSPmV0X64cXoBEmtxaSq4MngZfjEecPxsi5ayf6f1sN7WuCWs4MS1MBWTvelPlh-0ksbD8E3qk3tGOrInTlCrtbhaTPZ_nKBayQ6TRYZGt9kx1C5mjZl6frhsW50GUhThtxFerfHAsdRp3dL2nYkVAG-OxYhvaQch93kgjBtCoV"/>
+</div>
+<span class="text-label-sm font-label-sm truncate w-16 text-center">elenadesign</span>
+</div>
+<div class="flex flex-col items-center space-y-1 flex-shrink-0 cursor-pointer">
+<div class="story-ring rounded-full w-16 h-16">
+<img class="w-full h-full rounded-full object-cover border-2 border-surface" data-alt="A stylish man in high-end minimalist street wear standing against a brutalist concrete wall. The composition is clean and architectural, with cool morning light creating soft shadows. Part of a cohesive, high-fashion social media grid." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAfifUIWPLt1l479fxXtsdjerwT6kTwIUfyWmj_2dRHnMYhagVTtjZF9tm0BAqoBRnwCP1S1oIqcttK7pndcFkhmbOLxXxMcMqE6i_IEWweLyKidHyvhssTyQXgwnhcy7hRlvxhaXhd6Xw5kt0qaKBT5bD_uPHGljFGz_v_76p-EDMNSBGo-mkzu6dI08zv-oaC1JUWV9FG8WuFia_4Npta-rRl8zsxhXbNsokCr6S-VTy9uA4U4_8_DnrYhreo7KHro5CyF-DWU45H"/>
+</div>
+<span class="text-label-sm font-label-sm truncate w-16 text-center">marcus_v</span>
+</div>
+<div class="flex flex-col items-center space-y-1 flex-shrink-0 cursor-pointer">
+<div class="story-ring rounded-full w-16 h-16">
+<img class="w-full h-full rounded-full object-cover border-2 border-surface" data-alt="A minimalist overhead shot of an artisan coffee cup and a sleek open sketchbook on a white marble table. The aesthetic is clean, airy, and focused on lifestyle details, rendered in high definition for a modern social media feed." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBqwsD7TlLN-HR8_wVunqMrvLDSbR9Y5IO88-FKJOyrhHaoKtXTdJs6_Nzzv7-w9H3GCU5NRrj2GhgoLB7e42JCbFWCp16m7_8wtmnfdgtrGljUbQxv9KI9mbARXXjtD4D_WBf2ZNmd3WUyt3N6l-8mZYy-XQKFJXm--2pQf9ByAiDu1fyZmkC7s0m50lzJs2nrO3Zug71err4WKHre6tdT6eKYniLY1FVZHHVZQWnpx0k7OVXpCLskMPkS9V0MX6frNMPOwtCipwH4"/>
+</div>
+<span class="text-label-sm font-label-sm truncate w-16 text-center">studio_loft</span>
+</div>
+<div class="flex flex-col items-center space-y-1 flex-shrink-0 cursor-pointer">
+<div class="story-ring rounded-full w-16 h-16">
+<img class="w-full h-full rounded-full object-cover border-2 border-surface" data-alt="A portrait of a serene travel blogger amidst a field of lavender in the South of France. The sky is a soft hazy blue, and the lighting is the golden hour of sunset. The image is clean and highly professional, reflecting an aspirational travel aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDoIdE9ktne9stbL4LjFqMXZwy4XhBItd6grdP6EMs5MjyHaN3RXt7-jGwHs0C1ZglJRZC7gUxKZhy0-LpcOcxbdlkTcZY78-gUWwGkPTKE_K9SNUSncyACcq1EmaDucWFhDpGRbdambjbVnBf60pgy8sjzggXzYpgewS0_VC93D0QAWIe1_daQ0w_UPLF3RlpuBrQ4Y5kWEhx0WfA061LOD8cGMjd-KQa0PSiKPo0unujU8plTRBKP2_0wwGxYbseUhk7cbRKhRByI"/>
+</div>
+<span class="text-label-sm font-label-sm truncate w-16 text-center">wander_luna</span>
+</div>
+</div>
+<!-- Feed Posts -->
+<div class="space-y-4">
+<!-- Post 1 -->
+<article class="bg-surface border-b border-outline-variant pb-8">
+<!-- Post Header -->
+<div class="flex items-center justify-between py-3">
+<div class="flex items-center space-x-3">
+<div class="story-ring rounded-full w-8 h-8">
+<img class="w-full h-full rounded-full border-2 border-surface" data-alt="A high-detail circular avatar of a professional photographer, featuring clean lighting and a minimalist background. The style is modern, aspirational, and fits into a premium social media interface." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBRC6ZW9GVrvyX_J-ntDwYkODtlwk9HHeh5vPN-t0H3CyyK9r5xW8v-6eAEuXEEYA65wK6LsWaL1Kle0vExo3nogWiqCg_SJ_qIfhh46juCArIjEXEFm1X4K4BNyciskLlGWluWqzP5zugNty1OVYxbJq81j8AN1CoJmU04OgBY2IEXxFuNKqhFG7hFXoOAobT-DwX4BrMVIZI6weSDt2QWXr_hDNKdvEtCA3e_2MUvmbsKOA-GpsLnVzlANV-E5OA0zTMXngzVSMcy"/>
+</div>
+<div class="flex items-center space-x-1">
+<span class="font-body-md-bold">arch_minimal</span>
+<span class="text-outline text-[4px]">•</span>
+<span class="text-outline font-body-md">2h</span>
+</div>
+</div>
+<button class="material-symbols-outlined text-on-surface-variant">more_horiz</button>
+</div>
+<!-- Post Image -->
+<div class="rounded-lg overflow-hidden border border-outline-variant">
+<img class="w-full aspect-[4/5] object-cover" data-alt="A breathtaking architectural photograph of a minimalist white villa overlooking a calm turquoise ocean. The lines are sharp and geometrically satisfying. The sky is a cloudless, soft blue. The overall mood is peaceful, luxurious, and highly curated for an aesthetic social media feed." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5thPtCBNtf488Wmjb_RcNDWRMJ9-X6tK1wvtZvc9Tnm2xJUeQPasC7X7Vr1_4d3KLxbMqjOdEg4Wcbkcl7gLvlvuA5mmdkLrGcboQTPEReKgfY-kndTVI18gUtSrm_DVwbHco_MKfCo3XHNjm913AYILNst4XZUDGjR61SwU4qScU7Le_Qy5FUm200Ow_M6fvrZ8Lhh48KVznMTno6ROIUhASIY-CULJJtTA_3FAK2Sc0Q_TuJWEjU8R2GxAQkZu56tzG5dCl5-ze"/>
+</div>
+<!-- Post Actions -->
+<div class="flex items-center justify-between py-4">
+<div class="flex items-center space-x-4">
+<button class="material-symbols-outlined text-[28px] hover:text-outline transition-colors">favorite</button>
+<button class="material-symbols-outlined text-[28px] hover:text-outline transition-colors">chat_bubble</button>
+<button class="material-symbols-outlined text-[28px] hover:text-outline transition-colors">send</button>
+</div>
+<button class="material-symbols-outlined text-[28px] hover:text-outline transition-colors">bookmark</button>
+</div>
+<!-- Post Info -->
+<div class="space-y-2">
+<div class="font-body-md-bold">1,248 likes</div>
+<div class="font-body">
+<span class="font-body-md-bold mr-2">arch_minimal</span>
+                                Finding clarity in the geometry of space. 🕊️
+                            </div>
+<button class="text-outline font-body-md block">View all 24 comments</button>
+<div class="flex items-center justify-between">
+<input class="w-full border-none focus:ring-0 p-0 text-body-md bg-transparent" placeholder="Add a comment..." type="text"/>
+<button class="text-primary font-body-md-bold opacity-50 hover:opacity-100 transition-opacity">Post</button>
+</div>
+</div>
+</article>
+<!-- Post 2 -->
+<article class="bg-surface border-b border-outline-variant pb-8">
+<div class="flex items-center justify-between py-3">
+<div class="flex items-center space-x-3">
+<div class="story-ring rounded-full w-8 h-8">
+<img class="w-full h-full rounded-full border-2 border-surface" data-alt="Circular avatar of a digital artist with cool blue ambient lighting. The aesthetic is futuristic and clean, suitable for a high-end social media platform profile." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAPGFSfNtm2Etl2n7_lMQ8hbCPAPQQHZwtQBJCDJ111PKfOZ4HJiLLaZWAuefjq4cUw2FWRwJjhDPvSaIA3s7VXpxthEtQTo0f7w6lEeLTPHZWqoqpUjSrhiHXJ0VNOtGLL8VrHtxRq_qZVoADvvLHI3fO_0HWrHgvqM7mikx2l4NCKmFQxzfyXEpjJt7GKIIlIXnYFgDK-1dvb_LdyS049McDjNeMfNl5WDdyYpmpKLSBeBRDcpDH4prhXGnS18nAsuVhvC4aZ0SQw"/>
+</div>
+<div class="flex items-center space-x-1">
+<span class="font-body-md-bold">neon_dreams</span>
+<span class="text-outline text-[4px]">•</span>
+<span class="text-outline font-body-md">5h</span>
+</div>
+</div>
+<button class="material-symbols-outlined text-on-surface-variant">more_horiz</button>
+</div>
+<div class="rounded-lg overflow-hidden border border-outline-variant">
+<img class="w-full aspect-square object-cover" data-alt="A stunning 3D render of a glass sculpture glowing with soft iridescent light in a dark, minimalist room. The reflections on the glass are intricate and high-definition. The color palette consists of soft purples, teals, and deep blacks, creating a sophisticated and modern visual experience." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDA2ABWGKTvmpYkJutisDtFvwbFqxOvaok0PUKlp_s-NSswnoa2PBQQBVlhSqVHCY2qVg437nu4Hu8ALW6NMeToKYYvqU0er2x33yZ8e6bOXIfm58g0tojvtuqEkfpz02AaAJWtIQg-xCcD30ORVw_tF5Eh3k7HZbBp5r90GJ71sLSSjdpJ_t88ZVDJKJNZ_AvcLF3coWWV51bjMhOoO3RCcbHPhYRfXXNXQUDIBdS7-Idqwpqat9bxNDyr5QeZa1cbpi2KC2xRqNsa"/>
+</div>
+<div class="flex items-center justify-between py-4">
+<div class="flex items-center space-x-4">
+<button class="material-symbols-outlined text-[28px] hover:text-outline transition-colors">favorite</button>
+<button class="material-symbols-outlined text-[28px] hover:text-outline transition-colors">chat_bubble</button>
+<button class="material-symbols-outlined text-[28px] hover:text-outline transition-colors">send</button>
+</div>
+<button class="material-symbols-outlined text-[28px] hover:text-outline transition-colors">bookmark</button>
+</div>
+<div class="space-y-2">
+<div class="font-body-md-bold">892 likes</div>
+<div class="font-body">
+<span class="font-body-md-bold mr-2">neon_dreams</span>
+                                Refractive experiments. Which one is your favorite? ✨
+                            </div>
+<button class="text-outline font-body-md block">View all 12 comments</button>
+<div class="flex items-center justify-between">
+<input class="w-full border-none focus:ring-0 p-0 text-body-md bg-transparent" placeholder="Add a comment..." type="text"/>
+<button class="text-primary font-body-md-bold opacity-50 hover:opacity-100 transition-opacity">Post</button>
+</div>
+</div>
+</article>
+</div>
+</section>
+<!-- Right Sidebar (335px) -->
+<aside class="hidden lg:block w-[335px] flex-shrink-0 pt-4">
+<!-- Profile Section -->
+<div class="flex items-center justify-between mb-6">
+<div class="flex items-center space-x-4">
+<img class="w-11 h-11 rounded-full object-cover" data-alt="A professional headshot of a user for a profile avatar. The person has a friendly expression, set against a neutral, high-key studio background. Lighting is soft and flattering, representing a clean-cut modern aesthetic." src="https://lh3.googleusercontent.com/aida-public/AB6AXuAqpG6FdPWTfUrfzTjNimLd6taxZe4T_fXqi0BH41SQ-4hOHYb-JYIyoZlH9p2gLrPshWQfYDrV_9y-xQv11WaIc4ALbuZO56iLE50LKyXayQ7VvFYHlt_pNbsrUN_XDkGv2giGvO3bYq-TibNZmE6GGDxs3C5OuLUFzEBoAQMMsnmQ3V0zNpWsdRytN-Mj_foSrD6mFhGwpmilN5VSrocNxbzWCPOKxviPVm1grRCw-wpw7nPGc3atIYphJ0JLeHjWLj12FPPk_sUw"/>
+<div class="flex flex-col">
+<span class="font-body-md-bold">aesthetic_user</span>
+<span class="text-outline font-body-md">Alex Rivera</span>
+</div>
+</div>
+<button class="text-primary font-body-md-bold text-label-sm">Switch</button>
+</div>
+<!-- Suggestions Section -->
+<div class="space-y-4">
+<div class="flex items-center justify-between">
+<span class="text-outline font-body-md-bold">Suggested for you</span>
+<button class="text-on-surface font-body-md-bold text-label-sm">See All</button>
+</div>
+<!-- Suggestion Item 1 -->
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-3">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Avatar of a minimalist graphic designer. A clean portrait with a soft grey background. Professional lighting and high-end photographic quality." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDDPbXW6KrRoHXlRCV8CdKGvutnbwb6OVWcQ3DfJauYaQce4FBfM8rTpz4qc5UERYNcuOfNfFuJGcOfF4oipf4XrXE-zmnqqsdx5_1PwuPXp6M8Sk_DaUQAjwPPpcAl8KC58AKvhMv_hoNaLPklnuaEfzNjnh2QN3Q3oZ-0rzhph_VlouokwvEDxtBb0ceQf9ZdiCuqIzQXxxVpJsrdEQBVJpCIWljpVhKD-eDvGEPnmuXGmi6SlDmHZZvKQp-rUVPdxtEiRaBYS-Fz"/>
+<div class="flex flex-col">
+<span class="font-body-md-bold text-label-sm">grid_master</span>
+<span class="text-outline text-label-sm">Suggested for you</span>
+</div>
+</div>
+<button class="text-primary font-body-md-bold text-label-sm">Follow</button>
+</div>
+<!-- Suggestion Item 2 -->
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-3">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Avatar of a lifestyle influencer. A bright, sunny outdoor portrait with soft-focus greenery in the background. High clarity and vibrant colors." src="https://lh3.googleusercontent.com/aida-public/AB6AXuA5GQMjxzGnIrDxwcuuW9aa8pLtL24f4uvHT_dre5k2gYaQR0fpMCdkwtzwVG4llF1TMVI5gdGZYCv7UWaX8Ir1On8VOTeWfE1qm2mM2nzmqOCR1rHjAzEJH0TbS9z3rxQYhqLCFgDbas0D_zFrsYYVKgJSOQAZy9j9wONk7gt5HDeQnyOnp4NTlJi0GTYfDc8eG1mXfNocEvhS2n-84Xh8_11l5lHnF4aKk7v2PTvUX-naBm4NkT7hHR_IwlhkEMaP073pj0po3Tdp"/>
+<div class="flex flex-col">
+<span class="font-body-md-bold text-label-sm">daily_vibe</span>
+<span class="text-outline text-label-sm">Followed by elenadesign</span>
+</div>
+</div>
+<button class="text-primary font-body-md-bold text-label-sm">Follow</button>
+</div>
+<!-- Suggestion Item 3 -->
+<div class="flex items-center justify-between">
+<div class="flex items-center space-x-3">
+<img class="w-8 h-8 rounded-full object-cover" data-alt="Avatar for a creative studio brand. Minimalist logo-style avatar with a clean white background and sharp typography. Modern and professional." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDgFSyQIOrUU3I7sbaVL23l63xo45Vbodd3jskksEJkbYCbsYaBfiitees5Uo-k_F9V4QH3efa_mHyqoS82iQEuBnYxiwa204d2wQ2JSPT4DZjtOZfCzUPA2zL5ahsiR9fI2VvBpu2q6E1ev7tUqdfS8M9Iv78zyMykqp5sRzdQibzMblg5wTIBl7PKdKhPkFdPr-c6Qi8EpsRXLNSuCU9i7j8zr3toVp8bO6Rcw9aTDHpWLaw0SaJjz4jQo_usTqZCH702h69BVt2-"/>
+<div class="flex flex-col">
+<span class="font-body-md-bold text-label-sm">creativestudio_</span>
+<span class="text-outline text-label-sm">Suggested for you</span>
+</div>
+</div>
+<button class="text-primary font-body-md-bold text-label-sm">Follow</button>
+</div>
+</div>
+<!-- Footer Links -->
+<div class="mt-8 space-y-4">
+<div class="flex flex-wrap gap-x-2 text-outline-variant font-label-sm text-[11px] uppercase tracking-wider">
+<a class="hover:underline" href="#">About</a>
+<span>•</span>
+<a class="hover:underline" href="#">Help</a>
+<span>•</span>
+<a class="hover:underline" href="#">Press</a>
+<span>•</span>
+<a class="hover:underline" href="#">API</a></div></div></aside></div></main></body></html>
+
+<!-- Create Post -->
+<!DOCTYPE html>
+
+<html class="light" lang="en"><head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&display=swap" rel="stylesheet"/>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@100..900&display=swap" rel="stylesheet"/>
+<style>
+        .material-symbols-outlined {
+            font-variation-settings: 'FILL' 0, 'wght' 300, 'GRAD' 0, 'opsz' 24;
+        }
+        .custom-scrollbar::-webkit-scrollbar {
+            width: 4px;
+        }
+        .custom-scrollbar::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        .custom-scrollbar::-webkit-scrollbar-thumb {
+            background: #e2bec3;
+            border-radius: 10px;
+        }
+    </style>
+<script id="tailwind-config">
+        tailwind.config = {
+            darkMode: "class",
+            theme: {
+                extend: {
+                    "colors": {
+                        "surface-container": "#f0eded",
+                        "outline": "#8e6f74",
+                        "surface-dim": "#dcd9d9",
+                        "on-background": "#1b1c1c",
+                        "on-surface-variant": "#5a4045",
+                        "secondary-container": "#ffb147",
+                        "surface-container-high": "#eae7e7",
+                        "primary-container": "#da2a67",
+                        "on-error-container": "#93000a",
+                        "background": "#fcf9f8",
+                        "secondary-fixed-dim": "#ffb95d",
+                        "surface-container-lowest": "#ffffff",
+                        "tertiary": "#8138b2",
+                        "surface-variant": "#e4e2e1",
+                        "on-tertiary-fixed-variant": "#6a1c9b",
+                        "secondary-fixed": "#ffddb7",
+                        "tertiary-fixed-dim": "#e3b5ff",
+                        "on-tertiary-container": "#fffbff",
+                        "primary-fixed-dim": "#ffb1c0",
+                        "primary": "#b7004f",
+                        "on-tertiary": "#ffffff",
+                        "error": "#ba1a1a",
+                        "on-secondary": "#ffffff",
+                        "tertiary-container": "#9c53cd",
+                        "outline-variant": "#e2bec3",
+                        "tertiary-fixed": "#f4daff",
+                        "primary-fixed": "#ffd9df",
+                        "on-primary-container": "#fffbff",
+                        "surface-container-low": "#f6f3f2",
+                        "inverse-surface": "#303030",
+                        "on-secondary-container": "#704600",
+                        "inverse-primary": "#ffb1c0",
+                        "on-secondary-fixed": "#2a1700",
+                        "on-primary-fixed": "#3f0017",
+                        "surface": "#fcf9f8",
+                        "error-container": "#ffdad6",
+                        "on-surface": "#1b1c1c",
+                        "surface-container-highest": "#e4e2e1",
+                        "on-primary": "#ffffff",
+                        "secondary": "#855400",
+                        "on-error": "#ffffff",
+                        "surface-bright": "#fcf9f8",
+                        "on-primary-fixed-variant": "#90003d",
+                        "on-tertiary-fixed": "#2f004c",
+                        "inverse-on-surface": "#f3f0ef",
+                        "on-secondary-fixed-variant": "#653e00",
+                        "surface-tint": "#bb0452"
+                    },
+                    "borderRadius": {
+                        "DEFAULT": "0.125rem",
+                        "lg": "0.25rem",
+                        "xl": "0.5rem",
+                        "full": "0.75rem"
+                    },
+                    "spacing": {
+                        "margin-desktop": "24px",
+                        "stack-sm": "8px",
+                        "feed-width": "600px",
+                        "stack-md": "12px",
+                        "margin-mobile": "12px",
+                        "stack-lg": "16px",
+                        "gutter": "16px",
+                        "container-max": "935px"
+                    },
+                    "fontFamily": {
+                        "label-xs": ["Inter"],
+                        "headline-sm-mobile": ["Inter"],
+                        "headline-sm": ["Inter"],
+                        "label-sm": ["Inter"],
+                        "body-md-bold": ["Inter"],
+                        "body-md": ["Inter"],
+                        "display-bold": ["Inter"]
+                    },
+                    "fontSize": {
+                        "label-xs": ["10px", {"lineHeight": "12px", "fontWeight": "700"}],
+                        "headline-sm-mobile": ["14px", {"lineHeight": "20px", "fontWeight": "600"}],
+                        "headline-sm": ["16px", {"lineHeight": "24px", "fontWeight": "600"}],
+                        "label-sm": ["12px", {"lineHeight": "16px", "letterSpacing": "0.01em", "fontWeight": "400"}],
+                        "body-md-bold": ["14px", {"lineHeight": "18px", "fontWeight": "600"}],
+                        "body-md": ["14px", {"lineHeight": "18px", "fontWeight": "400"}],
+                        "display-bold": ["24px", {"lineHeight": "32px", "letterSpacing": "-0.02em", "fontWeight": "700"}]
+                    }
+                },
+            },
+        }
+    </script>
+</head>
+<body class="bg-background text-on-background font-body-md overflow-hidden">
+<!-- Background Content: Home Feed (Dimmed) -->
+<div class="flex h-screen opacity-40 select-none grayscale-[0.2]">
+<!-- SideNavBar Anchor -->
+<aside class="fixed left-0 top-0 h-full w-[244px] bg-surface border-r border-outline-variant flex flex-col py-5 px-3 space-y-2 z-10">
+<div class="font-display-bold text-display-bold text-on-surface mb-8 px-4">Aesthetic</div>
+<nav class="flex-1 space-y-1">
+<div class="flex items-center space-x-4 px-4 py-3 bg-surface-container-low transition-colors duration-200 text-on-surface font-body-md-bold rounded-xl">
+<span class="material-symbols-outlined" style="font-variation-settings: 'FILL' 1;">home</span>
+<span class="font-body-md">Home</span>
+</div>
+<div class="flex items-center space-x-4 px-4 py-3 hover:bg-surface-container-low transition-colors duration-200 text-on-surface font-body-md rounded-xl">
+<span class="material-symbols-outlined">search</span>
+<span class="font-body-md">Search</span>
+</div>
+<div class="flex items-center space-x-4 px-4 py-3 hover:bg-surface-container-low transition-colors duration-200 text-on-surface font-body-md rounded-xl">
+<span class="material-symbols-outlined">explore</span>
+<span class="font-body-md">Explore</span>
+</div>
+<div class="flex items-center space-x-4 px-4 py-3 hover:bg-surface-container-low transition-colors duration-200 text-on-surface font-body-md rounded-xl">
+<span class="material-symbols-outlined">movie</span>
+<span class="font-body-md">Reels</span>
+</div>
+</nav>
+</aside>
+<!-- Main Feed Area -->
+<main class="flex-1 ml-[244px] flex justify-center py-8">
+<div class="w-[600px] space-y-8">
+<!-- Stories -->
+<div class="flex space-x-4 pb-4 overflow-x-auto no-scrollbar">
+<div class="flex flex-col items-center space-y-2 flex-shrink-0">
+<div class="w-16 h-16 rounded-full p-0.5 border-2 border-primary">
+<img class="w-full h-full rounded-full object-cover" data-alt="A close-up portrait of a stylish young person with colorful neon lighting, shot in a minimalist studio style. The lighting creates vibrant pink and blue highlights on their skin, matching the contemporary aesthetic of the app. The background is a soft, out-of-focus grey that makes the subject pop with a premium, high-fashion feel." src="https://lh3.googleusercontent.com/aida-public/AB6AXuBBq_8sDb73nek4dHH9D38_HUZR5CZo5cgdt_-sMXwqGWuM7NjpQdSAojL6wqKpXi8RffgjwmStJ1GcIzbq6aGlSz1tMePS9GYSAPus7uTl2wAuB98BakPbRxdvqG2ZiAThC7x2oVMlR-A0ZYUR1ypQO74AAcgFRh7BzVXoiJq4V_IvXreAaC9s_sRkg07ZiEaJeJBdD1xQYpTSSc9d6y8ssB5gz6hEzDQXPtKHaGKV_3UnrWom38YBz7eMPnKW81klOcFbEN_8sfNi"/>
+</div>
+<span class="text-label-xs font-label-xs">Your Story</span>
+</div>
+<!-- Mock Story 1 -->
+<div class="flex flex-col items-center space-y-2 flex-shrink-0">
+<div class="w-16 h-16 rounded-full p-0.5 border-2 border-primary">
+<img class="w-full h-full rounded-full object-cover" data-alt="An artistic overhead shot of a minimalist workspace with a sleek laptop, a small green plant, and a cup of coffee on a clean white desk. The lighting is soft and natural, pouring in from a nearby window. The color palette is dominated by whites, light woods, and deep greens, creating a serene and focused atmosphere perfect for a design-centric feed." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDdFLbhlwUi9S_gRDVSyrIKlq1Bc_IP8HiB8B8aiOr_RRwaNYoEwBbmt31O9p2PfMMXEaMbkr2KefZj74bRBViJQF-QjqfFYS9XRUJMjQUQzvseBQt01mtjZ2SyuBf0wGWpGcnlf7cBvndWy_tb-H52X8K4tLS69VDnyx3Vqe__AZfPAoxs25EGXNeWVl4eFsjeRzAWjDarusnyCb949acdt8addSVZgMSFmrXgKe76KER5mRoGjNZDKyNDG7wJ6fNyVTITuFXsp4y7"/>
+</div>
+<span class="text-label-xs font-label-xs">design_lab</span>
+</div>
+</div>
+<!-- Feed Post 1 -->
+<div class="bg-surface border border-outline-variant overflow-hidden">
+<div class="p-3 flex items-center justify-between">
+<div class="flex items-center space-x-2">
+<div class="w-8 h-8 rounded-full bg-surface-container"></div>
+<span class="font-body-md-bold">curated_visuals</span>
+</div>
+<span class="material-symbols-outlined">more_horiz</span>
+</div>
+<div class="aspect-square bg-surface-container">
+<img class="w-full h-full object-cover" data-alt="A wide-angle landscape photograph of a Brutalist concrete building set against a clear, deep blue sky. The architecture features sharp geometric angles and deep shadows, emphasizing form and texture. The overall mood is cold yet sophisticated, reflecting a modern, high-clarity minimalist aesthetic with significant visual impact and high contrast." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCOQywfPohmXc4ehyB5oyKDb5rYJI_uetNSMM7WQc7X3TfksBEIPaEQIfidWpq2WEgdHRCjxKjtSV0nFR9P634bm-KsGBh7jCdHb6RlEF8exx9jZz6z4vjyp-jgD_1Lx5cxoxsBZJ-pGiyWAb7eDoZoCjKXw1P_rZEclLfq3WWg8HriJXzcznXRYbgLz-d1FPInoiopzkQWbE2p-hjB8UmFSM8J5YgTsHcIj5jafp8NNJYVNkZ76YFofqF_EXPL3TwCb5X17iH9OS-q"/>
+</div>
+<div class="p-3 space-y-2">
+<div class="flex space-x-4">
+<span class="material-symbols-outlined">favorite</span>
+<span class="material-symbols-outlined">chat_bubble</span>
+<span class="material-symbols-outlined">send</span>
+</div>
+<div class="font-body-md-bold">1,240 likes</div>
+<div class="font-body-md"><span class="font-body-md-bold">curated_visuals</span> Finding beauty in brutalism...</div>
+</div>
+</div>
+</div>
+</main>
+</div>
+<!-- Create New Post Modal Overlay -->
+<div class="fixed inset-0 bg-black/60 z-50 flex items-center justify-center p-4 backdrop-blur-sm transition-opacity duration-300" id="postModal">
+<!-- Modal Card -->
+<div class="bg-surface w-full max-w-[800px] min-h-[500px] max-h-[819px] rounded-xl flex flex-col overflow-hidden shadow-2xl animate-in fade-in zoom-in duration-300">
+<!-- Header -->
+<header class="h-[48px] border-b border-outline-variant flex items-center justify-between px-4">
+<button class="material-symbols-outlined hover:text-primary transition-colors">close</button>
+<h1 class="font-headline-sm text-headline-sm">Create new post</h1>
+<button class="font-body-md-bold text-primary hover:text-on-surface-variant transition-colors" id="shareBtn">Share</button>
+</header>
+<!-- Body: Split View -->
+<div class="flex-1 flex overflow-hidden">
+<!-- Left: Media Preview / Upload Area -->
+<div class="flex-[1.5] bg-surface-container-lowest flex flex-col items-center justify-center relative border-r border-outline-variant overflow-hidden group">
+<!-- State 1: Upload (Hidden if image present) -->
+<div class="hidden flex flex-col items-center space-y-4 cursor-pointer p-12 text-center" id="uploadArea">
+<div class="w-24 h-24 rounded-full bg-surface-variant flex items-center justify-center text-outline">
+<span class="material-symbols-outlined text-4xl" style="font-size: 48px;">add_photo_alternate</span>
+</div>
+<p class="font-body-md">Drag photos and videos here</p>
+<button class="bg-primary text-on-primary px-4 py-1.5 rounded-lg font-label-sm hover:opacity-90 transition-opacity">Select from computer</button>
+</div>
+<!-- State 2: Selected Image (Visible) -->
+<div class="w-full h-full" id="previewArea">
+<img class="w-full h-full object-cover" data-alt="A stunning, high-definition close-up of a single monstera leaf with intricate patterns of sunlight and shadow casting across its surface. The background is a soft, dark charcoal that provides deep contrast, highlighting the vivid, deep emerald greens of the leaf. The composition is clean and minimalist, emphasizing natural texture and the play of light in a professional photography style." src="https://lh3.googleusercontent.com/aida-public/AB6AXuCNzDE1ng_a2FTy7LlogQ-mL7YsWzt6EOz4JVW2uEyFTf4YNJOUoD3qp9ffTND3y1VkuExX9GYkrFemljB4uKpbEgxBZTIwjSEQUSkldfTapKuTwJqOrmgNn3NmTEtP682835LzMBo4pt-2mzNmJxUfRhm8VxrrHXURl35b4_IEHalltOpdOSHyRtG7emmXC-MrAAhqUALL2f_ee7C44tc0j2ocQvFz7-sOne1gMsy0XH3J6PuFe5ELGCWYonsdNLhq0vXfVaB4rzop"/>
+<!-- Overlay Controls (Ghost Style) -->
+<div class="absolute bottom-4 left-4 flex space-x-2">
+<button class="w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center backdrop-blur-md hover:bg-black/70 transition-all">
+<span class="material-symbols-outlined text-sm">zoom_in</span>
+</button>
+<button class="w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center backdrop-blur-md hover:bg-black/70 transition-all">
+<span class="material-symbols-outlined text-sm">aspect_ratio</span>
+</button>
+</div>
+<button class="absolute top-4 right-4 w-8 h-8 rounded-full bg-black/50 text-white flex items-center justify-center backdrop-blur-md hover:bg-black/70 transition-all">
+<span class="material-symbols-outlined text-sm">layers</span>
+</button>
+</div>
+</div>
+<!-- Right: Content & Controls -->
+<div class="flex-1 flex flex-col bg-surface overflow-y-auto custom-scrollbar">
+<!-- User Profile Stub -->
+<div class="flex items-center space-x-3 p-4">
+<div class="w-7 h-7 rounded-full bg-surface-container-high overflow-hidden">
+<img class="w-full h-full object-cover" data-alt="A minimalist profile avatar placeholder featuring a clean, soft-focus portrait of an individual in a bright, airy setting. The style is professional and modern, using a palette of warm neutrals and soft whites to maintain the app's aspirational and focused visual identity. The background is blurred to prioritize the subject's friendly and welcoming expression." src="https://lh3.googleusercontent.com/aida-public/AB6AXuDnwTyQDNwjFhdvTPPHUhQRbVeOZIY6p2DHmh98WcIyxHKWtTcB-6aOmcnsIR7DWoZrfyKJvl8IPrLvAfSDaj4_vIrSyuk9-ROqctPF9cjDmjc2mTU6_vJYqHpvzsNjeY7hS4Cm49UmyNjMmgkuG2xyxE4ogXhx1QNNIBIZl-W42QIxofZF2KkB-_YZ2OmKH9ZfJt7cxvJ6_h3_m_5E9K7svK-Y4wkgN6bYc3_0-ncyhSfxZAZ0pMK6a-PHiO3nfSaSRd6Hg8A0F4M0"/>
+</div>
+<span class="font-body-md-bold text-on-surface">aesthetic_creator</span>
+</div>
+<!-- Caption Input Area -->
+<div class="px-4 pb-2">
+<textarea class="w-full h-32 border-none focus:ring-0 p-0 text-body-md placeholder-outline resize-none bg-transparent" placeholder="Write a caption..."></textarea>
+</div>
+<!-- Meta Actions -->
+<div class="px-4 py-2 flex items-center justify-between border-b border-outline-variant/30">
+<span class="material-symbols-outlined text-outline cursor-pointer hover:text-on-surface transition-colors">sentiment_satisfied</span>
+<span class="text-label-xs text-outline font-label-sm">0/2,200</span>
+</div>
+<!-- Location Tag -->
+<div class="flex items-center justify-between p-4 border-b border-outline-variant/30 hover:bg-surface-container-low cursor-pointer transition-colors group">
+<div class="flex items-center space-x-3 text-on-surface">
+<span class="material-symbols-outlined text-outline group-hover:text-primary">location_on</span>
+<span class="font-body-md">Add location</span>
+</div>
+<span class="material-symbols-outlined text-outline text-sm">chevron_right</span>
+</div>
+<!-- Accessibility Options -->
+<details class="group">
+<summary class="flex items-center justify-between p-4 border-b border-outline-variant/30 hover:bg-surface-container-low cursor-pointer transition-colors list-none">
+<span class="font-body-md text-on-surface">Accessibility</span>
+<span class="material-symbols-outlined text-outline text-sm group-open:rotate-90 transition-transform">chevron_right</span>
+</summary>
+<div class="p-4 bg-surface-container-lowest space-y-4">
+<p class="text-label-sm text-outline">Alt text describes your photos for people with visual impairments. Alt text will be automatically created for your photos or you can choose to write your own.</p>
+<div class="flex items-center space-x-3">
+<div class="w-12 h-12 bg-surface-variant rounded-lg flex-shrink-0">
+<img class="w-full h-full object-cover rounded-lg" data-alt="A miniature thumbnail of the previously described monstera leaf photo, showing deep green textures and sharp sunlight patterns. The focus remains on clarity and professional minimalist style, ensuring the UI feels cohesive and premium." src="https://lh3.googleusercontent.com/aida-public/AB6AXuD7UUCD2IRyG85i5Rgf0lmgELZ0KKVYuUcf90vfUJqZ_vz-31UCMwYbmHPHSK2KHjMTqdPJ6tg2X_smFy3OoYpp_cL5jqg0gi68TfD1O7yYVwbwj-H34Y8f-1vc_pecbVzy8SAgzJwphgGOtT-IErOqyRSvL9jvG-0sVjIIMbVJ2leRzDOzIjaJj_vw2n4AlZWMpIhdftvQW5Zf7yaz7gxqaQ89OKn5NBZkkNkmyxrqiE-3G501OCo_AHSBTz-ttH9w2qogO0Ym0Y34"/>
+</div>
+<input class="flex-1 bg-surface border border-outline-variant rounded-lg px-3 py-1.5 text-label-sm focus:ring-1 focus:ring-primary focus:border-primary" placeholder="Write alt text..." type="text"/>
+</div>
+</div>
+</details>
+<!-- Advanced Settings -->
+<details class="group">
+<summary class="flex items-center justify-between p-4 hover:bg-surface-container-low cursor-pointer transition-colors list-none">
+<span class="font-body-md text-on-surface">Advanced settings</span>
+<span class="material-symbols-outlined text-outline text-sm group-open:rotate-90 transition-transform">chevron_right</span>
+</summary>
+<div class="p-4 bg-surface-container-lowest space-y-4">
+<div class="flex items-center justify-between">
+<span class="text-body-md">Hide like and view counts on this post</span>
+<div class="w-8 h-4 bg-outline-variant rounded-full relative cursor-pointer">
+<div class="absolute left-1 top-1 w-2 h-2 bg-white rounded-full"></div>
+</div>
+</div>
+<div class="flex items-center justify-between">
+<span class="text-body-md">Turn off commenting</span>
+<div class="w-8 h-4 bg-outline-variant rounded-full relative cursor-pointer">
+<div class="absolute left-1 top-1 w-2 h-2 bg-white rounded-full"></div>
+</div>
+</div>
+</div>
+</details>
+</div>
+</div>
+</div>
+</div>
+<!-- Micro-interactions Script -->
+<script>
+        document.addEventListener('DOMContentLoaded', () => {
+            const modal = document.getElementById('postModal');
+            const shareBtn = document.getElementById('shareBtn');
+            
+            // Simple visual feedback for share button
+            shareBtn.addEventListener('click', () => {
+                shareBtn.innerHTML = '<span class="flex items-center"><svg class="animate-spin h-4 w-4 mr-2" viewBox="0 0 24 24"><circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4" fill="none"></circle><path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path></svg> Sharing...</span>';
+                setTimeout(() => {
+                    modal.classList.add('opacity-0');
+                    setTimeout(() => {
+                        alert('Post shared successfully!');
+                        location.reload(); // Reset state
+                    }, 300);
+                }, 1500);
+            });
+
+            // Close modal functionality
+            const closeBtn = modal.querySelector('header button');
+            closeBtn.addEventListener('click', () => {
+                modal.classList.add('opacity-0');
+            });
+
+            // ESC key support
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape') modal.classList.add('opacity-0');
+            });
+        });
+    </script>
+</body></html>
