@@ -1,5 +1,7 @@
 import Link from "next/link";
 
+import { Button } from "@/components/ui/button";
+
 type DashboardIconButtonProps = {
   href: string;
   icon: React.ReactNode;
@@ -12,33 +14,11 @@ export default function DashboardIconButton({
   children,
 }: DashboardIconButtonProps) {
   return (
-    <Link
-      href={href}
-      className="
-        inline-flex
-        items-center
-        gap-3
-
-        rounded-full
-
-        bg-amber-600
-
-        px-6
-        py-3
-
-        text-white
-
-        font-semibold
-
-        transition-all
-        duration-300
-
-        hover:bg-amber-700
-      "
-    >
-      {icon}
-
-      {children}
-    </Link>
+    <Button variant="pill" size="pill" asChild>
+      <Link href={href}>
+        {icon}
+        {children}
+      </Link>
+    </Button>
   );
 }

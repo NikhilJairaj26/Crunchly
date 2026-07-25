@@ -25,9 +25,12 @@ type FeedRecipe = {
 };
 
 export async function getFeedRecipes(
-  currentUserId?: string
+  currentUserId?: string,
+  limit?: number
 ): Promise<FeedRecipe[]> {
   const recipes = await prisma.recipePost.findMany({
+    take: limit,
+
     include: {
       user: {
         select: {

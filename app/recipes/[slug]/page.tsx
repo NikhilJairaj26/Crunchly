@@ -85,7 +85,6 @@ export default async function RecipePage({
       (save) =>
         save.userId === Number(session.user.id)
     );
-
   return (
     <Container width="lg" className="py-10">
       <Stack>
