@@ -1,4 +1,6 @@
-import RecipeCard from "@/components/recipe/RecipeCard";
+import { prisma } from "@/lib/db/prisma";
+import { getSession } from "@/lib/auth/session";
+import { isLikedByUser, isSavedByUser } from "@/lib/recipes/likeStatus";
 
 import {
   Container,
@@ -7,7 +9,7 @@ import {
   SectionHeader,
 } from "@/components/theme";
 
-import { prisma } from "@/lib/db/prisma";
+import SearchResults from "@/components/search/SearchResults";
 
 type Props = {
   searchParams: Promise<{
@@ -19,6 +21,8 @@ export default async function SearchPage({
   searchParams,
 }: Props) {
   const { q } = await searchParams;
+
+  const session = await getSession();
 
   const recipes = q
     ? await prisma.recipePost.findMany({
@@ -37,20 +41,43 @@ export default async function SearchPage({
           ],
         },
         include: {
-        user: {
+          user: {
             select: {
-            id: true,
-            username: true,
-            avatarUrl: true,
+              id: true,
+              username: true,
+              avatarUrl: true,
             },
-        },
+          },
 
-        likes: true,
-        comments: true,
-        savedBy: true,
+          likes: true,
+          comments: true,
+          savedBy: true,
         },
       })
     : [];
+
+  const results = recipes.map((recipe) => ({
+    id: recipe.id,
+
+    title: recipe.title,
+    description: recipe.description,
+    slug: recipe.slug,
+    imageUrl: recipe.imageUrl,
+
+    createdAt: recipe.createdAt,
+
+    user: {
+      username: recipe.user.username,
+      avatarUrl: recipe.user.avatarUrl,
+    },
+
+    likesCount: recipe.likes.length,
+    commentsCount: recipe.comments.length,
+    savesCount: recipe.savedBy.length,
+
+    likedByMe: isLikedByUser(recipe.likes, session?.user?.id),
+    savedByMe: isSavedByUser(recipe.savedBy, session?.user?.id),
+  }));
 
   return (
     <Container width="md" className="py-8">
@@ -64,38 +91,8 @@ export default async function SearchPage({
           }
         />
 
-      <PageSection>
-
-      {recipes.length === 0 ? (
-        <div className="py-16 text-center">
-          <p className="text-muted-foreground">
-            No matching recipes found.
-          </p>
-        </div>
-      ) : (
-        <div className="space-y-8">
-          {recipes.map((recipe) => (
-            <RecipeCard
-            key={recipe.id}
-            id={recipe.id}
-            title={recipe.title}
-            description={recipe.description}
-            username={recipe.user.username}
-            slug={recipe.slug}
-            imageUrl={recipe.imageUrl}
-
-            avatarUrl={recipe.user.avatarUrl}
-
-            likesCount={recipe.likes.length}
-            commentsCount={recipe.comments.length}
-            savesCount={recipe.savedBy.length}
-
-            createdAt={recipe.createdAt}
-            />
-        ))}
-        </div>
-      )}
-        
+        <PageSection>
+          <SearchResults recipes={results} />
         </PageSection>
       </Stack>
     </Container>

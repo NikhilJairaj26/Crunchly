@@ -1,4 +1,5 @@
 import { prisma } from "@/lib/db/prisma";
+import { isLikedByUser, isSavedByUser } from "./likeStatus";
 
 type FeedRecipe = {
   id: number;
@@ -84,20 +85,8 @@ export async function getFeedRecipes(
     commentsCount: recipe.comments.length,
     savesCount: recipe.savedBy.length,
 
-    likedByMe: currentUserId
-        ? recipe.likes.some(
-            (like) =>
-            like.userId === Number(currentUserId)
-        )
-        : false,
-
-    savedByMe: currentUserId
-        ? recipe.savedBy.some(
-            (save) =>
-            save.userId === Number(currentUserId)
-        )
-        : false,
-
+    likedByMe: isLikedByUser(recipe.likes, currentUserId),
+    savedByMe: isSavedByUser(recipe.savedBy, currentUserId),
   }));
 }
 

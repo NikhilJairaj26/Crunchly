@@ -2,6 +2,7 @@ import { prisma } from "@/lib/db/prisma";
 import { notFound } from "next/navigation";
 
 import { getSession } from "@/lib/auth/session";
+import { isLikedByUser, isSavedByUser } from "@/lib/recipes/likeStatus";
 
 import ProfileHeader from "@/components/profile/ProfileHeader";
 import ProfileSocialLinks from "@/components/profile/social/ProfileSocialLinks";
@@ -75,6 +76,27 @@ export default async function UserProfilePage({
         Number(session.user.id)
     );
 
+  const recipes = user.recipes.map((recipe) => ({
+    id: recipe.id,
+    title: recipe.title,
+    description: recipe.description,
+    slug: recipe.slug,
+    imageUrl: recipe.imageUrl,
+    createdAt: recipe.createdAt,
+
+    user: {
+      username: recipe.user.username,
+      avatarUrl: recipe.user.avatarUrl,
+    },
+
+    likesCount: recipe.likes.length,
+    commentsCount: recipe.comments.length,
+    savesCount: recipe.savedBy.length,
+
+    likedByMe: isLikedByUser(recipe.likes, session?.user?.id),
+    savedByMe: isSavedByUser(recipe.savedBy, session?.user?.id),
+  }));
+
   return (
     <div className="max-w-7xl mx-auto px-4 py-6">
 
@@ -103,7 +125,7 @@ export default async function UserProfilePage({
           user.username
         }
         recipes={
-          user.recipes
+          recipes
         }
       />
 

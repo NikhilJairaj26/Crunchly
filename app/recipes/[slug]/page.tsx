@@ -1,5 +1,6 @@
 import { prisma } from "@/lib/db/prisma";
 import { getSession } from "@/lib/auth/session";
+import { isLikedByUser, isSavedByUser } from "@/lib/recipes/likeStatus";
 import { notFound } from "next/navigation";
 
 import CommentForm from "@/components/recipe/comments/CommentForm";
@@ -72,19 +73,16 @@ export default async function RecipePage({
     notFound();
   }
 
-  const likedByCurrentUser =
-    session &&
-    recipe.likes.some(
-      (like) =>
-        like.userId === Number(session.user.id)
-    );
+  const likedByCurrentUser = isLikedByUser(
+    recipe.likes,
+    session?.user?.id
+  );
 
-  const savedByCurrentUser =
-    session &&
-    recipe.savedBy.some(
-      (save) =>
-        save.userId === Number(session.user.id)
-    );
+  const savedByCurrentUser = isSavedByUser(
+    recipe.savedBy,
+    session?.user?.id
+  );
+
   return (
     <Container width="lg" className="py-10">
       <Stack>

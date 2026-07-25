@@ -13,17 +13,12 @@ type Recipe = {
     avatarUrl: string | null;
   };
 
-  comments: {
-    id: number;
-  }[];
+  likesCount: number;
+  commentsCount: number;
+  savesCount: number;
 
-  likes: {
-    id: number;
-  }[];
-
-  savedBy: {
-    id: number;
-  }[];
+  likedByMe: boolean;
+  savedByMe: boolean;
 };
 
 type Props = {
@@ -49,16 +44,14 @@ export default function ProfileRecipeGrid({
           title={recipe.title}
           description={recipe.description}
           username={recipe.user.username}
+          avatarUrl={recipe.user.avatarUrl}
           slug={recipe.slug}
           imageUrl={recipe.imageUrl}
-          avatarUrl={recipe.user.avatarUrl}
-          likesCount={recipe.likes.length}
-          commentsCount={
-            recipe.comments.length
-          }
-          savesCount={
-            recipe.savedBy.length
-          }
+          likesCount={recipe.likesCount}
+          commentsCount={recipe.commentsCount}
+          savesCount={recipe.savesCount}
+          likedByMe={recipe.likedByMe}
+          savedByMe={recipe.savedByMe}
           createdAt={recipe.createdAt}
         />
       ))}

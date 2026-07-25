@@ -2,8 +2,7 @@ import { redirect } from "next/navigation";
 
 import { prisma } from "@/lib/db/prisma";
 import { getSession } from "@/lib/auth/session";
-
-import RecipeCard from "@/components/recipe/RecipeCard";
+import { isLikedByUser, isSavedByUser } from "@/lib/recipes/likeStatus";
 
 import {
   Container,
@@ -12,6 +11,8 @@ import {
   SectionHeader,
 } from "@/components/theme";
 
+import SavedResults from "@/components/saved/SavedResults";
+
 export default async function SavedRecipesPage() {
   const session = await getSession();
 
@@ -19,34 +20,60 @@ export default async function SavedRecipesPage() {
     redirect("/api/auth/signin");
   }
 
-  const savedRecipes =
-    await prisma.savedRecipe.findMany({
-      where: {
-        userId: Number(session.user.id),
-      },
+  const savedRecipes = await prisma.savedRecipe.findMany({
+    where: {
+      userId: Number(session.user.id),
+    },
 
-      include: {
-        recipe: {
+    include: {
+      recipe: {
         include: {
-            user: {
+          user: {
             select: {
-                id: true,
-                username: true,
-                avatarUrl: true,
+              id: true,
+              username: true,
+              avatarUrl: true,
             },
-            },
+          },
 
-            comments: true,
-            likes: true,
-            savedBy: true,
-        },
+          comments: true,
+          likes: true,
+          savedBy: true,
         },
       },
+    },
 
-      orderBy: {
-        createdAt: "desc",
+    orderBy: {
+      createdAt: "desc",
+    },
+  });
+
+  const results = savedRecipes.map((saved) => ({
+    id: saved.id,
+
+    recipe: {
+      id: saved.recipe.id,
+
+      title: saved.recipe.title,
+      description: saved.recipe.description,
+      slug: saved.recipe.slug,
+      imageUrl: saved.recipe.imageUrl,
+
+      createdAt: saved.recipe.createdAt,
+
+      user: {
+        username: saved.recipe.user.username,
+        avatarUrl: saved.recipe.user.avatarUrl,
       },
-    });
+
+      likesCount: saved.recipe.likes.length,
+      commentsCount: saved.recipe.comments.length,
+      savesCount: saved.recipe.savedBy.length,
+
+      likedByMe: isLikedByUser(saved.recipe.likes, session.user.id),
+      savedByMe: isSavedByUser(saved.recipe.savedBy, session.user.id),
+    },
+  }));
 
   return (
     <Container width="lg" className="py-8">
@@ -57,39 +84,7 @@ export default async function SavedRecipesPage() {
         />
 
         <PageSection>
-          {savedRecipes.length === 0 ? (
-            <div className="py-16 text-center">
-              <p className="text-muted-foreground">
-                No saved recipes yet.
-              </p>
-            </div>
-          ) : (
-            <div
-              className="
-                grid
-                gap-8
-                sm:grid-cols-1
-                lg:grid-cols-2
-              "
-            >
-              {savedRecipes.map((saved) => (
-                <RecipeCard
-                  key={saved.id}
-                  id={saved.recipe.id}
-                  title={saved.recipe.title}
-                  description={saved.recipe.description}
-                  username={saved.recipe.user.username}
-                  slug={saved.recipe.slug}
-                  imageUrl={saved.recipe.imageUrl}
-                  avatarUrl={saved.recipe.user.avatarUrl}
-                  likesCount={saved.recipe.likes.length}
-                  commentsCount={saved.recipe.comments.length}
-                  savesCount={saved.recipe.savedBy.length}
-                  createdAt={saved.recipe.createdAt}
-                />
-              ))}
-            </div>
-          )}
+          <SavedResults savedRecipes={results} />
         </PageSection>
       </Stack>
     </Container>

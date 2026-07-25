@@ -1,7 +1,7 @@
 import { prisma } from "@/lib/db/prisma";
 import { notFound } from "next/navigation";
 
-import UserCard from "@/components/user/UserCard";
+import UserList from "@/components/user/UserList";
 
 type Props = {
   params: Promise<{
@@ -30,30 +30,19 @@ export default async function FollowingPage({
     notFound();
   }
 
+  const following = user.following.map((follow) => ({
+    id: follow.id,
+    username: follow.following.username,
+    bio: follow.following.bio,
+    avatarUrl: follow.following.avatarUrl,
+  }));
+
   return (
-    <div className="max-w-4xl mx-auto px-6 py-8">
-      <h1 className="text-4xl font-bold mb-2">
-        Following
-      </h1>
-
-      <p className="text-gray-500 mb-8">
-        People followed by @{user.username}
-      </p>
-
-      <div className="space-y-4">
-        {user.following.map((follow) => (
-          <UserCard
-            key={follow.id}
-            username={
-              follow.following.username
-            }
-            bio={follow.following.bio}
-            avatarUrl={
-              follow.following.avatarUrl
-            }
-          />
-        ))}
-      </div>
-    </div>
+    <UserList
+      title="Following"
+      description={`People followed by @${user.username}`}
+      users={following}
+      emptyMessage="Not following anyone yet."
+    />
   );
 }

@@ -11,7 +11,7 @@ type Recipe = {
   title: string;
   description: string | null;
   slug: string;
-  imageUrl: string |null;
+  imageUrl: string | null;
   createdAt: Date;
 
   user: {
@@ -19,17 +19,12 @@ type Recipe = {
     avatarUrl: string | null;
   };
 
-  comments: {
-    id: number;
-  }[];
+  likesCount: number;
+  commentsCount: number;
+  savesCount: number;
 
-  likes: {
-    id: number;
-  }[];
-
-  savedBy: {
-    id: number;
-  }[];
+  likedByMe: boolean;
+  savedByMe: boolean;
 };
 
 type Props = {
