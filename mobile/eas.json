@@ -8,11 +8,11 @@
     "preview": {
       "distribution": "internal",
       "android": { "buildType": "apk" },
-      "env": { "EXPO_PUBLIC_API_URL": "https://crunchly.vercel.app" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://crunchly.app-crunchly.workers.dev" }
     },
     "production": {
       "autoIncrement": true,
-      "env": { "EXPO_PUBLIC_API_URL": "https://crunchly.vercel.app" }
+      "env": { "EXPO_PUBLIC_API_URL": "https://crunchly.app-crunchly.workers.dev" }
     }
   }
 }

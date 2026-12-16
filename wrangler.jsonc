@@ -17,6 +17,9 @@
   "observability": { "enabled": true },
   // Non-secret settings. Secrets (DATABASE_URL, BETTER_AUTH_SECRET, …) are set in the dashboard.
   "vars": {
-    "MOBILE_APP_SCHEME": "crunchly"
+    "MOBILE_APP_SCHEME": "crunchly",
+    "BETTER_AUTH_URL": "https://crunchly.app-crunchly.workers.dev",
+    "NEXT_PUBLIC_APP_URL": "https://crunchly.app-crunchly.workers.dev",
+    "REQUIRE_EMAIL_VERIFICATION": "false"
   }
 }
