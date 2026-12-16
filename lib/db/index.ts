@@ -5,8 +5,12 @@ import { getCloudflareContext } from "@opennextjs/cloudflare";
 import { connect } from "./connect";
 import * as schema from "./schema";
 
-const url = process.env.DATABASE_URL;
-if (!url) throw new Error("DATABASE_URL is not set. Copy .env.example to .env.");
+/** Read at connect time: on Cloudflare the secret only exists at runtime, not during the build. */
+function databaseUrl(): string {
+  const url = process.env.DATABASE_URL;
+  if (!url) throw new Error("DATABASE_URL is not set. Copy .env.example to .env.");
+  return url;
+}
 
 type Conn = ReturnType<typeof connect>;
 // Reuse one connection across hot reloads in development.
@@ -22,12 +26,12 @@ function conn(): Conn {
     const { ctx } = getCloudflareContext();
     let c = perRequest.get(ctx);
     if (!c) {
-      c = connect(url!, { maxConnections: 1 });
+      c = connect(databaseUrl(), { maxConnections: 1 });
       perRequest.set(ctx, c);
     }
     return c;
   }
-  globalForDb.crunchlyDb ??= connect(url!);
+  globalForDb.crunchlyDb ??= connect(databaseUrl());
   return globalForDb.crunchlyDb;
 }
 
