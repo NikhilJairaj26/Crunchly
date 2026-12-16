@@ -3,6 +3,7 @@ import { useState } from "react";
 import { Pressable, ScrollView, View } from "react-native";
 import { SafeAreaView } from "react-native-safe-area-context";
 
+import { Logo } from "@/components/logo";
 import { RecipeList } from "@/components/recipe-list";
 import { Empty, T } from "@/components/ui";
 import { api } from "@/lib/api";
@@ -41,9 +42,7 @@ export default function FeedScreen() {
 
   const header = (
     <View style={{ gap: 16, marginBottom: 24 }}>
-      <T variant="display" style={{ fontSize: 38, lineHeight: 38 }}>
-        CrunchLy
-      </T>
+      <Logo />
       {session?.user ? (
         <View style={{ flexDirection: "row", backgroundColor: c.wash, borderRadius: 999, padding: 4, alignSelf: "flex-start" }}>
           {(["explore", "following"] as const).map((t) => (

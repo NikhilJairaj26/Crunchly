@@ -1,22 +1,37 @@
+import { useId } from "react";
+
+import { BITE, BRAND, CRACKER_HOLES, CRACKER_PATH } from "@/lib/brand";
 import { cn } from "@/lib/cn";
 
-/** A cracker with a bite taken out of it. */
+/**
+ * A cracker with a bite out of it. On hover (when inside a .group), crumbs fall from the bite.
+ */
 export function LogoMark({ className }: { className?: string }) {
+  const id = useId();
   return (
-    <svg viewBox="0 0 32 32" className={cn("size-8", className)} aria-hidden>
-      <path
-        d="M7 3h13.2a5 5 0 0 0 7.8 6.2V25a4 4 0 0 1-4 4H7a4 4 0 0 1-4-4V7a4 4 0 0 1 4-4Z"
-        fill="var(--saffron)"
-      />
-      <g fill="#7a4a14" opacity="0.55">
-        <circle cx="9.5" cy="10" r="1.3" />
-        <circle cx="16" cy="10.5" r="1.3" />
-        <circle cx="9.5" cy="16.5" r="1.3" />
-        <circle cx="16" cy="17" r="1.3" />
-        <circle cx="22.5" cy="17" r="1.3" />
-        <circle cx="9.5" cy="23" r="1.3" />
-        <circle cx="16" cy="23.5" r="1.3" />
-        <circle cx="22.5" cy="23.5" r="1.3" />
+    <svg viewBox="0 0 64 64" className={cn("size-8 overflow-visible", className)} aria-hidden>
+      <defs>
+        <mask id={id}>
+          <rect x="-8" y="-8" width="80" height="80" fill="#fff" />
+          {BITE.map(([cx, cy, r]) => (
+            <circle key={cx} cx={cx} cy={cy} r={r} />
+          ))}
+        </mask>
+      </defs>
+      <g mask={`url(#${id})`} className="origin-center transition-transform duration-300 [transform-box:fill-box] group-hover:-rotate-6">
+        <path d={CRACKER_PATH} fill={BRAND.crust} />
+        <path d={CRACKER_PATH} fill={BRAND.dough} transform="translate(32 32) scale(.86) translate(-32 -32)" />
+        <g fill={BRAND.holes} opacity=".6">
+          {CRACKER_HOLES.map(([x, y]) => (
+            <circle key={`${x}-${y}`} cx={x} cy={y} r="2.1" />
+          ))}
+        </g>
+      </g>
+      {/* Crumbs: hidden until hover, then they drop out of the bite. */}
+      <g fill={BRAND.crust} className="crumbs">
+        <circle cx="50" cy="20" r="1.8" />
+        <circle cx="56" cy="24" r="1.3" />
+        <circle cx="47" cy="14" r="1.1" />
       </g>
     </svg>
   );
@@ -24,9 +39,9 @@ export function LogoMark({ className }: { className?: string }) {
 
 export function Logo({ className }: { className?: string }) {
   return (
-    <span className={cn("inline-flex items-center gap-2", className)}>
-      <LogoMark />
-      <span className="display text-[1.6rem] leading-none">CrunchLy</span>
+    <span className={cn("group inline-flex items-center gap-2", className)}>
+      <LogoMark className="size-9" />
+      <span className="display text-[1.65rem] leading-none tracking-[-0.03em]">CrunchLy</span>
     </span>
   );
 }
