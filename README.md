@@ -30,12 +30,14 @@
 - **Fast recipe editor.** Type or paste `1 1/2 cups flour, sifted` and it splits into amount, unit, name and note. Drag to reorder ingredients and steps. Drafts autosave locally.
 - **Social.** Explore and Following feeds, likes, saves, threaded comments, follows, notifications, search across titles, tags and ingredients.
 - **Safety.** Block and report users, recipes and comments. Blocking hides both people from each other everywhere.
-- **Typographic covers.** A recipe with no photo still gets a proper cover: its title set big on a colour from a produce palette.
+- **A kitchen-drawer identity.** Recipes are index cards with ruled stock and taped cuisine labels, liking a dish stamps it "Tasted", comments are handwritten notes, and activity arrives as order tickets. A recipe with no photo still gets a cover: its title set big on a colour from a produce palette.
 - **Mobile app.** Native tabs, pull to refresh, infinite scroll, haptics, camera upload, cook mode, and cached recipes that open without signal.
 
 | Recipe page | Cook mode | Phone browser |
 |---|---|---|
 | ![Recipe page](docs/recipe.png) | ![Cook mode](docs/cook.png) | ![Feed on a phone](docs/mobile-web.png) |
+
+![Activity as kitchen order tickets](docs/activity.png)
 
 ## How it's built
 
@@ -139,6 +141,6 @@ mobile/         Expo app (src/app routes, src/components, src/shared synced from
 Designed and built by [Nikhil Jairaj](https://github.com/NikhilJairaj26).<br/>
 Made by [Blume Social](https://blumesocial.in).
 
-Typeface: Bricolage Grotesque (SIL Open Font License). Icons: Phosphor.
+Typefaces: Bricolage Grotesque and Kalam by Indian Type Foundry (both SIL Open Font License). Icons: Phosphor.
 
 MIT licensed.
