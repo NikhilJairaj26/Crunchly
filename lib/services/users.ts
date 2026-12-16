@@ -2,9 +2,9 @@ import "server-only";
 import { and, count, desc, eq, exists, ilike, lt, not, or, sql } from "drizzle-orm";
 
 import { db, rows } from "@/lib/db";
-import { block, follow, notification, recipe, report, user } from "@/lib/db/schema";
+import { block, cookLog, follow, notification, recipe, report, user } from "@/lib/db/schema";
 import { badRequest, notFound } from "@/lib/api/errors";
-import type { Page, Profile, UserSummary } from "@/lib/types";
+import type { Kitchen, Page, Profile, UserSummary } from "@/lib/types";
 import { assertOwnImage, blockedBetween, decodeCursor, encodeCursor } from "./shared";
 
 const summaryColumns = { id: user.id, username: user.username, name: user.name, image: user.image };
@@ -22,7 +22,9 @@ export async function getProfile(username: string, viewerId: string | null): Pro
   if (!u) return null;
 
   const isMe = viewerId === u.id;
-  const [[recipes], [followers], [following], relation] = await Promise.all([
+  const weekAgo = new Date(Date.now() - 6 * 24 * 3600 * 1000);
+  weekAgo.setUTCHours(0, 0, 0, 0);
+  const [[recipes], [followers], [following], relation, [made], days] = await Promise.all([
     db
       .select({ n: count() })
       .from(recipe)
@@ -37,6 +39,10 @@ export async function getProfile(username: string, viewerId: string | null): Pro
             exists(select 1 from ${block} where blocker_id = ${viewerId} and blocked_id = ${u.id}) as i_blocked,
             exists(select 1 from ${block} where blocker_id = ${u.id} and blocked_id = ${viewerId}) as blocked_me`)
       : Promise.resolve([]),
+    db.select({ n: count() }).from(cookLog).where(eq(cookLog.userId, u.id)),
+    rows<{ day: string }>(sql`
+      select distinct to_char(${cookLog.createdAt} at time zone 'Asia/Kolkata', 'YYYY-MM-DD') as day
+      from ${cookLog} where ${cookLog.userId} = ${u.id} and ${cookLog.createdAt} >= ${weekAgo.toISOString()}`),
   ]);
 
   const rel = relation[0];
@@ -56,7 +62,27 @@ export async function getProfile(username: string, viewerId: string | null): Pro
     isFollowing: Boolean(rel?.is_following),
     followsMe: Boolean(rel?.follows_me),
     isBlocked: Boolean(rel?.i_blocked),
+    madeCount: made.n,
+    cookedDays: days.map((d) => d.day).sort(),
+    kitchenGear: u.kitchenGear,
   };
+}
+
+export async function getKitchen(userId: string): Promise<Kitchen> {
+  const u = await db.query.user.findFirst({ where: eq(user.id, userId), columns: { kitchenGear: true, diet: true, onboardedAt: true } });
+  return { gear: u?.kitchenGear ?? [], diet: u?.diet ?? "any", onboarded: Boolean(u?.onboardedAt) };
+}
+
+export async function updateKitchen(userId: string, input: { gear: string[]; diet: string; onboarded?: boolean }) {
+  await db
+    .update(user)
+    .set({ kitchenGear: input.gear, diet: input.diet, ...(input.onboarded ? { onboardedAt: new Date() } : {}) })
+    .where(eq(user.id, userId));
+  return getKitchen(userId);
+}
+
+export async function finishOnboarding(userId: string) {
+  await db.update(user).set({ onboardedAt: new Date() }).where(eq(user.id, userId));
 }
 
 async function requireTarget(username: string, viewerId: string) {

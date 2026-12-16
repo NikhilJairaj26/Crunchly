@@ -34,13 +34,13 @@ export const photos: Record<string, string> = {
 };
 
 export const cooks = [
-  { username: "meera_cooks", name: "Meera Nair", bio: "Kerala home food, mostly coconut. Feeding a family of five on weeknights.", location: "Thrissur" },
-  { username: "danny_bakes", name: "Daniel Okafor", bio: "Weekend baker. Sourdough when it behaves, flatbreads when it doesn't.", location: "Lagos" },
-  { username: "sofia_r", name: "Sofía Ramírez", bio: "Cooking my abuela's recipes from memory and writing them down before I forget.", location: "Oaxaca" },
-  { username: "kenji_t", name: "Kenji Tanaka", bio: "Small kitchen, big pots. Rice, noodles, broth.", location: "Osaka" },
-  { username: "aisha_eats", name: "Aisha Rahman", bio: "Biryani diplomat. Will argue about potatoes.", location: "Hyderabad" },
-  { username: "luca_pasta", name: "Luca Bianchi", bio: "Pasta by hand, sauces by instinct.", location: "Bologna" },
-  { username: "priya_greens", name: "Priya Shah", bio: "Vegetarian, seasonal, quick. Most things under 30 minutes.", location: "Pune" },
+  { username: "meera_cooks", name: "Meera Nair", bio: "Kerala food for one, from a PG kitchen with one pressure cooker and a lot of coconut.", location: "Kochi", gear: ["stove", "pressure-cooker", "pan", "mixie", "tawa"], diet: "any" },
+  { username: "danny_bakes", name: "Daniel Okafor", bio: "Weekend baker in a studio flat. Flatbreads on the tawa when the oven's busy.", location: "Bengaluru", gear: ["stove", "pan", "tawa", "oven", "microwave"], diet: "eggetarian" },
+  { username: "sofia_r", name: "Sofía Ramírez", bio: "Grad student cooking my abuela's recipes from memory, halved.", location: "Pune", gear: ["stove", "pan", "mixie", "pressure-cooker"], diet: "any" },
+  { username: "kenji_t", name: "Kenji Tanaka", bio: "One room, one pot, a lot of rice.", location: "Mumbai", gear: ["stove", "rice-cooker", "kettle", "pan"], diet: "any" },
+  { username: "aisha_eats", name: "Aisha Rahman", bio: "Biryani diplomat. Big batch on Sunday, eaten till Wednesday.", location: "Hyderabad", gear: ["stove", "pan", "pressure-cooker", "mixie"], diet: "any" },
+  { username: "luca_pasta", name: "Luca Bianchi", bio: "Pasta for one after work. Sauces by instinct.", location: "Goa", gear: ["stove", "pan", "oven"], diet: "any" },
+  { username: "priya_greens", name: "Priya Shah", bio: "Vegetarian, quick, hostel-friendly. Most things under 30 minutes.", location: "Pune", gear: ["stove", "pan", "kettle", "microwave"], diet: "vegetarian" },
 ].map((c) => ({ ...c, displayUsername: c.username }));
 
 export const recipes: SeedRecipe[] = [
@@ -408,6 +408,48 @@ export const recipes: SeedRecipe[] = [
     ],
   },
 ];
+
+/** Equipment and rupees-per-plate for each demo recipe. */
+export const extras: Record<string, { gear: string[]; cost: number }> = {
+  "Kerala fish curry with kudampuli": { gear: ["stove", "pan"], cost: 90 },
+  "Avial": { gear: ["stove", "pan", "mixie"], cost: 45 },
+  "Weeknight flatbreads": { gear: ["stove", "tawa"], cost: 15 },
+  "Brown butter banana bread": { gear: ["oven"], cost: 30 },
+  "Frijoles de olla": { gear: ["stove"], cost: 25 },
+  "Salsa roja asada": { gear: ["stove", "pan", "mixie"], cost: 20 },
+  "Tamago kake gohan": { gear: [], cost: 25 },
+  "Weeknight shoyu ramen": { gear: ["stove"], cost: 80 },
+  "Hyderabadi chicken dum biryani": { gear: ["stove", "pan"], cost: 120 },
+  "Mirchi ka salan": { gear: ["stove", "pan", "mixie"], cost: 40 },
+  "Cacio e pepe": { gear: ["stove", "pan"], cost: 110 },
+  "Ragù the Bolognese way": { gear: ["stove", "pan"], cost: 140 },
+  "Palak paneer, the quick version": { gear: ["stove", "pan", "mixie"], cost: 70 },
+  "Lemon rice with peanuts": { gear: ["stove", "pan"], cost: 25 },
+  "Masala chai": { gear: ["stove"], cost: 12 },
+};
+
+/** "I made this" logs: who cooked what, how many days ago, and what they said. */
+export const cooked: [cook: string, recipeTitle: string, daysAgo: number, note: string][] = [
+  ["meera_cooks", "Lemon rice with peanuts", 0, "Used last night's rice. Ten minutes, one pan, lunch sorted."],
+  ["meera_cooks", "Masala chai", 1, "Added a bit more ginger because it's raining here."],
+  ["meera_cooks", "Tamago kake gohan", 3, "Breakfast in two minutes. I'm not going back."],
+  ["meera_cooks", "Palak paneer, the quick version", 4, "Halved it, still two meals. Froze the other one."],
+  ["priya_greens", "Avial", 2, "Didn't have drumstick, used beans. Still lovely."],
+  ["priya_greens", "Weeknight flatbreads", 5, "Made these on the hostel induction. Tawa worked fine."],
+  ["kenji_t", "Lemon rice with peanuts", 1, "Good use of leftover rice. Added curry leaves from the shop downstairs."],
+  ["kenji_t", "Masala chai", 2, "First time making it properly. Strong."],
+  ["aisha_eats", "Cacio e pepe", 3, "The water trick works. Didn't clump."],
+  ["sofia_r", "Palak paneer, the quick version", 2, "Used tofu instead of paneer and it held up."],
+  ["luca_pasta", "Kerala fish curry with kudampuli", 6, "Couldn't find kudampuli, used tamarind as suggested. Next day it was even better."],
+  ["danny_bakes", "Mirchi ka salan", 4, "Ate it with flatbreads instead of biryani. No regrets."],
+  ["priya_greens", "Masala chai", 0, "Third time this week."],
+];
+
+/** What's in each demo cook's fridge right now. */
+export const fridges: Record<string, string[]> = {
+  meera_cooks: ["rice", "egg", "onion", "tomato", "curd", "green-chilli", "curry-leaves", "lemon", "peanuts", "coconut", "ginger", "dal", "dried-chilli", "soy-sauce"],
+  priya_greens: ["paneer", "spinach", "onion", "tomato", "milk", "tea", "ginger", "atta"],
+};
 
 export const comments: [author: string, recipeTitle: string, body: string][] = [
   ["aisha_eats", "Kerala fish curry with kudampuli", "Made this with kingfish and you're right about the next day. Unreal."],

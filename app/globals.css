@@ -25,13 +25,15 @@
   --card-margin: #eab3b3;
   --tape: rgb(244 183 58 / 0.55);
   --stamp: #b3324f;
+  --paper-edge: rgb(23 35 26 / 0.07);
+  --paper-shadow: rgb(23 35 26 / 0.45);
 
   color-scheme: light;
 }
 
 @media (prefers-color-scheme: dark) {
   :root:not(.light) {
-    --counter: #0e130f;
+    --counter: #0b0f0c;
     --paper: #151b16;
     --wash: #1f2720;
     --wash-2: #29322a;
@@ -44,13 +46,40 @@
     --saffron: #f6c457;
     --beet: #e07a98;
     --focus: #7cc28d;
-    --card-stock: #1b221c;
+    --card-stock: #1d241e;
+    --paper-edge: rgb(255 255 255 / 0.07);
+    --paper-shadow: rgb(0 0 0 / 0.75);
     --card-rule: #26302a;
     --card-margin: #5a3a3e;
     --tape: rgb(246 196 87 / 0.35);
     --stamp: #e8829d;
     color-scheme: dark;
   }
+}
+
+/* Chosen in Settings → Appearance; wins over the system setting. */
+:root.dark {
+  --counter: #0b0f0c;
+  --paper: #151b16;
+  --wash: #1f2720;
+  --wash-2: #29322a;
+  --ink: #edf1eb;
+  --ink-2: #b6c0b7;
+  --ink-3: #829084;
+  --line: #2b352c;
+  --basil: #7cc28d;
+  --basil-ink: #0e1a11;
+  --saffron: #f6c457;
+  --beet: #e07a98;
+  --focus: #7cc28d;
+  --card-stock: #1d241e;
+  --paper-edge: rgb(255 255 255 / 0.07);
+  --paper-shadow: rgb(0 0 0 / 0.75);
+  --card-rule: #26302a;
+  --card-margin: #5a3a3e;
+  --tape: rgb(246 196 87 / 0.35);
+  --stamp: #e8829d;
+  color-scheme: dark;
 }
 
 @theme inline {
@@ -221,9 +250,9 @@
   background-color: var(--card-stock);
   border-radius: 4px;
   box-shadow:
-    0 0 0 1px rgb(23 35 26 / 0.06),
-    0 1px 1px rgb(23 35 26 / 0.06),
-    0 18px 30px -24px rgb(23 35 26 / 0.45);
+    0 0 0 1px var(--paper-edge),
+    0 1px 1px var(--paper-edge),
+    0 18px 30px -24px var(--paper-shadow);
   transform: rotate(var(--tilt, 0deg));
   transition:
     transform 260ms cubic-bezier(0.3, 1.3, 0.5, 1),
@@ -261,12 +290,112 @@
   font-family: var(--font-hand);
   background: var(--card-stock);
   border-radius: 3px;
-  box-shadow: 0 0 0 1px rgb(23 35 26 / 0.08);
+  box-shadow: 0 0 0 1px var(--paper-edge);
   color: var(--ink-2);
   line-height: 1;
 }
 .paper-label:hover {
   color: var(--ink);
+}
+
+/* ---------------------------------------------------------------- Fridge */
+
+/* An enamel fridge door with a long handle down the right edge. */
+.fridge-door {
+  position: relative;
+  border-radius: 1.75rem;
+  background:
+    radial-gradient(120% 60% at 20% 0%, rgb(255 255 255 / 0.75), transparent 60%),
+    linear-gradient(180deg, #f8f9f5, #e7ebe2);
+  box-shadow:
+    inset 0 0 0 1px rgb(23 35 26 / 0.08),
+    inset 0 -10px 24px -18px rgb(23 35 26 / 0.35),
+    0 30px 50px -36px rgb(23 35 26 / 0.55);
+}
+/* The handle: a chunky bar mounted on two posts, standing proud of the door's right edge. */
+.fridge-door::after {
+  content: "";
+  position: absolute;
+  top: 3rem;
+  right: -0.45rem;
+  width: 0.9rem;
+  height: 7.5rem;
+  border-radius: 0.5rem;
+  background: linear-gradient(90deg, #aab3a4, #eef1ea 40%, #c7cec1 70%, #9aa395);
+  box-shadow:
+    -3px 0 0 -1px rgb(23 35 26 / 0.12),
+    0 6px 10px -4px rgb(23 35 26 / 0.4);
+}
+:root.dark .fridge-door {
+  background:
+    radial-gradient(120% 60% at 20% 0%, rgb(255 255 255 / 0.06), transparent 60%),
+    linear-gradient(180deg, #252e26, #1b221c);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.06),
+    0 30px 50px -36px rgb(0 0 0 / 0.8);
+}
+:root.dark .fridge-door::after {
+  background: linear-gradient(90deg, #3a443b, #5a665b 45%, #333c34);
+}
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) .fridge-door {
+    background:
+      radial-gradient(120% 60% at 20% 0%, rgb(255 255 255 / 0.06), transparent 60%),
+      linear-gradient(180deg, #252e26, #1b221c);
+    box-shadow:
+      inset 0 0 0 1px rgb(255 255 255 / 0.06),
+      0 30px 50px -36px rgb(0 0 0 / 0.8);
+  }
+  :root:not(.light) .fridge-door::after {
+    background: linear-gradient(90deg, #3a443b, #5a665b 45%, #333c34);
+  }
+}
+
+/* Fridge magnets: one colour per kind of food, glossy, slightly crooked. */
+.magnet {
+  --m-bg: #3f7d4e;
+  --m-fg: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  border-radius: 0.6rem;
+  background: var(--m-bg);
+  color: var(--m-fg);
+  padding: 0.45rem 0.55rem 0.45rem 0.8rem;
+  font-weight: 650;
+  font-stretch: 90%;
+  line-height: 1;
+  transform: rotate(var(--tilt, 0deg));
+  box-shadow:
+    inset 0 1px 0 rgb(255 255 255 / 0.35),
+    inset 0 -2px 0 rgb(0 0 0 / 0.12),
+    0 3px 0 -1px rgb(0 0 0 / 0.12),
+    0 6px 12px -6px rgb(23 35 26 / 0.45);
+  transition: transform 180ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+.magnet:hover {
+  transform: rotate(0deg) translateY(-1px);
+}
+.magnet[data-cat="veg"] { --m-bg: #3f7d4e; }
+.magnet[data-cat="fruit"] { --m-bg: #f0b53c; --m-fg: #2a1d05; }
+.magnet[data-cat="dairy"] { --m-bg: #dfe9f3; --m-fg: #1d3247; }
+.magnet[data-cat="protein"] { --m-bg: #b3324f; }
+.magnet[data-cat="grain"] { --m-bg: #d4a26a; --m-fg: #3a2408; }
+.magnet[data-cat="pantry"] { --m-bg: #36557a; }
+.magnet[data-cat="spice"] { --m-bg: #8a5418; }
+.magnet.is-ghost {
+  --m-bg: transparent;
+  --m-fg: var(--ink-2);
+  box-shadow: inset 0 0 0 1.5px currentColor;
+  opacity: 0.75;
+}
+@keyframes magnet-in {
+  0% { opacity: 0; transform: translateY(-14px) scale(1.15) rotate(var(--tilt, 0deg)); }
+  70% { opacity: 1; transform: translateY(1px) scale(0.98) rotate(var(--tilt, 0deg)); }
+  100% { transform: rotate(var(--tilt, 0deg)); }
+}
+.magnet-in {
+  animation: magnet-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 
 /* ---------------------------------------------------------------- Index card */
@@ -275,9 +404,9 @@
   background-color: var(--card-stock);
   border-radius: 4px;
   box-shadow:
-    0 0 0 1px rgb(23 35 26 / 0.06),
-    0 1px 1px rgb(23 35 26 / 0.06),
-    0 18px 30px -24px rgb(23 35 26 / 0.45);
+    0 0 0 1px var(--paper-edge),
+    0 1px 1px var(--paper-edge),
+    0 18px 30px -24px var(--paper-shadow);
   transform: rotate(var(--tilt, 0deg));
   transition:
     transform 260ms cubic-bezier(0.3, 1.3, 0.5, 1),
@@ -287,8 +416,8 @@
 .index-card:focus-within {
   transform: rotate(0deg) translateY(-3px);
   box-shadow:
-    0 0 0 1px rgb(23 35 26 / 0.06),
-    0 22px 36px -24px rgb(23 35 26 / 0.55);
+    0 0 0 1px var(--paper-edge),
+    0 22px 36px -24px var(--paper-shadow);
 }
 
 /* Ruled lines with a red margin, like a recipe card from a kitchen drawer. */

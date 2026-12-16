@@ -10,31 +10,33 @@ import {
   Plus,
   UserCircle,
   SignIn,
-  GearSix,
 } from "@phosphor-icons/react/dist/ssr";
 
-import { Avatar } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { Logo } from "./logo";
 import { PotIcon } from "./pot-icon";
 import { MadeBy } from "./made-by";
+import { AccountMenu } from "./account-menu";
+import { FridgeIcon } from "./fridge-icon";
 
 export type NavViewer = { username: string; name: string; image: string | null; unread: number } | null;
 
-type Item = { href: string; label: string; icon: typeof House; match?: (p: string) => boolean; badge?: number };
+type Icon = (p: { size?: number; weight?: "regular" | "fill" }) => React.ReactNode;
+type Item = { href: string; label: string; icon: Icon; match?: (p: string) => boolean; badge?: number };
 
 function items(viewer: NavViewer): Item[] {
   const base: Item[] = [
-    { href: "/", label: "Feed", icon: House, match: (p) => p === "/" },
-    { href: "/search", label: "Search", icon: MagnifyingGlass },
+    { href: "/", label: "Feed", icon: House as Icon, match: (p) => p === "/" },
+    { href: "/fridge", label: "Fridge", icon: FridgeIcon },
+    { href: "/search", label: "Search", icon: MagnifyingGlass as Icon },
   ];
   if (!viewer) return base;
   return [
     ...base,
-    { href: "/notifications", label: "Activity", icon: BellSimple, badge: viewer.unread },
-    { href: "/saved", label: "Saved", icon: BookmarkSimple },
-    { href: `/u/${viewer.username}`, label: "Profile", icon: UserCircle },
+    { href: "/notifications", label: "Activity", icon: BellSimple as Icon, badge: viewer.unread },
+    { href: "/saved", label: "Saved", icon: BookmarkSimple as Icon },
+    { href: `/u/${viewer.username}`, label: "Profile", icon: UserCircle as Icon },
   ];
 }
 
@@ -102,17 +104,8 @@ export function SideNav({ viewer }: { viewer: NavViewer }) {
         )}
       </div>
 
-      <div className="mt-auto flex flex-col gap-4 px-3">
-        {viewer ? (
-          <Link href="/settings" className="flex items-center gap-3 rounded-lg py-1 text-sm text-ink-2 hover:text-ink">
-            <Avatar name={viewer.name} username={viewer.username} image={viewer.image} size={32} />
-            <span className="min-w-0 flex-1 truncate">
-              <span className="block truncate font-semibold text-ink">{viewer.name}</span>
-              <span className="block truncate">@{viewer.username}</span>
-            </span>
-            <GearSix size={20} aria-label="Settings" />
-          </Link>
-        ) : null}
+      <div className="mt-auto flex flex-col gap-4 px-1">
+        {viewer ? <AccountMenu viewer={viewer} /> : null}
         <MadeBy />
       </div>
     </nav>
@@ -126,9 +119,12 @@ export function TopBar({ viewer }: { viewer: NavViewer }) {
         <Logo className="[&_svg]:size-7 [&_span]:text-[1.35rem]" />
       </Link>
       {viewer ? (
-        <Link href="/settings" aria-label="Settings" className="rounded-lg p-1 text-ink-2 hover:bg-wash">
-          <GearSix size={24} />
-        </Link>
+        <div className="flex items-center gap-1">
+          <Link href="/search" aria-label="Search" className="rounded-lg p-2 text-ink-2 hover:bg-wash">
+            <MagnifyingGlass size={22} />
+          </Link>
+          <AccountMenu viewer={viewer} compact />
+        </div>
       ) : (
         <Link href="/login" className={buttonClass("secondary", "sm")}>
           <SignIn size={18} />
@@ -143,7 +139,7 @@ export function TabBar({ viewer }: { viewer: NavViewer }) {
   const pathname = usePathname();
   const list = items(viewer);
   const tabs = viewer
-    ? [list[0], list[1], { href: "/new", label: "New recipe", icon: Plus } as Item, list[2], list[4]]
+    ? [list[0], list[1], { href: "/new", label: "New recipe", icon: Plus as Icon } as Item, list[3], list[5]]
     : list;
   return (
     <nav

@@ -10,9 +10,11 @@ import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { currentViewer } from "@/lib/session";
 import { listFeed, popularTags } from "@/lib/services/recipes";
-import { suggestedCooks } from "@/lib/services/users";
+import { getKitchen, suggestedCooks } from "@/lib/services/users";
+import { Tonight } from "@/components/recipe/tonight";
+import type { DietKey } from "@/lib/kitchen";
 
-type Search = { tab?: string; tag?: string };
+type Search = { tab?: string; tag?: string; budget?: string; fit?: string };
 
 export default function FeedPage({ searchParams }: { searchParams: Promise<Search> }) {
   return (
@@ -36,14 +38,38 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
   const viewer = await currentViewer();
   const tab = params.tab === "following" && viewer ? "following" : "explore";
   const tag = params.tag?.toLowerCase().slice(0, 24) || undefined;
+  const budget = params.budget === "50" || params.budget === "100" ? params.budget : undefined;
+
+  const kitchen = viewer ? await getKitchen(viewer.id) : null;
+  const kitchenSet = Boolean(kitchen && (kitchen.gear.length || kitchen.diet !== "any"));
+  // Once you've told us your kitchen, the feed sticks to it unless you switch it off.
+  const fit = kitchenSet && params.fit !== "0";
 
   const [page, tags, cooks] = await Promise.all([
-    listFeed({ viewerId: viewer?.id ?? null, tab, tag, limit: 18 }),
+    listFeed({
+      viewerId: viewer?.id ?? null,
+      tab,
+      tag,
+      limit: 18,
+      filters: {
+        gear: fit ? kitchen!.gear : undefined,
+        diet: fit ? (kitchen!.diet as DietKey) : undefined,
+        maxCost: budget ? Number(budget) : undefined,
+      },
+    }),
     popularTags(10),
     suggestedCooks(viewer?.id ?? null, 4),
   ]);
 
-  const source = `/feed?tab=${tab}${tag ? `&tag=${encodeURIComponent(tag)}` : ""}`;
+  const query = (over: Partial<Record<"tag" | "budget" | "fit", string | undefined>>) => {
+    const q = new URLSearchParams();
+    const next = { tag, budget, fit: kitchenSet && !fit ? "0" : undefined, ...over };
+    if (tab === "following") q.set("tab", "following");
+    for (const [k, v] of Object.entries(next)) if (v) q.set(k, v);
+    const s = q.toString();
+    return s ? `/?${s}` : "/";
+  };
+  const source = `/feed?tab=${tab}${tag ? `&tag=${encodeURIComponent(tag)}` : ""}${budget ? `&budget=${budget}` : ""}${fit ? "&fit=1" : ""}`;
 
   return (
     <div>
@@ -74,19 +100,33 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
             </h2>
           )}
 
-          {tab === "explore" && tags.length ? (
-            <nav aria-label="Filter by tag" className="scrollbar-none -mx-4 flex gap-2.5 overflow-x-auto px-4 pt-1 pb-2 sm:mx-0 sm:px-0">
-              <TagChip href="/" active={!tag}>
-                All
+          <nav aria-label="Filter recipes" className="scrollbar-none -mx-4 flex gap-2.5 overflow-x-auto px-4 pt-1 pb-2 sm:mx-0 sm:px-0">
+            {kitchenSet ? (
+              <TagChip href={query({ fit: fit ? "0" : undefined })} active={fit}>
+                Fits my kitchen
               </TagChip>
-              {tags.map((t) => (
-                <TagChip key={t} href={`/?tag=${encodeURIComponent(t)}`} active={tag === t}>
-                  {t}
+            ) : null}
+            <TagChip href={query({ budget: budget === "50" ? undefined : "50" })} active={budget === "50"}>
+              Under ₹50
+            </TagChip>
+            {tab === "explore" ? (
+              <>
+                <span className="mx-1 w-px shrink-0 self-stretch bg-ink/10" aria-hidden />
+                <TagChip href={query({ tag: undefined })} active={!tag}>
+                  All
                 </TagChip>
-              ))}
-            </nav>
-          ) : null}
+                {tags.map((t) => (
+                  <TagChip key={t} href={query({ tag: t })} active={tag === t}>
+                    {t[0].toUpperCase() + t.slice(1)}
+                  </TagChip>
+                ))}
+              </>
+            ) : null}
+          </nav>
         </div>
+
+        {viewer && !kitchen?.onboarded ? <KitchenNudge /> : null}
+        {tab === "explore" && !tag ? <Tonight /> : null}
 
         {page.items.length ? (
           <RecipeGrid key={source} initial={page} source={source} signedIn={Boolean(viewer)} layout="feed" />
@@ -103,13 +143,21 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
           </Empty>
         ) : (
           <Empty
-            title={tag ? `No ${tag} recipes yet` : "No recipes yet"}
+            title={tag || budget || fit ? "Nothing matches those filters" : "No recipes yet"}
             action={
-              <Link href="/new" className={buttonClass("primary")}>
-                Share the first one
-              </Link>
+              tag || budget || fit ? (
+                <Link href={kitchenSet ? "/?fit=0" : "/"} className={buttonClass("outline")}>
+                  Clear filters
+                </Link>
+              ) : (
+                <Link href="/new" className={buttonClass("primary")}>
+                  Share the first one
+                </Link>
+              )
             }
-          />
+          >
+            {fit ? "Your kitchen setup hides recipes that need equipment you don't have." : null}
+          </Empty>
         )}
       </div>
 
@@ -133,13 +181,27 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
   );
 }
 
+function KitchenNudge() {
+  return (
+    <div className="post mb-8 flex flex-wrap items-center gap-x-5 gap-y-3 px-5 py-4" style={{ "--tilt": "0.5deg" } as React.CSSProperties}>
+      <p className="min-w-0 flex-1">
+        <span className="display block text-lg leading-tight">Only see what you can cook</span>
+        <span className="text-sm text-ink-2">Tell us what&apos;s in your kitchen. It takes 20 seconds.</span>
+      </p>
+      <Link href="/welcome?next=/" className={buttonClass("primary", "sm")}>
+        Set up my kitchen
+      </Link>
+    </div>
+  );
+}
+
 function TagChip({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
   return (
     <Link
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "font-hand shrink-0 px-3.5 pt-1.5 pb-1 text-[1.05rem] leading-none capitalize transition-[color,transform] odd:-rotate-1 even:rotate-1",
+        "font-hand shrink-0 px-3.5 pt-1.5 pb-1 text-[1.05rem] leading-none transition-[color,transform] odd:-rotate-1 even:rotate-1",
         active ? "tape text-ink" : "rounded-[3px] bg-paper text-ink-2 shadow-[0_0_0_1px_rgb(23_35_26/0.08)] hover:-translate-y-px hover:text-ink",
       )}
     >

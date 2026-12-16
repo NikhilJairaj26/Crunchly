@@ -3,13 +3,27 @@ import { z } from "zod";
 import { publicRoute, readQuery } from "@/lib/api/handler";
 import { cursorQuery } from "@/lib/validation";
 import { listFeed } from "@/lib/services/recipes";
+import { getKitchen } from "@/lib/services/users";
+import type { DietKey } from "@/lib/kitchen";
 
 const query = cursorQuery.extend({
   tab: z.enum(["explore", "following"]).default("explore"),
   tag: z.string().trim().toLowerCase().max(24).optional(),
+  /** "1" limits the feed to recipes the viewer's kitchen can cook. */
+  fit: z.enum(["0", "1"]).default("0"),
+  budget: z.enum(["50", "100"]).optional(),
 });
 
 export const GET = publicRoute(async ({ req, viewer }) => {
-  const q = readQuery(req, query);
-  return listFeed({ viewerId: viewer?.id ?? null, ...q });
+  const { fit, budget, ...q } = readQuery(req, query);
+  const kitchen = viewer && fit === "1" ? await getKitchen(viewer.id) : null;
+  return listFeed({
+    viewerId: viewer?.id ?? null,
+    ...q,
+    filters: {
+      gear: kitchen?.gear,
+      diet: kitchen?.diet as DietKey | undefined,
+      maxCost: budget ? Number(budget) : undefined,
+    },
+  });
 });

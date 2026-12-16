@@ -1,0 +1,188 @@
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
+import { sql } from "drizzle-orm";
+
+import { closeDb, db } from "@/lib/db";
+import { user } from "@/lib/db/schema";
+import { ApiError } from "@/lib/api/errors";
+import { draftSchema } from "@/lib/services/ai-recipe";
+import { deleteCookLog, listCookLogs, logCook } from "@/lib/services/cook-log";
+import { matchFridge, setFridge, getFridge } from "@/lib/services/fridge";
+import { listNotifications } from "@/lib/services/notifications";
+import { createRecipe, getRecipeBySlug, leftoverIdeas, listFeed, pickTonight } from "@/lib/services/recipes";
+import { getKitchen, getProfile, updateKitchen } from "@/lib/services/users";
+import { fitsDiet, fitsKitchen } from "@/lib/kitchen";
+import { pantryKey, searchPantry } from "@/lib/pantry";
+import type { RecipeInput } from "@/lib/validation";
+
+async function makeUser(username: string) {
+  const id = crypto.randomUUID();
+  await db.insert(user).values({ id, name: username, email: `${username}@test.local`, emailVerified: true, username });
+  return id;
+}
+
+const recipe = (o: Partial<RecipeInput>): RecipeInput => ({
+  title: "Recipe",
+  summary: null,
+  coverUrl: null,
+  prepMinutes: 5,
+  cookMinutes: 10,
+  servings: 1,
+  difficulty: "easy",
+  cuisine: null,
+  tags: [],
+  gear: [],
+  costPerServing: null,
+  status: "published",
+  ingredients: [],
+  steps: [{ body: "Cook it.", timerMinutes: null, imageUrl: null }],
+  ...o,
+});
+
+const ing = (name: string) => ({ quantity: 1, unit: null, name, note: null });
+
+let cook: string, eater: string;
+
+beforeAll(async () => {
+  await db.execute(sql`drop schema if exists public cascade; drop schema if exists drizzle cascade; create schema public;`);
+  const { migrate } = await import("drizzle-orm/postgres-js/migrator");
+  await migrate(db, { migrationsFolder: "./drizzle" });
+});
+
+beforeEach(async () => {
+  await db.execute(sql`truncate table "user" cascade`);
+  [cook, eater] = await Promise.all([makeUser("cook"), makeUser("eater")]);
+});
+
+afterAll(() => closeDb());
+
+describe("pantry", () => {
+  it("recognises everyday ways of writing ingredients", () => {
+    expect(pantryKey("2 large onions, finely sliced")).toBe("onion");
+    expect(pantryKey("Kashmiri chilli powder")).toBe("chilli-powder");
+    expect(pantryKey("green chillies")).toBe("green-chilli");
+    expect(pantryKey("thick coconut milk")).toBe("coconut-milk");
+    expect(pantryKey("grated coconut")).toBe("coconut");
+    expect(pantryKey("jeera")).toBe("cumin");
+    expect(pantryKey("unicorn tears")).toBeNull();
+  });
+
+  it("searches by alias and prefix", () => {
+    expect(searchPantry("pan")[0].key).toBe("paneer");
+    expect(searchPantry("dahi").map((p) => p.key)).toContain("curd");
+  });
+
+  it("checks kitchens and diets", () => {
+    expect(fitsKitchen([], ["oven"])).toBe(true);
+    expect(fitsKitchen(["stove"], ["oven"])).toBe(false);
+    expect(fitsKitchen(["stove", "pan"], ["stove"])).toBe(true);
+    expect(fitsDiet("vegetarian", ["egg", "rice"])).toBe(false);
+    expect(fitsDiet("eggetarian", ["egg", "rice"])).toBe(true);
+  });
+});
+
+describe("fridge", () => {
+  it("ranks ready-to-cook recipes first and ignores staples and garnish", async () => {
+    await createRecipe(cook, recipe({ title: "Egg fried rice", ingredients: [ing("rice"), ing("eggs"), ing("salt"), ing("spring onion")] }));
+    await createRecipe(cook, recipe({ title: "Egg curry", ingredients: [ing("eggs"), ing("onion"), ing("tomato")] }));
+    await createRecipe(cook, recipe({ title: "Paneer bhurji", ingredients: [ing("paneer"), ing("onion")] }));
+
+    const out = await matchFridge(["rice", "egg", "onion"], { viewerId: eater, gear: [], diet: "any" });
+    expect(out.map((m) => m.recipe.title)).toEqual(["Egg fried rice", "Egg curry", "Paneer bhurji"]);
+    expect(out[0].missing).toEqual([]);
+    expect(out[1].missing).toEqual(["tomato"]);
+  });
+
+  it("respects the cook's kitchen and diet", async () => {
+    await createRecipe(cook, recipe({ title: "Baked eggs", gear: ["oven"], ingredients: [ing("eggs")] }));
+    await createRecipe(cook, recipe({ title: "Boiled eggs", gear: ["stove"], ingredients: [ing("eggs")] }));
+    const stoveOnly = await matchFridge(["egg"], { viewerId: eater, gear: ["stove"], diet: "any" });
+    expect(stoveOnly.map((m) => m.recipe.title)).toEqual(["Boiled eggs"]);
+    expect(await matchFridge(["egg"], { viewerId: eater, gear: [], diet: "vegetarian" })).toEqual([]);
+  });
+
+  it("saves a member's fridge", async () => {
+    await setFridge(eater, ["egg", "rice"]);
+    await setFridge(eater, ["rice", "onion"]);
+    expect((await getFridge(eater)).sort()).toEqual(["onion", "rice"]);
+  });
+});
+
+describe("feed filters", () => {
+  it("filters by kitchen, diet and budget", async () => {
+    await createRecipe(cook, recipe({ title: "Cake", gear: ["oven"], costPerServing: 40, ingredients: [ing("maida"), ing("eggs")] }));
+    await createRecipe(cook, recipe({ title: "Dal", gear: ["pressure-cooker"], costPerServing: 20, ingredients: [ing("toor dal")] }));
+    await createRecipe(cook, recipe({ title: "Chicken curry", gear: ["stove"], costPerServing: 90, ingredients: [ing("chicken")] }));
+    const titles = async (filters: Parameters<typeof listFeed>[0]["filters"]) =>
+      (await listFeed({ viewerId: eater, tab: "explore", limit: 10, filters })).items.map((r) => r.title).sort();
+    expect(await titles({ gear: ["stove", "pressure-cooker"] })).toEqual(["Chicken curry", "Dal"]);
+    expect(await titles({ diet: "vegetarian" })).toEqual(["Dal"]);
+    expect(await titles({ maxCost: 50 })).toEqual(["Cake", "Dal"]);
+  });
+
+  it("picks three for tonight within the answers", async () => {
+    for (const [t, min] of [["A", 10], ["B", 12], ["C", 14], ["D", 90]] as const)
+      await createRecipe(cook, recipe({ title: t, prepMinutes: 0, cookMinutes: min, ingredients: [ing("rice")] }));
+    const picks = await pickTonight({ minutes: 15, effort: "any", maxCost: null, gear: [], diet: "any", shuffle: 0 }, eater);
+    expect(picks.map((p) => p.title).sort()).toEqual(["A", "B", "C"]);
+  });
+});
+
+describe("use the rest", () => {
+  it("suggests other recipes for half-used packs", async () => {
+    const a = await createRecipe(cook, recipe({ title: "Palak paneer", ingredients: [ing("paneer"), ing("spinach"), ing("onion")] }));
+    await createRecipe(cook, recipe({ title: "Paneer bhurji", ingredients: [ing("paneer")] }));
+    await createRecipe(cook, recipe({ title: "Onion pakoda", ingredients: [ing("onion")] }));
+    const detail = (await getRecipeBySlug(a.slug, eater))!;
+    const groups = await leftoverIdeas(detail, eater);
+    expect(groups).toHaveLength(1);
+    expect(groups[0].item).toBe("paneer");
+    expect(groups[0].recipes.map((r) => r.title)).toEqual(["Paneer bhurji"]);
+  });
+});
+
+describe("I made this", () => {
+  it("logs a cook, counts it, notifies the author and lets you undo it", async () => {
+    const r = await createRecipe(cook, recipe({ title: "Maggi", ingredients: [ing("noodles")] }));
+    const made = await logCook(eater, r.id, { note: "Added an egg." });
+    expect((await getRecipeBySlug(r.slug, eater))!.madeCount).toBe(1);
+    const n = await listNotifications({ viewerId: cook, limit: 10 });
+    expect(n.items[0]).toMatchObject({ type: "made", excerpt: "Added an egg." });
+    const profile = (await getProfile("eater", null))!;
+    expect(profile.madeCount).toBe(1);
+    expect(profile.cookedDays).toHaveLength(1);
+
+    await expect(deleteCookLog(made.id, cook)).rejects.toSatisfy((e: unknown) => e instanceof ApiError && e.status === 403);
+    await deleteCookLog(made.id, eater);
+    expect(await listCookLogs(r.id, eater)).toEqual([]);
+    expect((await getRecipeBySlug(r.slug, eater))!.madeCount).toBe(0);
+  });
+
+  it("rejects photos from someone else's upload folder", async () => {
+    const r = await createRecipe(cook, recipe({ title: "Toast", ingredients: [ing("bread")] }));
+    await expect(logCook(eater, r.id, { photoUrl: "https://evil.example/x.jpg" })).rejects.toBeInstanceOf(ApiError);
+  });
+});
+
+describe("kitchen settings", () => {
+  it("saves gear, diet and onboarding", async () => {
+    expect(await getKitchen(eater)).toEqual({ gear: [], diet: "any", onboarded: false });
+    expect(await updateKitchen(eater, { gear: ["stove"], diet: "vegetarian", onboarded: true })).toEqual({ gear: ["stove"], diet: "vegetarian", onboarded: true });
+  });
+});
+
+describe("AI drafts", () => {
+  it("salvages a messy model answer instead of failing", () => {
+    const d = draftSchema.parse({
+      title: "Egg curry",
+      servings: "two",
+      difficulty: "simple",
+      ingredients: [{ quantity: 2, unit: null, name: "eggs", note: null }],
+      steps: [{ body: "Boil the eggs.", timerMinutes: 10 }],
+      unsure: ["servings"],
+    });
+    expect(d.servings).toBe(2);
+    expect(d.difficulty).toBe("easy");
+    expect(d.gear).toEqual([]);
+    expect(d.ingredients[0].name).toBe("eggs");
+  });
+});

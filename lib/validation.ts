@@ -1,5 +1,10 @@
 import { z } from "zod";
 
+import { DIET_KEYS, GEAR_KEYS, type DietKey, type GearKey } from "./kitchen";
+import { PANTRY } from "./pantry";
+
+const PANTRY_KEYS = PANTRY.map((p) => p.key) as [string, ...string[]];
+
 /** Only http(s) links; blocks javascript:, data: and other schemes. */
 export const safeUrl = z
   .string()
@@ -50,6 +55,12 @@ export const recipeInput = z
       .array(z.string().trim().toLowerCase().min(2).max(24).regex(/^[a-z0-9 -]+$/))
       .max(8)
       .transform((tags) => [...new Set(tags)]),
+    gear: z
+      .array(z.enum(GEAR_KEYS as [GearKey, ...GearKey[]]))
+      .max(10)
+      .default([])
+      .transform((g) => [...new Set(g)]),
+    costPerServing: z.number().int().min(1).max(5000).nullable().optional(),
     ingredients: z.array(ingredientInput).max(60),
     steps: z.array(stepInput).max(40),
     status: z.enum(["draft", "published"]),
@@ -62,7 +73,7 @@ export const recipeInput = z
       ctx.addIssue({ code: "custom", path: ["steps"], message: "Add at least one step" });
   });
 
-export type RecipeInput = z.infer<typeof recipeInput>;
+export type RecipeInput = Omit<z.infer<typeof recipeInput>, "gear"> & { gear?: GearKey[] };
 
 export const commentInput = z.object({
   body: z.string().trim().min(1, "Write something").max(1000),
@@ -86,4 +97,29 @@ export const reportInput = z.object({
 export const cursorQuery = z.object({
   cursor: z.string().max(200).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
+});
+
+export const kitchenInput = z.object({
+  gear: z
+    .array(z.enum(GEAR_KEYS as [GearKey, ...GearKey[]]))
+    .max(10)
+    .transform((g) => [...new Set(g)]),
+  diet: z.enum(DIET_KEYS as [DietKey, ...DietKey[]]),
+  onboarded: z.boolean().optional(),
+});
+
+export const fridgeInput = z.object({
+  items: z.array(z.enum(PANTRY_KEYS)).max(80).transform((i) => [...new Set(i)]),
+});
+
+export const cookLogInput = z.object({
+  photoUrl: z.string().url().nullable().optional(),
+  note: optionalText(280),
+});
+
+export const tonightQuery = z.object({
+  minutes: z.enum(["15", "30", "60", "any"]).default("any"),
+  effort: z.enum(["lazy", "some", "any"]).default("any"),
+  budget: z.enum(["50", "100", "any"]).default("any"),
+  shuffle: z.coerce.number().int().min(0).max(1000).default(0),
 });

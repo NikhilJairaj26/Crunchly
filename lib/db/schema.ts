@@ -42,6 +42,15 @@ export const user = pgTable("user", {
   bio: text("bio"),
   location: text("location"),
   website: text("website"),
+  /** Equipment the cook has (see lib/kitchen.ts). Empty means "not set up": show everything. */
+  kitchenGear: text("kitchen_gear")
+    .array()
+    .notNull()
+    .default(sql`'{}'::text[]`),
+  /** One of lib/kitchen.ts DIETS. */
+  diet: text("diet").notNull().default("any"),
+  /** Set when the welcome steps are finished or skipped. */
+  onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
   createdAt: createdAt(),
   updatedAt: updatedAt(),
 });
@@ -117,6 +126,7 @@ export const notificationType = pgEnum("notification_type", [
   "comment",
   "reply",
   "follow",
+  "made",
 ]);
 export const reportTarget = pgEnum("report_target", ["recipe", "comment", "user"]);
 
@@ -140,10 +150,18 @@ export const recipe = pgTable(
       .array()
       .notNull()
       .default(sql`'{}'::text[]`),
+    /** Equipment needed to cook it (lib/kitchen.ts GEAR keys). */
+    gear: text("gear")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    /** The cook's estimate of what one plate costs, in rupees. */
+    costPerServing: integer("cost_per_serving"),
     status: recipeStatus("status").notNull().default("draft"),
     likeCount: integer("like_count").notNull().default(0),
     commentCount: integer("comment_count").notNull().default(0),
     saveCount: integer("save_count").notNull().default(0),
+    madeCount: integer("made_count").notNull().default(0),
     publishedAt: timestamp("published_at", { withTimezone: true }),
     createdAt: createdAt(),
     updatedAt: updatedAt(),
@@ -166,8 +184,10 @@ export const ingredient = pgTable(
     unit: text("unit"),
     name: text("name").notNull(),
     note: text("note"),
+    /** Pantry key (lib/pantry.ts) worked out from the name, for the Fridge and "Use the rest". */
+    item: text("item"),
   },
-  (t) => [index("ingredient_recipe_idx").on(t.recipeId, t.position)],
+  (t) => [index("ingredient_recipe_idx").on(t.recipeId, t.position), index("ingredient_item_idx").on(t.item)],
 );
 
 export const step = pgTable(
@@ -234,6 +254,37 @@ export const comment = pgTable(
   ],
 );
 
+/** What a cook has at home right now. Pantry keys from lib/pantry.ts. */
+export const fridgeItem = pgTable(
+  "fridge_item",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    item: text("item").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.item] })],
+);
+
+/** "I made this": a cook's own photo and note after cooking someone's recipe. */
+export const cookLog = pgTable(
+  "cook_log",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    recipeId: text("recipe_id")
+      .notNull()
+      .references(() => recipe.id, { onDelete: "cascade" }),
+    photoUrl: text("photo_url"),
+    note: text("note"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("cook_log_recipe_idx").on(t.recipeId, t.createdAt), index("cook_log_user_idx").on(t.userId, t.createdAt)],
+);
+
 export const follow = pgTable(
   "follow",
   {
@@ -289,6 +340,7 @@ export const notification = pgTable(
     type: notificationType("type").notNull(),
     recipeId: text("recipe_id").references(() => recipe.id, { onDelete: "cascade" }),
     commentId: text("comment_id").references(() => comment.id, { onDelete: "cascade" }),
+    cookLogId: text("cook_log_id").references(() => cookLog.id, { onDelete: "cascade" }),
     /** Prevents duplicate like/follow notifications when users toggle repeatedly. */
     dedupeKey: text("dedupe_key"),
     read: boolean("read").notNull().default(false),

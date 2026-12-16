@@ -17,12 +17,17 @@ import { DotsSixVertical, ImageSquare, Plus, Timer, X } from "@phosphor-icons/re
 import { toast } from "sonner";
 
 import { Button } from "@/components/ui/button";
-import { Field, Input, Textarea } from "@/components/ui/field";
+import { CheckNote, Field, Input, Textarea } from "@/components/ui/field";
+import { GearPicker } from "@/components/settings/kitchen-picker";
+import { AiStart } from "./ai-start";
+import { AiHelper } from "./ai-helper";
+import type { AiDraft } from "./draft";
 import { api, RequestError } from "@/lib/client/api";
 import { parseIngredient } from "@/lib/parse-ingredient";
 import { formatQuantity } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import type { Difficulty, RecipeDetail } from "@/lib/types";
+import type { GearKey } from "@/lib/kitchen";
 import { ImagePicker } from "./image-picker";
 
 type IngredientRow = { key: string; quantity: string; unit: string; name: string; note: string };
@@ -38,8 +43,12 @@ type State = {
   difficulty: Difficulty;
   cuisine: string;
   tags: string[];
+  gear: string[];
+  costPerServing: string;
   ingredients: IngredientRow[];
   steps: StepRow[];
+  /** Fields the recipe helper guessed, highlighted until the cook touches them. */
+  unsure: string[];
 };
 
 const key = () => Math.random().toString(36).slice(2);
@@ -55,6 +64,9 @@ function fromRecipe(r?: RecipeDetail): State {
     difficulty: r?.difficulty ?? "easy",
     cuisine: r?.cuisine ?? "",
     tags: r?.tags ?? [],
+    gear: r?.gear ?? [],
+    costPerServing: r?.costPerServing?.toString() ?? "",
+    unsure: [],
     ingredients: (r?.ingredients ?? []).map((i) => ({
       key: key(),
       quantity: i.quantity != null ? formatQuantity(i.quantity) : "",
@@ -71,7 +83,59 @@ function fromRecipe(r?: RecipeDetail): State {
   };
 }
 
+/** Editor state from a helper draft. Keeps the photo you already picked. */
+function fromDraft(d: AiDraft, coverUrl: string | null): State {
+  return {
+    title: d.title,
+    summary: d.summary ?? "",
+    coverUrl,
+    prepMinutes: d.prepMinutes?.toString() ?? "",
+    cookMinutes: d.cookMinutes?.toString() ?? "",
+    servings: String(d.servings || 2),
+    difficulty: d.difficulty,
+    cuisine: d.cuisine ?? "",
+    tags: d.tags,
+    gear: d.gear,
+    costPerServing: d.costPerServing?.toString() ?? "",
+    unsure: d.unsure,
+    ingredients: d.ingredients.map((i) => ({
+      key: key(),
+      quantity: i.quantity != null ? formatQuantity(i.quantity) : "",
+      unit: i.unit ?? "",
+      name: i.name,
+      note: i.note ?? "",
+    })),
+    steps: (d.steps.length ? d.steps : [{ body: "", timerMinutes: null }]).map((st) => ({
+      key: key(),
+      body: st.body,
+      timerMinutes: st.timerMinutes?.toString() ?? "",
+      imageUrl: null,
+    })),
+  };
+}
+
 const toInt = (v: string) => (v.trim() === "" ? null : Math.max(0, Math.round(Number(v)) || 0));
+
+/** The editor's current recipe, in the shape the helper reads. */
+function toDraft(s: State): AiDraft {
+  const p = toPayload(s, "draft");
+  return {
+    title: p.title,
+    summary: p.summary || null,
+    prepMinutes: p.prepMinutes,
+    cookMinutes: p.cookMinutes,
+    servings: p.servings,
+    difficulty: p.difficulty,
+    cuisine: p.cuisine || null,
+    tags: p.tags,
+    gear: p.gear,
+    costPerServing: p.costPerServing,
+    ingredients: p.ingredients.map((i) => ({ quantity: i.quantity, unit: i.unit || null, name: i.name, note: i.note || null })),
+    steps: p.steps.map((st) => ({ body: st.body, timerMinutes: st.timerMinutes })),
+    unsure: [],
+    reply: "",
+  };
+}
 
 function toPayload(s: State, status: "draft" | "published") {
   return {
@@ -84,6 +148,8 @@ function toPayload(s: State, status: "draft" | "published") {
     difficulty: s.difficulty,
     cuisine: s.cuisine,
     tags: s.tags,
+    gear: s.gear as GearKey[],
+    costPerServing: toInt(s.costPerServing) || null,
     status,
     ingredients: s.ingredients
       .filter((i) => i.name.trim())
@@ -129,6 +195,8 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
   const [quickAdd, setQuickAdd] = useState("");
   const [tagInput, setTagInput] = useState("");
   const [draftHandled, setDraftHandled] = useState(Boolean(recipe));
+  // New recipes open with the helper; editing an existing one goes straight to the form.
+  const [aiDone, setAiDone] = useState(Boolean(recipe));
 
   const sensors = useSensors(
     useSensor(PointerSensor, { activationConstraint: { distance: 4 } }),
@@ -162,13 +230,35 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
     return () => clearTimeout(t);
   }, [draftKey, state, offerRestore]);
 
-  const set = <K extends keyof State>(k: K, v: State[K]) => setState((s) => ({ ...s, [k]: v }));
+  // Editing a field the helper guessed counts as checking it.
+  const set = <K extends keyof State>(k: K, v: State[K]) => setState((s) => ({ ...s, [k]: v, unsure: s.unsure.filter((u) => u !== k) }));
+  const unsure = (k: string) => state.unsure.includes(k);
 
   function updateIngredient(k: string, patch: Partial<IngredientRow>) {
-    setState((s) => ({ ...s, ingredients: s.ingredients.map((i) => (i.key === k ? { ...i, ...patch } : i)) }));
+    setState((s) => {
+      const idx = s.ingredients.findIndex((i) => i.key === k);
+      return {
+        ...s,
+        ingredients: s.ingredients.map((i) => (i.key === k ? { ...i, ...patch } : i)),
+        unsure: s.unsure.filter((u) => u !== `ingredients.${idx}`),
+      };
+    });
   }
   function updateStep(k: string, patch: Partial<StepRow>) {
-    setState((s) => ({ ...s, steps: s.steps.map((st) => (st.key === k ? { ...st, ...patch } : st)) }));
+    setState((s) => {
+      const idx = s.steps.findIndex((st) => st.key === k);
+      return { ...s, steps: s.steps.map((st) => (st.key === k ? { ...st, ...patch } : st)), unsure: s.unsure.filter((u) => u !== `steps.${idx}`) };
+    });
+  }
+
+  function applyDraft(d: AiDraft, fromScratch: boolean) {
+    setState((s) => fromDraft(d, s.coverUrl));
+    setAiDone(true);
+    setDraftHandled(true);
+    if (fromScratch) {
+      toast(d.unsure.length ? `Done. ${d.unsure.length} bit${d.unsure.length > 1 ? "s are" : " is"} highlighted for you to check.` : "Done. Have a read and publish when you're happy.");
+      window.scrollTo({ top: 0, behavior: "smooth" });
+    }
   }
 
   function addFromQuick() {
@@ -235,6 +325,27 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
         submit("published");
       }}
     >
+      {!aiDone && !offerRestore ? (
+        <div className="lg:col-span-2">
+          <AiStart onDraft={(d) => applyDraft(d, true)} onSkip={() => setAiDone(true)} />
+        </div>
+      ) : null}
+
+      {state.unsure.length ? (
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-saffron/20 px-4 py-3 text-[0.95rem] lg:col-span-2" role="status">
+          <CheckNote />
+          <span>
+            The helper guessed {state.unsure.length === 1 ? "one thing" : `${state.unsure.length} things`}. They&apos;re highlighted. Fix or keep them, the
+            highlight goes once you&apos;ve touched it.
+          </span>
+          <button type="button" className="ml-auto text-sm font-semibold underline underline-offset-4" onClick={() => setState((s) => ({ ...s, unsure: [] }))}>
+            They&apos;re all fine
+          </button>
+        </div>
+      ) : null}
+
+      {aiDone ? <AiHelper getDraft={() => toDraft(state)} onApply={(d) => applyDraft(d, false)} /> : null}
+
       {offerRestore ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-saffron/25 px-4 py-3 lg:col-span-2" role="status">
           <span>You have an unsaved recipe from earlier.</span>
@@ -244,7 +355,9 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
               size="sm"
               onClick={() => {
                 try {
-                  setState(JSON.parse(savedDraft!));
+                  // Older autosaves may predate newer fields, so fill those from the defaults.
+                  setState({ ...fromRecipe(), ...JSON.parse(savedDraft!) });
+                  setAiDone(true);
                 } catch {
                   /* corrupt copy: ignore */
                 }
@@ -273,7 +386,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
       </div>
 
       <div className="flex min-w-0 flex-col gap-8">
-        <Field label="Title" error={errors.title}>
+        <Field label="Title" error={errors.title} check={unsure("title")}>
           {(p) => (
             <Input
               {...p}
@@ -286,24 +399,28 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
           )}
         </Field>
 
-        <Field label="What makes it good?" hint="A line or two. Where it's from, when you make it." error={errors.summary}>
+        <Field label="What makes it good?" hint="A line or two. Where it's from, when you make it." error={errors.summary} check={unsure("summary")}>
           {(p) => <Textarea {...p} value={state.summary} onChange={(e) => set("summary", e.target.value)} maxLength={400} rows={3} />}
         </Field>
 
         <div className="grid grid-cols-2 gap-4 sm:grid-cols-4">
-          <Field label="Prep (min)" error={errors.prepMinutes}>
+          <Field label="Prep (min)" error={errors.prepMinutes} check={unsure("prepMinutes")}>
             {(p) => <Input {...p} inputMode="numeric" value={state.prepMinutes} onChange={(e) => set("prepMinutes", e.target.value.replace(/\D/g, ""))} />}
           </Field>
-          <Field label="Cook (min)" error={errors.cookMinutes}>
+          <Field label="Cook (min)" error={errors.cookMinutes} check={unsure("cookMinutes")}>
             {(p) => <Input {...p} inputMode="numeric" value={state.cookMinutes} onChange={(e) => set("cookMinutes", e.target.value.replace(/\D/g, ""))} />}
           </Field>
-          <Field label="Serves" error={errors.servings}>
+          <Field label="Serves" error={errors.servings} check={unsure("servings")}>
             {(p) => <Input {...p} inputMode="numeric" value={state.servings} onChange={(e) => set("servings", e.target.value.replace(/\D/g, ""))} />}
           </Field>
-          <Field label="Cuisine" error={errors.cuisine}>
-            {(p) => <Input {...p} value={state.cuisine} onChange={(e) => set("cuisine", e.target.value)} placeholder="Kerala" maxLength={40} />}
+          <Field label="₹ a plate" hint="Rough is fine" error={errors.costPerServing} check={unsure("costPerServing")}>
+            {(p) => <Input {...p} inputMode="numeric" value={state.costPerServing} onChange={(e) => set("costPerServing", e.target.value.replace(/\D/g, ""))} placeholder="40" />}
           </Field>
         </div>
+
+        <Field label="Cuisine" error={errors.cuisine} check={unsure("cuisine")} className="max-w-xs">
+          {(p) => <Input {...p} value={state.cuisine} onChange={(e) => set("cuisine", e.target.value)} placeholder="Kerala" maxLength={40} />}
+        </Field>
 
         <fieldset>
           <legend className="mb-1.5 text-sm font-semibold">Effort</legend>
@@ -315,6 +432,15 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
               </label>
             ))}
           </div>
+        </fieldset>
+
+        <fieldset>
+          <legend className="mb-1 flex items-center gap-2 text-sm font-semibold">
+            What do you need to cook it?
+            {unsure("gear") ? <CheckNote /> : null}
+          </legend>
+          <p className="mb-3 text-sm text-ink-3">People who don&apos;t have these won&apos;t see it in their kitchen feed. Leave empty if it needs nothing special.</p>
+          <GearPicker value={state.gear} onChange={(g) => set("gear", g)} />
         </fieldset>
 
         <Field label="Tags" hint="Up to 8. Press Enter after each." error={errors.tags}>
@@ -360,7 +486,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
                 {state.ingredients.map((i, idx) => (
                   <Sortable key={i.key} id={i.key}>
                     {(handle) => (
-                      <div className="flex items-start gap-1.5">
+                      <div className={cn("flex items-start gap-1.5", unsure(`ingredients.${idx}`) && "rounded-xl bg-saffron/20 p-1.5")}>
                         {handle}
                         <div className="grid flex-1 grid-cols-[4.5rem_5rem_1fr] gap-1.5 sm:grid-cols-[4.5rem_5.5rem_1fr_10rem]">
                           <Input aria-label={`Amount ${idx + 1}`} value={i.quantity} onChange={(e) => updateIngredient(i.key, { quantity: e.target.value })} placeholder="1½" className="h-10 tabular" />
@@ -417,7 +543,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
                         {handle}
                         <span className="display mt-1.5 w-7 shrink-0 text-2xl text-basil tabular">{idx + 1}</span>
                         <div className="flex min-w-0 flex-1 flex-col gap-2">
-                          <Textarea aria-label={`Step ${idx + 1}`} value={s.body} onChange={(e) => updateStep(s.key, { body: e.target.value })} placeholder={idx === 0 ? "Heat the oil until it shimmers…" : "Then…"} rows={3} maxLength={1500} />
+                          <Textarea aria-label={`Step ${idx + 1}`} className={cn(unsure(`steps.${idx}`) && "border-saffron ring-2 ring-saffron/30")} value={s.body} onChange={(e) => updateStep(s.key, { body: e.target.value })} placeholder={idx === 0 ? "Heat the oil until it shimmers…" : "Then…"} rows={3} maxLength={1500} />
                           <div className="flex flex-wrap items-center gap-2">
                             <label className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-wash pr-1 pl-3 text-sm text-ink-2">
                               <Timer size={16} aria-hidden />
@@ -452,7 +578,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
           </Button>
         </section>
 
-        <div className="sticky bottom-20 z-10 -mx-4 flex flex-wrap items-center justify-end gap-3 border-t border-line bg-paper/95 px-4 py-4 backdrop-blur lg:bottom-0">
+        <div className="sticky bottom-20 z-10 -mx-4 flex flex-wrap items-center justify-end gap-3 border-t border-ink/10 bg-counter/95 px-4 py-4 backdrop-blur lg:bottom-0">
           {!isPublished ? (
             <Button type="button" variant="outline" size="lg" pending={pending === "draft"} disabled={!!pending} onClick={() => submit("draft")}>
               Save draft

@@ -7,9 +7,11 @@ import { hashPassword } from "better-auth/crypto";
 import { eq, like as likeOp, sql } from "drizzle-orm";
 
 import { closeDb, db } from "../lib/db";
-import { account, comment, follow, like, notification, recipe, save, user } from "../lib/db/schema";
+import { account, comment, follow, fridgeItem, like, notification, recipe, save, user } from "../lib/db/schema";
 import { createRecipe } from "../lib/services/recipes";
-import { comments, cooks, photos, recipes } from "./seed-data";
+import { logCook } from "../lib/services/cook-log";
+import type { GearKey } from "../lib/kitchen";
+import { comments, cooked, cooks, extras, fridges, photos, recipes } from "./seed-data";
 import { explainDbError } from "./db-errors";
 
 const DEMO_DOMAIN = "demo.crunchly.app";
@@ -34,6 +36,9 @@ async function main() {
       displayUsername: c.displayUsername,
       bio: c.bio,
       location: c.location,
+      kitchenGear: c.gear,
+      diet: c.diet,
+      onboardedAt: new Date(),
     });
     await db.insert(account).values({
       id: crypto.randomUUID(),
@@ -61,6 +66,8 @@ async function main() {
         difficulty: r.difficulty,
         cuisine: r.cuisine,
         tags: r.tags,
+        gear: (extras[r.title]?.gear ?? []) as GearKey[],
+        costPerServing: extras[r.title]?.cost ?? null,
         status: "published",
         ingredients: r.ingredients.map(([quantity, unit, name, note]) => ({ quantity, unit, name, note: note ?? null })),
         steps: r.steps.map((s) => (Array.isArray(s) ? { body: s[0], timerMinutes: s[1] } : { body: s, timerMinutes: null })),
@@ -102,6 +109,18 @@ async function main() {
       .values({ authorId: ids.get(author)!, recipeId, body, parentId, createdAt: new Date(now - (comments.length - i) * 1000 * 60 * 47) })
       .returning({ id: comment.id });
     if (!parentId) lastNote.set(recipeId, row.id);
+  }
+
+  // "I made this", spread over the last week so the streak stamps show up.
+  for (const [cook, title, daysAgo, note] of cooked) {
+    const made = await logCook(ids.get(cook)!, recipeIds.get(title)!, { note }, { trustImages: true });
+    const when = new Date(now - daysAgo * 24 * 3600 * 1000 - 3 * 3600 * 1000);
+    await db.execute(sql`update cook_log set created_at = ${when.toISOString()} where id = ${made.id}`);
+    await db.execute(sql`update ${notification} set created_at = ${when.toISOString()} where cook_log_id = ${made.id}`);
+  }
+
+  for (const [cook, items] of Object.entries(fridges)) {
+    await db.insert(fridgeItem).values(items.map((item) => ({ userId: ids.get(cook)!, item })));
   }
 
   // Activity tickets, generated from the likes, follows and comments above.

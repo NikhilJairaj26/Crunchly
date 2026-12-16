@@ -16,6 +16,7 @@ const ORDER: Record<NotificationItem["type"], string> = {
   comment: "Note",
   reply: "Reply",
   follow: "New regular",
+  made: "Cooked it",
 };
 
 function line(n: NotificationItem) {
@@ -28,6 +29,8 @@ function line(n: NotificationItem) {
       return <>replied to you on <b className="font-semibold">{n.recipe?.title}</b></>;
     case "follow":
       return <>follows your kitchen now</>;
+    case "made":
+      return <>cooked your <b className="font-semibold">{n.recipe?.title}</b></>;
   }
 }
 
@@ -44,7 +47,10 @@ export function NotificationsList({ items, unread }: { items: NotificationItem[]
     <div className="relative">
       <ul className="flex flex-col gap-5">
         {items.map((n) => {
-          const href = n.type === "follow" || !n.recipe ? `/u/${n.actor.username}` : `/r/${n.recipe.slug}${n.type === "like" ? "" : "#comments"}`;
+          const href =
+            n.type === "follow" || !n.recipe
+              ? `/u/${n.actor.username}`
+              : `/r/${n.recipe.slug}${n.type === "like" ? "" : n.type === "made" ? "#cooked" : "#comments"}`;
           return (
             <li key={n.id} className="drop-shadow-[0_6px_10px_rgb(23_35_26/0.12)]" style={{ transform: `rotate(${tiltFor(n.id)})` }}>
               <Link href={href} className="ticket block px-5 transition-transform hover:-translate-y-0.5">
@@ -62,6 +68,10 @@ export function NotificationsList({ items, unread }: { items: NotificationItem[]
                     </p>
                     {n.excerpt ? <p className="font-hand mt-1.5 line-clamp-2 text-[1.1rem] leading-snug text-ink-2">“{n.excerpt}”</p> : null}
                   </div>
+                  {n.photoUrl ? (
+                    // eslint-disable-next-line @next/next/no-img-element
+                    <img src={n.photoUrl} alt="" className="size-16 shrink-0 rotate-2 bg-wash object-cover p-1 shadow-[0_0_0_1px_var(--line)]" />
+                  ) : null}
                   {!n.read ? <span className="mt-1.5 size-2.5 shrink-0 rounded-full bg-stamp" aria-label="New" /> : null}
                 </div>
               </Link>

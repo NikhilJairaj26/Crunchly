@@ -14,6 +14,9 @@ export const limits = {
   upload: { name: "upload", max: 30, windowSeconds: 60 * 10 },
   report: { name: "report", max: 10, windowSeconds: 60 * 60 },
   search: { name: "search", max: 60, windowSeconds: 60 },
+  fridge: { name: "fridge", max: 90, windowSeconds: 60 },
+  scan: { name: "scan", max: 12, windowSeconds: 60 * 60 },
+  ai: { name: "ai", max: 40, windowSeconds: 60 * 60 },
 } satisfies Record<string, Limit>;
 
 /**

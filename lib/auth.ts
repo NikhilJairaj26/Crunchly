@@ -101,12 +101,18 @@ export const auth = betterAuth({
       location: { type: "string", required: false, input: false },
       website: { type: "string", required: false, input: false },
     },
-    changeEmail: { enabled: true },
+    // Changing email needs a confirmation email, so it's only on once a mail service is set up.
+    changeEmail: { enabled: Boolean(env.resendKey) },
     deleteUser: {
       enabled: true,
-      sendDeleteAccountVerification: async ({ user, url }) => {
-        await sendDeleteAccountEmail(user.email, url);
-      },
+      // With email set up, deletion is confirmed by a link. Without it, the password (or a fresh login) confirms it.
+      ...(env.resendKey
+        ? {
+            sendDeleteAccountVerification: async ({ user, url }: { user: { email: string }; url: string }) => {
+              await sendDeleteAccountEmail(user.email, url);
+            },
+          }
+        : {}),
     },
   },
 

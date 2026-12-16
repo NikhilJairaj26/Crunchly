@@ -3,7 +3,7 @@ import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { Suspense } from "react";
-import { CookingPot, Clock, Timer, Users } from "@phosphor-icons/react/dist/ssr";
+import { CheckCircle, CookingPot, Clock, CurrencyInr, Timer, Users, WarningCircle } from "@phosphor-icons/react/dist/ssr";
 
 import { Avatar } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
@@ -15,9 +15,15 @@ import { Comments } from "@/components/recipe/comments";
 import { OwnerActions } from "@/components/recipe/owner-actions";
 import { ShareButton } from "@/components/recipe/share-button";
 import { ReportButton } from "@/components/user/report-button";
+import { CookedIt } from "@/components/recipe/cooked-it";
+import { UseTheRest } from "@/components/recipe/use-the-rest";
+import { env } from "@/lib/env";
+import { gearLabel, rupees } from "@/lib/kitchen";
+import { listCookLogs } from "@/lib/services/cook-log";
+import { getKitchen } from "@/lib/services/users";
 import { formatMinutes } from "@/lib/format";
 import { currentViewer } from "@/lib/session";
-import { getRecipeBySlug } from "@/lib/services/recipes";
+import { getRecipeBySlug, leftoverIdeas } from "@/lib/services/recipes";
 import { listComments } from "@/lib/services/comments";
 import { getRecipeMeta } from "@/lib/services/meta";
 
@@ -73,8 +79,16 @@ async function Recipe({ params }: Props) {
   const viewer = await currentViewer();
   const recipe = await getRecipeBySlug(slug, viewer?.id ?? null);
   if (!recipe) notFound();
-  const comments = recipe.status === "published" ? await listComments(recipe.id, viewer?.id ?? null) : [];
+  const published = recipe.status === "published";
+  const [comments, cooks, leftovers, kitchen] = await Promise.all([
+    published ? listComments(recipe.id, viewer?.id ?? null) : Promise.resolve([]),
+    published ? listCookLogs(recipe.id, viewer?.id ?? null) : Promise.resolve([]),
+    published ? leftoverIdeas(recipe, viewer?.id ?? null) : Promise.resolve([]),
+    viewer ? getKitchen(viewer.id) : Promise.resolve(null),
+  ]);
   const signedIn = Boolean(viewer);
+  // Gear this recipe needs that the viewer said they don't have (only once they've set up their kitchen).
+  const lacking = kitchen?.gear.length ? recipe.gear.filter((g) => !kitchen.gear.includes(g)) : [];
 
   const prep = formatMinutes(recipe.prepMinutes);
   const cook = formatMinutes(recipe.cookMinutes);
@@ -156,7 +170,33 @@ async function Recipe({ params }: Props) {
             {cook ? <Fact icon={Timer} label="Cook" value={cook} /> : null}
             <Fact icon={Users} label="Serves" value={String(recipe.servings)} />
             <Fact icon={CookingPot} label="Effort" value={recipe.difficulty[0].toUpperCase() + recipe.difficulty.slice(1)} />
+            {recipe.costPerServing ? <Fact icon={CurrencyInr} label="A plate" value={rupees(recipe.costPerServing)} /> : null}
           </dl>
+
+          {recipe.gear.length ? (
+            <div className="mt-4 text-[0.9375rem]">
+              <p className="text-ink-2">
+                <span className="font-semibold text-ink">You&apos;ll need</span> {recipe.gear.map(gearLabel).join(", ").toLowerCase()}
+              </p>
+              {kitchen?.gear.length ? (
+                lacking.length ? (
+                  <p className="mt-1.5 inline-flex items-center gap-1.5 text-beet">
+                    <WarningCircle size={18} weight="fill" aria-hidden />
+                    Your kitchen doesn&apos;t have: {lacking.map(gearLabel).join(", ").toLowerCase()}
+                  </p>
+                ) : (
+                  <p className="mt-1.5 inline-flex items-center gap-1.5 text-basil">
+                    <CheckCircle size={18} weight="fill" aria-hidden />
+                    Fits your kitchen
+                  </p>
+                )
+              ) : null}
+            </div>
+          ) : (
+            <p className="mt-4 text-[0.9375rem] text-ink-2">
+              <span className="font-semibold text-ink">No special equipment.</span> A bowl and a spoon will do.
+            </p>
+          )}
 
           <div className="mt-6 flex flex-wrap items-center gap-3">
             {recipe.steps.length ? (
@@ -201,7 +241,27 @@ async function Recipe({ params }: Props) {
             </ol>
           </section>
 
-          {recipe.status === "published" ? (
+          {published ? (
+            <div className="mt-16 border-t border-line pt-10">
+              <CookedIt
+                recipeId={recipe.id}
+                recipeSlug={recipe.slug}
+                authorFirstName={recipe.author.name.split(" ")[0]}
+                initial={cooks}
+                total={recipe.madeCount}
+                signedIn={signedIn}
+                uploadsEnabled={Boolean(env.cloudinary)}
+              />
+            </div>
+          ) : null}
+
+          {leftovers.length ? (
+            <div className="mt-16 border-t border-line pt-10">
+              <UseTheRest groups={leftovers} />
+            </div>
+          ) : null}
+
+          {published ? (
             <div className="mt-16 border-t border-line pt-10">
               <Comments recipeId={recipe.id} initial={comments} signedIn={signedIn} nextPath={`/r/${recipe.slug}`} />
             </div>

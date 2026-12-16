@@ -23,9 +23,14 @@ export type RecipeCard = {
   difficulty: Difficulty;
   cuisine: string | null;
   tags: string[];
+  /** Equipment needed (lib/kitchen.ts GEAR keys). */
+  gear: string[];
+  /** Rupees per plate, as estimated by the cook. */
+  costPerServing: number | null;
   likeCount: number;
   commentCount: number;
   saveCount: number;
+  madeCount: number;
   likedByMe: boolean;
   savedByMe: boolean;
   status: "draft" | "published";
@@ -39,6 +44,8 @@ export type Ingredient = {
   unit: string | null;
   name: string;
   note: string | null;
+  /** Pantry key (lib/pantry.ts), when we recognise the ingredient. */
+  item: string | null;
 };
 
 export type Step = {
@@ -82,17 +89,47 @@ export type Profile = UserSummary & {
   isFollowing: boolean;
   followsMe: boolean;
   isBlocked: boolean;
+  /** Recipes this cook has made from others ("I made this"). */
+  madeCount: number;
+  /** ISO dates (YYYY-MM-DD) in the last 7 days on which this cook logged a cook. */
+  cookedDays: string[];
+  kitchenGear: string[];
 };
 
 export type NotificationItem = {
   id: string;
-  type: "like" | "comment" | "reply" | "follow";
+  type: "like" | "comment" | "reply" | "follow" | "made";
   read: boolean;
   createdAt: string;
   actor: UserSummary;
   recipe: { slug: string; title: string } | null;
   excerpt: string | null;
+  photoUrl: string | null;
 };
+
+export type CookLog = {
+  id: string;
+  photoUrl: string | null;
+  note: string | null;
+  createdAt: string;
+  cook: UserSummary;
+  recipe: { id: string; slug: string; title: string };
+  canDelete: boolean;
+};
+
+/** A recipe scored against what's in someone's fridge. */
+export type FridgeMatch = {
+  recipe: RecipeCard;
+  /** Pantry keys you have that the recipe uses (staples left out). */
+  have: string[];
+  /** Pantry keys the recipe needs that you don't have (staples left out). */
+  missing: string[];
+};
+
+/** Recipes that use up an ingredient this recipe leaves half-finished. */
+export type LeftoverGroup = { item: string; label: string; recipes: RecipeCard[] };
+
+export type Kitchen = { gear: string[]; diet: string; onboarded: boolean };
 
 export type Page<T> = { items: T[]; nextCursor: string | null };
 

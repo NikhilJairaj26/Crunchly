@@ -114,9 +114,9 @@ export function SignupForm({ next, google }: { next: string; google: boolean }) 
       else setErrors({ email: msg });
       return;
     }
-    // With email confirmation switched off, the account is signed in straight away.
+    // With email confirmation switched off, the account is signed in straight away: set up the kitchen first.
     if (data?.token) {
-      router.push(next);
+      router.push(`/welcome?next=${encodeURIComponent(next)}`);
       router.refresh();
       return;
     }

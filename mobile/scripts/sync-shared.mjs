@@ -2,7 +2,7 @@
 // Run: npm run sync-shared
 import { copyFileSync, mkdirSync } from "node:fs";
 
-const files = ["types.ts", "format.ts", "covers.ts", "parse-ingredient.ts", "brand.ts"];
+const files = ["types.ts", "format.ts", "covers.ts", "parse-ingredient.ts", "brand.ts", "pantry.ts", "kitchen.ts"];
 mkdirSync("src/shared", { recursive: true });
 for (const f of files) {
   copyFileSync(`../lib/${f}`, `src/shared/${f}`);
