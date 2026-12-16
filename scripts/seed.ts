@@ -6,7 +6,7 @@
 import { hashPassword } from "better-auth/crypto";
 import { eq, like as likeOp, sql } from "drizzle-orm";
 
-import { db } from "../lib/db";
+import { closeDb, db } from "../lib/db";
 import { account, comment, follow, like, notification, recipe, save, user } from "../lib/db/schema";
 import { createRecipe } from "../lib/services/recipes";
 import { comments, cooks, recipes } from "./seed-data";
@@ -122,10 +122,11 @@ async function main() {
     where r.id in ${allRecipes.length ? sql`(${sql.join(allRecipes.map((id) => sql`${id}`), sql`, `)})` : sql`(null)`}`);
 
   console.log(`Done. Log in as meera_cooks@${DEMO_DOMAIN} / ${PASSWORD}`);
-  process.exit(0);
+  await closeDb();
 }
 
-main().catch((e) => {
+main().catch(async (e) => {
   console.error(explainDbError(e, process.env.DATABASE_URL ?? ""));
+  await closeDb().catch(() => {});
   process.exit(1);
 });

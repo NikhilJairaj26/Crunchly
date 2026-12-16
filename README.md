@@ -56,7 +56,7 @@ flowchart LR
 |---|---|
 | Web | Next.js 16 (App Router, Cache Components, Partial Prerendering), React 19, Tailwind CSS 4 |
 | Mobile | Expo SDK 58, Expo Router with native tabs, TanStack Query with offline persistence |
-| Data | PostgreSQL (Neon in production), Drizzle ORM and migrations |
+| Data | PostgreSQL (Neon in production, embedded PGlite for local dev), Drizzle ORM and migrations |
 | Auth | Better Auth: email and password with verification, Google, Expo secure storage |
 | Media | Cloudinary signed direct uploads |
 | Email | Resend (logs to the console when no key is set) |
@@ -77,16 +77,14 @@ The web app reads data in Server Components through the same service layer the A
 
 ## Run it locally
 
-Requires Node 22+ and a Postgres 16 database. Pick one:
-
-- **Neon (no install):** create a free project at neon.tech and use its connection string as `DATABASE_URL`.
-- **Docker:** `docker run -d --name crunchly-db -e POSTGRES_HOST_AUTH_METHOD=trust -p 5432:5432 postgres:16`, then `docker exec crunchly-db createdb -U postgres crunchly`.
+Requires Node 22+. Nothing else: by default the app uses an embedded Postgres ([PGlite](https://pglite.dev)) stored in `.data/`. To use a real server instead, set `DATABASE_URL` to a `postgres://` URL (Neon, Docker or a local install).
 
 ```bash
 git clone https://github.com/NikhilJairaj26/crunchly.git
 cd crunchly
 npm install
 cp .env.example .env          # then fill in BETTER_AUTH_SECRET (openssl rand -base64 32)
+                              # stop `npm run dev` before migrating or seeding the embedded DB
 npm run db:migrate
 npm run db:seed               # 7 demo cooks and 15 recipes
 npm run dev

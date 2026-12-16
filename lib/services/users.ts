@@ -1,7 +1,7 @@
 import "server-only";
 import { and, count, desc, eq, exists, ilike, lt, not, or, sql } from "drizzle-orm";
 
-import { db } from "@/lib/db";
+import { db, rows } from "@/lib/db";
 import { block, follow, notification, recipe, report, user } from "@/lib/db/schema";
 import { badRequest, notFound } from "@/lib/api/errors";
 import type { Page, Profile, UserSummary } from "@/lib/types";
@@ -30,7 +30,7 @@ export async function getProfile(username: string, viewerId: string | null): Pro
     db.select({ n: count() }).from(follow).where(eq(follow.followingId, u.id)),
     db.select({ n: count() }).from(follow).where(eq(follow.followerId, u.id)),
     viewerId && !isMe
-      ? db.execute<{ is_following: boolean; follows_me: boolean; i_blocked: boolean; blocked_me: boolean }>(sql`
+      ? rows<{ is_following: boolean; follows_me: boolean; i_blocked: boolean; blocked_me: boolean }>(sql`
           select
             exists(select 1 from ${follow} where follower_id = ${viewerId} and following_id = ${u.id}) as is_following,
             exists(select 1 from ${follow} where follower_id = ${u.id} and following_id = ${viewerId}) as follows_me,
@@ -69,7 +69,7 @@ async function requireTarget(username: string, viewerId: string) {
 export async function setFollow(username: string, viewerId: string, following: boolean) {
   const target = await requireTarget(username, viewerId);
   if (following) {
-    const [b] = await db.execute<{ b: boolean }>(sql`select ${blockedBetween(viewerId, target.id)} as b`);
+    const [b] = await rows<{ b: boolean }>(sql`select ${blockedBetween(viewerId, target.id)} as b`);
     if (b?.b) throw notFound("User");
     const inserted = await db
       .insert(follow)

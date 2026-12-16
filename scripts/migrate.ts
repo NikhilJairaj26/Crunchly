@@ -1,8 +1,8 @@
 /** Applies SQL migrations from ./drizzle. Run: npm run db:migrate */
-import { drizzle } from "drizzle-orm/postgres-js";
-import { migrate } from "drizzle-orm/postgres-js/migrator";
-import postgres from "postgres";
+import { migrate as migratePg } from "drizzle-orm/postgres-js/migrator";
+import { migrate as migrateLite } from "drizzle-orm/pglite/migrator";
 
+import { connect } from "../lib/db/connect";
 import { explainDbError } from "./db-errors";
 
 const url = process.env.DATABASE_URL;
@@ -11,15 +11,18 @@ if (!url) {
   process.exit(1);
 }
 
-const client = postgres(url, { max: 1, prepare: false, onnotice: () => {} });
+async function main() {
+  const conn = connect(url!);
+  try {
+    const run = conn.kind === "pglite" ? migrateLite : migratePg;
+    await run(conn.db as never, { migrationsFolder: "./drizzle" });
+    console.log(conn.kind === "pglite" ? `Database is up to date (embedded, ${url!.slice(7)}).` : "Database is up to date.");
+  } catch (error) {
+    console.error(explainDbError(error, url!));
+    process.exitCode = 1;
+  } finally {
+    await conn.close();
+  }
+}
 
-migrate(drizzle(client), { migrationsFolder: "./drizzle" })
-  .then(() => {
-    console.log("Database is up to date.");
-    return client.end();
-  })
-  .catch(async (error) => {
-    console.error(explainDbError(error, url));
-    await client.end({ timeout: 1 });
-    process.exit(1);
-  });
+main();

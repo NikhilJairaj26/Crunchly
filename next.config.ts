@@ -12,6 +12,8 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   poweredByHeader: false,
+  // Embedded Postgres ships WASM files; load it from node_modules instead of bundling.
+  serverExternalPackages: ["@electric-sql/pglite"],
   // Don't write AI-agent instruction files into the repo during `next dev`.
   agentRules: false,
   experimental: { agentUpgrade: false },

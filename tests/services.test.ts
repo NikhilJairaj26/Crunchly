@@ -1,7 +1,7 @@
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { eq, sql } from "drizzle-orm";
 
-import { db } from "@/lib/db";
+import { closeDb, db } from "@/lib/db";
 import { notification, recipe, user } from "@/lib/db/schema";
 import { ApiError } from "@/lib/api/errors";
 import { addComment, deleteComment, listComments } from "@/lib/services/comments";
@@ -60,7 +60,7 @@ beforeEach(async () => {
 });
 
 afterAll(async () => {
-  await db.$client.end();
+  await closeDb();
 });
 
 describe("recipes", () => {

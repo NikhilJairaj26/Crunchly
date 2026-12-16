@@ -1,7 +1,7 @@
 import "server-only";
 import { and, asc, desc, eq, exists, ilike, inArray, lt, not, or, sql, type SQL } from "drizzle-orm";
 
-import { db } from "@/lib/db";
+import { db, rows as sqlRows } from "@/lib/db";
 import { follow, ingredient, like, notification, recipe, save, step, user } from "@/lib/db/schema";
 import { forbidden, notFound } from "@/lib/api/errors";
 import type { RecipeInput } from "@/lib/validation";
@@ -224,7 +224,7 @@ export async function searchRecipes(opts: { q: string; viewerId: string | null; 
 }
 
 export async function popularTags(limit = 12) {
-  const rows = await db.execute<{ tag: string; uses: number }>(sql`
+  const rows = await sqlRows<{ tag: string; uses: number }>(sql`
     select tag, count(*)::int as uses
     from ${recipe}, unnest(${recipe.tags}) as tag
     where ${recipe.status} = 'published'
@@ -247,7 +247,7 @@ async function loadDetail(where: SQL, viewerId: string | null): Promise<RecipeDe
   if (row.status !== "published" && !isOwner) return null;
 
   if (!isOwner && viewerId) {
-    const [blocked] = await db.execute<{ b: boolean }>(
+    const [blocked] = await sqlRows<{ b: boolean }>(
       sql`select ${blockedBetween(viewerId, row.authorId)} as b`,
     );
     if (blocked?.b) return null;
