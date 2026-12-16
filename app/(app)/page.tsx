@@ -11,9 +11,10 @@ import { cn } from "@/lib/cn";
 import { currentViewer } from "@/lib/session";
 import { latestMade } from "@/lib/services/cook-log";
 import { listQuestions } from "@/lib/services/help";
-import { listFeed, popularTags, timeFilter } from "@/lib/services/recipes";
+import { featuredRecipe, listFeed, popularTags, timeFilter } from "@/lib/services/recipes";
 import { getKitchen, suggestedCooks } from "@/lib/services/users";
 import { Tonight } from "@/components/recipe/tonight";
+import { RecipePost } from "@/components/recipe/post";
 import { FeedFilters, type FeedFilterState } from "@/components/recipe/feed-filters";
 import type { DietKey } from "@/lib/kitchen";
 
@@ -50,7 +51,7 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
   // Once you've told us your kitchen, the feed sticks to it unless you switch it off.
   const fit = kitchenSet && params.fit !== "0";
 
-  const [page, tags, cooks, made, questions] = await Promise.all([
+  const [page, tags, cooks, made, questions, featured] = await Promise.all([
     listFeed({
       viewerId: viewer?.id ?? null,
       tab,
@@ -68,6 +69,8 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
     suggestedCooks(viewer?.id ?? null, 4),
     latestMade(viewer?.id ?? null, 10),
     listQuestions({ viewerId: viewer?.id ?? null, limit: 8 }),
+    // Only on the plain front page: a filter means they know what they want.
+    tab === "explore" && !tag && !budget && !time && !few && params.fit !== "1" ? featuredRecipe(viewer?.id ?? null) : null,
   ]);
 
   const filterState: FeedFilterState = { tab, tag, budget, time, few, kitchenSet, fit };
@@ -110,8 +113,17 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
         {viewer && !kitchen?.onboarded ? <KitchenNudge /> : null}
         {tab === "explore" && !tag ? <Tonight /> : null}
 
+        {featured ? (
+          <section aria-labelledby="featured" className="mb-12">
+            <h2 id="featured" className="display mb-4 text-2xl">
+              Everyone should make this once
+            </h2>
+            <RecipePost recipe={featured} signedIn={Boolean(viewer)} priority />
+          </section>
+        ) : null}
+
         {page.items.length ? (
-          <RecipeGrid key={source} initial={page} source={source} signedIn={Boolean(viewer)} layout="feed" questions={tab === "explore" && !tag ? questions.items : []} viewerId={viewer?.id ?? null} />
+          <RecipeGrid key={source} initial={featured ? { ...page, items: page.items.filter((r) => r.id !== featured.id) } : page} source={source} signedIn={Boolean(viewer)} layout="feed" questions={tab === "explore" && !tag ? questions.items : []} viewerId={viewer?.id ?? null} />
         ) : tab === "following" ? (
           <Empty
             title="Quiet in here"

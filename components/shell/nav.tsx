@@ -23,7 +23,7 @@ import { Bell } from "./bell";
 import { CountBadge } from "./count-badge";
 import { FridgeIcon } from "./fridge-icon";
 
-export type NavViewer = { username: string; name: string; image: string | null; unread: number; messages: number } | null;
+export type NavViewer = { username: string; name: string; image: string | null; unread: number; messages: number; admin: boolean } | null;
 
 type Icon = (p: { size?: number; weight?: "regular" | "fill" }) => React.ReactNode;
 type Item = { href: string; label: string; icon: Icon; match?: (p: string) => boolean; badge?: number };

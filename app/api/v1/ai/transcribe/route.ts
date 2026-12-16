@@ -1,6 +1,7 @@
 import { authedRoute } from "@/lib/api/handler";
 import { badRequest } from "@/lib/api/errors";
 import { limits } from "@/lib/api/rate-limit";
+import { assertAiOn } from "@/lib/services/settings";
 import { transcribe } from "@/lib/services/ai-recipe";
 
 const MAX_BYTES = 12 * 1024 * 1024;
@@ -8,6 +9,7 @@ const MAX_BYTES = 12 * 1024 * 1024;
 /** Voice note in, text out. The audio is not stored. */
 export const POST = authedRoute(
   async ({ req }) => {
+    await assertAiOn();
     const form = await req.formData().catch(() => null);
     const file = form?.get("audio");
     if (!(file instanceof Blob) || !file.size) throw badRequest("Record something first.");

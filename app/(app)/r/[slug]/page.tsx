@@ -93,6 +93,9 @@ async function Recipe({ params }: Props) {
   return (
     <LikeProvider recipeId={recipe.id} liked={recipe.likedByMe} count={recipe.likeCount} signedIn={signedIn}>
     <article>
+      {recipe.status === "hidden" ? (
+        <p className="mb-4 rounded-xl bg-beet px-4 py-2.5 font-semibold text-paper lg:mr-14">We&apos;ve hidden this recipe after a report. Only you can see it.</p>
+      ) : null}
       {recipe.status === "draft" ? (
         <p className="mb-4 rounded-xl bg-haldi px-4 py-2.5 font-semibold text-haldi-ink lg:mr-14">This is a draft. Only you can see it until you publish.</p>
       ) : null}

@@ -11,9 +11,16 @@ export class RequestError extends Error {
 }
 
 /** Small JSON fetch wrapper for the /api/v1 endpoints, used by client components. */
-export async function api<T = unknown>(path: string, init: RequestInit & { json?: unknown } = {}): Promise<T> {
+type Init = RequestInit & { json?: unknown };
+
+export const api = <T = unknown>(path: string, init?: Init) => call<T>("/api/v1", path, init);
+
+/** The same, for the admin panel's own endpoints. */
+export const adminApi = <T = unknown>(path: string, init?: Init) => call<T>("/api/admin", path, init);
+
+async function call<T>(base: string, path: string, init: Init = {}): Promise<T> {
   const { json, headers, ...rest } = init;
-  const res = await fetch(`/api/v1${path}`, {
+  const res = await fetch(`${base}${path}`, {
     ...rest,
     headers: { ...(json !== undefined ? { "content-type": "application/json" } : {}), ...headers },
     body: json !== undefined ? JSON.stringify(json) : rest.body,

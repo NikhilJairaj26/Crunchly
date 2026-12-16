@@ -1,5 +1,5 @@
 import "server-only";
-import { and, asc, desc, eq, exists, ilike, inArray, lt, not, or, sql, type SQL } from "drizzle-orm";
+import { and, asc, desc, eq, isNotNull, exists, ilike, inArray, lt, not, or, sql, type SQL } from "drizzle-orm";
 
 import { db, rows as sqlRows } from "@/lib/db";
 import { follow, ingredient, like, notification, recipe, save, step, user } from "@/lib/db/schema";
@@ -65,7 +65,7 @@ type CardRow = {
   commentCount: number;
   saveCount: number;
   madeCount: number;
-  status: "draft" | "published";
+  status: "draft" | "published" | "hidden";
   publishedAt: Date | null;
   createdAt: Date;
   authorId: string;
@@ -176,6 +176,18 @@ function filterSql(f: FeedFilters): SQL[] {
   if (f.maxServings) out.push(sql`${recipe.servings} <= ${f.maxServings}`);
   if (f.difficulties?.length) out.push(inArray(recipe.difficulty, f.difficulties));
   return out;
+}
+
+/** The recipe an admin last put at the top of the feed. */
+export async function featuredRecipe(viewerId: string | null): Promise<RecipeCard | null> {
+  const [row] = await db
+    .select(cardSelect(viewerId))
+    .from(recipe)
+    .innerJoin(user, eq(user.id, recipe.authorId))
+    .where(and(PUBLISHED, isNotNull(recipe.featuredAt), not(blockedBetween(viewerId, recipe.authorId))))
+    .orderBy(desc(recipe.featuredAt))
+    .limit(1);
+  return row ? toCard(row) : null;
 }
 
 export async function listFeed(opts: {
@@ -422,7 +434,7 @@ export async function createRecipe(authorId: string, input: RecipeInput, opts: {
 async function ownedRecipe(id: string, userId: string) {
   const existing = await db.query.recipe.findFirst({
     where: eq(recipe.id, id),
-    columns: { id: true, authorId: true, publishedAt: true, slug: true },
+    columns: { id: true, authorId: true, publishedAt: true, slug: true, status: true },
   });
   if (!existing) throw notFound("Recipe");
   if (existing.authorId !== userId) throw forbidden();
@@ -437,6 +449,8 @@ export async function updateRecipe(id: string, userId: string, input: RecipeInpu
       .update(recipe)
       .set({
         ...values(input),
+        // Only an admin can bring a hidden recipe back.
+        ...(existing.status === "hidden" ? { status: "hidden" as const } : {}),
         publishedAt: input.status === "published" ? (existing.publishedAt ?? new Date()) : existing.publishedAt,
       })
       .where(eq(recipe.id, id));

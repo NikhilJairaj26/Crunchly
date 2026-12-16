@@ -50,6 +50,10 @@ export const user = pgTable("user", {
     .default(sql`'{}'::text[]`),
   /** One of lib/kitchen.ts DIETS. */
   diet: text("diet").notNull().default("any"),
+  /** "admin" opens /admin. Given with `npm run make-admin` or by another admin. */
+  role: text("role").$type<"user" | "admin">().notNull().default("user"),
+  /** Banned cooks are logged out and can't log in or post. */
+  bannedAt: timestamp("banned_at", { withTimezone: true }),
   /** Set when the welcome steps are finished or skipped. */
   onboardedAt: timestamp("onboarded_at", { withTimezone: true }),
   createdAt: createdAt(),
@@ -121,7 +125,7 @@ export const rateLimit = pgTable("rate_limit", {
 /* -------------------------------------------------------------------------- */
 
 export const difficulty = pgEnum("difficulty", ["easy", "medium", "hard"]);
-export const recipeStatus = pgEnum("recipe_status", ["draft", "published"]);
+export const recipeStatus = pgEnum("recipe_status", ["draft", "published", "hidden"]);
 export const notificationType = pgEnum("notification_type", [
   "like",
   "comment",
@@ -163,6 +167,8 @@ export const recipe = pgTable(
     /** The cook's estimate of what one plate costs, in rupees. */
     costPerServing: integer("cost_per_serving"),
     status: recipeStatus("status").notNull().default("draft"),
+    /** Set when an admin put it at the top of the feed. */
+    featuredAt: timestamp("featured_at", { withTimezone: true }),
     likeCount: integer("like_count").notNull().default(0),
     commentCount: integer("comment_count").notNull().default(0),
     saveCount: integer("save_count").notNull().default(0),
@@ -252,6 +258,8 @@ export const comment = pgTable(
     body: text("body").notNull(),
     /** Set on a "made it" note: the cook it belongs to, which also holds the photo. */
     cookLogId: text("cook_log_id").references((): AnyPgColumn => cookLog.id, { onDelete: "set null" }),
+    /** Set when an admin hid it. deletedAt is set too, and the words are kept so it can come back. */
+    hiddenAt: timestamp("hidden_at", { withTimezone: true }),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
@@ -343,6 +351,8 @@ export const question = pgTable(
     /** The answer the asker said worked. */
     solvedAnswerId: text("solved_answer_id"),
     lastActivityAt: timestamp("last_activity_at", { withTimezone: true }).notNull().defaultNow(),
+    /** Set when an admin hid it. deletedAt is set too, and the words are kept so it can come back. */
+    hiddenAt: timestamp("hidden_at", { withTimezone: true }),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
@@ -362,6 +372,8 @@ export const answer = pgTable(
     body: text("body").notNull(),
     photoUrl: text("photo_url"),
     helpfulCount: integer("helpful_count").notNull().default(0),
+    /** Set when an admin hid it. deletedAt is set too, and the words are kept so it can come back. */
+    hiddenAt: timestamp("hidden_at", { withTimezone: true }),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
@@ -437,7 +449,38 @@ export const report = pgTable("report", {
   targetType: reportTarget("target_type").notNull(),
   targetId: text("target_id").notNull(),
   reason: text("reason").notNull(),
+  resolvedAt: timestamp("resolved_at", { withTimezone: true }),
+  resolvedBy: text("resolved_by").references(() => user.id, { onDelete: "set null" }),
+  /** What the admin did: dismissed, hidden, deleted, banned. */
+  outcome: text("outcome"),
   createdAt: createdAt(),
+}, (t) => [index("report_target_idx").on(t.targetType, t.targetId), index("report_open_idx").on(t.resolvedAt, t.createdAt)]);
+
+/** Everything an admin did, and when. */
+export const auditLog = pgTable(
+  "audit_log",
+  {
+    id: id(),
+    adminId: text("admin_id").references(() => user.id, { onDelete: "set null" }),
+    action: text("action").notNull(),
+    targetType: text("target_type"),
+    targetId: text("target_id"),
+    detail: text("detail"),
+    createdAt: createdAt(),
+  },
+  (t) => [index("audit_log_created_idx").on(t.createdAt)],
+);
+
+/** One row of switches for the whole site. */
+export const siteSettings = pgTable("site_settings", {
+  id: integer("id").primaryKey().default(1),
+  /** Shown across the top of the site. Null means no banner. */
+  notice: text("notice"),
+  signupsOpen: boolean("signups_open").notNull().default(true),
+  aiEnabled: boolean("ai_enabled").notNull().default(true),
+  /** Phones with an older app are asked to update. */
+  minAppVersion: text("min_app_version").notNull().default("1.0.0"),
+  updatedAt: updatedAt(),
 });
 
 export const notification = pgTable(

@@ -33,7 +33,7 @@ export type RecipeCard = {
   madeCount: number;
   likedByMe: boolean;
   savedByMe: boolean;
-  status: "draft" | "published";
+  status: "draft" | "published" | "hidden";
   publishedAt: string | null;
   author: UserSummary;
 };

@@ -3,6 +3,7 @@ import { notFound } from "next/navigation";
 import { Suspense } from "react";
 
 import { RecipeEditor } from "@/components/editor/recipe-editor";
+import { getSettings } from "@/lib/services/settings";
 import { requireViewer } from "@/lib/session";
 import { getRecipeBySlug } from "@/lib/services/recipes";
 
@@ -26,5 +27,5 @@ async function Editor({ params }: Props) {
   const viewer = await requireViewer(`/r/${slug}/edit`);
   const recipe = await getRecipeBySlug(slug, viewer.id);
   if (!recipe || !recipe.isOwner) notFound();
-  return <RecipeEditor recipe={recipe} />;
+  return <RecipeEditor recipe={recipe} ai={(await getSettings()).aiEnabled} />;
 }

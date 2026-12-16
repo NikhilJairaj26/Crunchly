@@ -3,8 +3,9 @@ import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 
 import { closeDb, db } from "@/lib/db";
-import { user } from "@/lib/db/schema";
+import { account, session, user } from "@/lib/db/schema";
 import { ApiError } from "@/lib/api/errors";
+import { act, adminUser, auditEntries, backup, findContent, isAdmin, openReportCount, reportQueue, stats } from "@/lib/services/admin";
 import { draftSchema } from "@/lib/services/ai-recipe";
 import { addComment, deleteComment, listComments } from "@/lib/services/comments";
 import { latestMade, listCooksBy, listMadeBy, logCook } from "@/lib/services/cook-log";
@@ -12,7 +13,8 @@ import { matchFridge, setFridge, getFridge } from "@/lib/services/fridge";
 import { answersBy, answerQuestion, askQuestion, listQuestions, markSolved, setStuck } from "@/lib/services/help";
 import { deleteMessage, getChat, listChats, muteChat, peopleToSendTo, readChat, sendMessage, tasteMessage, unreadChats } from "@/lib/services/messages";
 import { listNotifications, markRead, unreadCount } from "@/lib/services/notifications";
-import { createRecipe, getRecipeBySlug, leftoverIdeas, listFeed, pickTonight, setLike, setSave, timeFilter } from "@/lib/services/recipes";
+import { createRecipe, featuredRecipe, getRecipeBySlug, leftoverIdeas, listFeed, pickTonight, setLike, setSave, timeFilter, updateRecipe } from "@/lib/services/recipes";
+import { getSettings, saveSettings } from "@/lib/services/settings";
 import { createReport, getKitchen, getProfile, setBlock, setFollow, updateKitchen } from "@/lib/services/users";
 import { fitsDiet, fitsKitchen } from "@/lib/kitchen";
 import { COVERS, dishColour } from "@/lib/covers";
@@ -469,5 +471,109 @@ describe("messages", () => {
     const older = await getChat(cook, "eater", { before: latest.earlier! });
     expect(older.messages.map((m) => m.body)).toEqual(["n0", "n1", "n2", "n3", "n4"]);
     expect(older.earlier).toBeNull();
+  });
+});
+
+describe("admin", () => {
+  let boss: string;
+  beforeEach(async () => {
+    await db.execute(sql`truncate table site_settings`);
+    boss = await makeUser("boss");
+    await db.update(user).set({ role: "admin" }).where(sql`id = ${boss}`);
+  });
+  const on = (type: "recipe" | "comment" | "question" | "answer" | "user" | "conversation", id: string) => ({ type, id });
+
+  it("is only for admins who aren't banned", async () => {
+    expect(await isAdmin(boss)).toBe(true);
+    expect(await isAdmin(cook)).toBe(false);
+    await db.update(user).set({ bannedAt: new Date() }).where(sql`id = ${boss}`);
+    expect(await isAdmin(boss)).toBe(false);
+  });
+
+  it("hides a recipe, keeps it hidden whatever its owner does, and brings it back", async () => {
+    const { id, slug } = await createRecipe(cook, recipe({ title: "Dal" }));
+    await createReport(eater, { targetType: "recipe", targetId: id, reason: "copied" });
+    await createReport(boss, { targetType: "recipe", targetId: id, reason: "stolen photo" });
+    expect(await openReportCount()).toBe(1);
+    expect((await reportQueue())[0]).toMatchObject({ item: { title: "Dal" }, reasons: [{ reason: "stolen photo" }, { reason: "copied" }] });
+
+    await act(boss, { action: "hide", target: on("recipe", id) });
+    expect(await openReportCount()).toBe(0);
+    expect(await getRecipeBySlug(slug, eater)).toBeNull();
+    await updateRecipe(id, cook, recipe({ title: "Dal again" }));
+    expect((await getRecipeBySlug(slug, cook))?.status).toBe("hidden");
+    expect((await listFeed({ viewerId: null, tab: "explore", limit: 5 })).items).toHaveLength(0);
+    await expect(act(boss, { action: "feature", target: on("recipe", id) })).rejects.toThrow(ApiError);
+
+    await act(boss, { action: "unhide", target: on("recipe", id) });
+    await act(boss, { action: "feature", target: on("recipe", id) });
+    expect((await featuredRecipe(null))?.title).toBe("Dal again");
+    expect((await auditEntries()).map((a) => a.action)).toEqual(["feature", "unhide", "hide"]);
+  });
+
+  it("hides and returns notes, questions and answers with their counts", async () => {
+    const { id: recipeId, slug } = await createRecipe(cook, recipe({}));
+    const note = await addComment(recipeId, eater, { body: "Rude words" });
+    await act(boss, { action: "hide", target: on("comment", note.id) });
+    expect((await getRecipeBySlug(slug, null))?.commentCount).toBe(0);
+    expect((await findContent("comment", { hiddenOnly: true }))[0].body).toBe("Rude words");
+    await act(boss, { action: "unhide", target: on("comment", note.id) });
+    expect((await getRecipeBySlug(slug, null))?.commentCount).toBe(1);
+
+    const { id: q } = await askQuestion(cook, { title: "Is this mould or masala?", tags: [] });
+    const { id: a } = await answerQuestion(eater, q, { body: "Masala, probably" });
+    await act(boss, { action: "hide", target: on("answer", a) });
+    expect((await listQuestions({ viewerId: null, limit: 5 })).items[0].answerCount).toBe(0);
+    await act(boss, { action: "unhide", target: on("answer", a) });
+    expect((await listQuestions({ viewerId: null, limit: 5 })).items[0].answerCount).toBe(1);
+    await act(boss, { action: "delete", target: on("question", q) });
+    expect(await findContent("question", {})).toHaveLength(0);
+  });
+
+  it("shows a reported chat, and bans from it", async () => {
+    const { id: m } = await sendMessage(eater, "cook", { body: "Something horrid" });
+    await deleteMessage(eater, m);
+    const chat = await getChat(cook, "eater");
+    await createReport(cook, { targetType: "conversation", targetId: chat.id!, reason: "horrid" });
+    expect((await reportQueue())[0].chat).toMatchObject({ members: expect.arrayContaining([expect.objectContaining({ username: "eater" })]), messages: [{ body: "Something horrid", deleted: true }] });
+
+    await db.insert(session).values({ id: "s", token: "t", userId: eater, expiresAt: new Date(Date.now() + 1e6) });
+    await act(boss, { action: "ban", target: on("user", eater), about: on("conversation", chat.id!) });
+    expect(await openReportCount()).toBe(0);
+    expect(await db.select().from(session)).toHaveLength(0);
+    expect((await adminUser("eater"))?.user.banned).toBe(true);
+    await askQuestion(cook, { title: "How much salt is a pinch?", tags: [] });
+    await createReport(eater, { targetType: "user", targetId: cook, reason: "grumpy" });
+    expect((await adminUser("cook"))?.user).toMatchObject({ questions: 1, recipes: 0, reports: 1 });
+  });
+
+  it("protects admins from each other and themselves", async () => {
+    await expect(act(boss, { action: "ban", target: on("user", boss) })).rejects.toThrow(ApiError);
+    await expect(act(boss, { action: "remove_admin", target: on("user", boss) })).rejects.toThrow(ApiError);
+    await act(boss, { action: "make_admin", target: on("user", cook) });
+    await expect(act(boss, { action: "ban", target: on("user", cook) })).rejects.toThrow(ApiError);
+    await expect(act(boss, { action: "delete", target: on("user", eater) })).rejects.toThrow(ApiError);
+  });
+
+  it("backs up everything except sign-in secrets", async () => {
+    await db.insert(account).values({ id: "a", accountId: "a", providerId: "credential", userId: cook, password: "HASHED-SECRET" });
+    await db.insert(session).values({ id: "s", token: "SESSION-SECRET", userId: cook, expiresAt: new Date() });
+    let out = "";
+    for await (const part of backup()) out += part;
+    const { tables } = JSON.parse(out);
+    expect(tables.user).toHaveLength(3);
+    expect(Object.keys(tables)).toEqual(expect.arrayContaining(["recipe", "message", "audit_log", "site_settings"]));
+    for (const secret of ["account", "session", "verification"]) expect(tables).not.toHaveProperty(secret);
+    expect(out).not.toMatch(/HASHED-SECRET|SESSION-SECRET/);
+  });
+
+  it("counts the last 30 days and saves settings with a trace", async () => {
+    const signups = (await stats()).find((s) => s.key === "signups")!;
+    expect(signups).toMatchObject({ week: 3, month: 3 });
+    expect(signups.days).toHaveLength(30);
+    expect(await getSettings()).toMatchObject({ signupsOpen: true, notice: null });
+    await saveSettings(boss, { notice: "Back soon", signupsOpen: false, aiEnabled: true, minAppVersion: "1.0.0" });
+    expect(await getSettings()).toMatchObject({ signupsOpen: false, notice: "Back soon" });
+    expect((await auditEntries())[0]).toMatchObject({ action: "settings", detail: "notice: Back soon, signupsOpen: false" });
   });
 });

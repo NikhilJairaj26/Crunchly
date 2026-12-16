@@ -32,6 +32,7 @@ Positioning: **learn to cook with help from other home cooks**. People cooking o
 npm install
 npm run db:migrate      # apply drizzle/ migrations (also backfills ingredient.item)
 npm run db:seed         # demo cooks, recipes, fridges, Kitchen help questions, shelves
+npm run make-admin -- someone@example.com   # give an account the admin panel
 npm run dev             # or npm run dev:wasm where Windows blocks native SWC
 npx tsc --noEmit && npx eslint .
 npx vitest run          # tests/ — needs a Postgres DATABASE_URL or pglite
@@ -53,6 +54,9 @@ Tests run on the embedded database with `TEST_DATABASE_URL="pglite:./.data/test"
   `/settings`, `/profile/edit`, `/new`
 - `app/(app)/messages` one-to-one chats, addressed by the other cook's username (`/messages/[username]`). Open chats poll
   `GET /api/v1/messages/[username]?since=` every 3s (12s once quiet); rules live in `lib/services/messages.ts`
+- `app/admin` the admin panel (reports, cooks, content, settings, backups) and `app/api/admin/*`. Every page calls
+  `requireAdmin()` and every route is an `adminRoute`; everyone else gets a 404. Rules in `lib/services/admin.ts`, site
+  switches in `lib/services/settings.ts`. Hidden posts have `deletedAt` + `hiddenAt` (recipes: status `hidden`)
 - `app/(focus)/welcome` onboarding (kitchen gear + diet)
 - `app/api/` route handlers; they call `lib/services/*` and validate with `lib/validation.ts` (zod)
 - `lib/services/`: recipes (feed + filters, tonight picker, leftovers), fridge, scan, ai-recipe, cook-log,

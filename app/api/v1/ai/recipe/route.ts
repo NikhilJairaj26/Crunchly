@@ -2,6 +2,7 @@ import { z } from "zod";
 
 import { authedRoute, readJson } from "@/lib/api/handler";
 import { limits } from "@/lib/api/rate-limit";
+import { assertAiOn } from "@/lib/services/settings";
 import { draftRecipe } from "@/lib/services/ai-recipe";
 
 const body = z.union([
@@ -10,4 +11,7 @@ const body = z.union([
 ]);
 
 /** Writes a recipe draft from text, or edits a draft as instructed. */
-export const POST = authedRoute(async ({ req }) => draftRecipe(await readJson(req, body)), { limit: limits.ai });
+export const POST = authedRoute(async ({ req }) => {
+  await assertAiOn();
+  return draftRecipe(await readJson(req, body));
+}, { limit: limits.ai });

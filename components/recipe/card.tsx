@@ -6,7 +6,7 @@ import { LikeButton, LikeProvider, SaveButton } from "./reactions";
 
 /** A dish as a small packet, for profiles, the Recipe box and search. */
 export function RecipeCard({ recipe, signedIn, priority }: { recipe: Card; signedIn: boolean; priority?: boolean }) {
-  const draft = recipe.status === "draft";
+  const draft = recipe.status !== "published";
   return (
     <LikeProvider recipeId={recipe.id} liked={recipe.likedByMe} count={recipe.likeCount} signedIn={signedIn}>
       <article>
@@ -15,7 +15,7 @@ export function RecipeCard({ recipe, signedIn, priority }: { recipe: Card; signe
         </Link>
         <div className="mt-1 flex items-center justify-between gap-1">
           {draft ? (
-            <span className="px-1 py-1.5 text-sm font-semibold text-beet">Draft, only you see it</span>
+            <span className="px-1 py-1.5 text-sm font-semibold text-beet">{recipe.status === "hidden" ? "Hidden after a report" : "Draft, only you see it"}</span>
           ) : (
             <>
               <Link href={`/u/${recipe.author.username}`} className="min-w-0 truncate px-1 text-sm text-ink-2 hover:text-ink">

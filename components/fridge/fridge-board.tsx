@@ -65,11 +65,13 @@ async function shrink(file: File): Promise<Blob> {
 
 export function FridgeBoard({
   signedIn,
+  canScan = true,
   initialItems,
   initialMatches,
   kitchenSet,
 }: {
   signedIn: boolean;
+  canScan?: boolean;
   initialItems: string[];
   initialMatches: FridgeMatch[];
   /** Whether the cook has told us their equipment and diet (results are filtered by it). */
@@ -153,7 +155,7 @@ export function FridgeBoard({
           </p>
         )}
 
-        <Scan signedIn={signedIn} onFound={add} />
+        {canScan ? <Scan signedIn={signedIn} onFound={add} /> : null}
 
         {COMMON.some((k) => !items.includes(k)) ? (
           <div className="mt-6 border-t border-line pt-4">

@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { BookmarkSimple, CaretUpDown, GearSix, PencilSimple, SignOut, UserCircle } from "@phosphor-icons/react";
+import { BookmarkSimple, CaretUpDown, GearSix, PencilSimple, ShieldCheck, SignOut, UserCircle } from "@phosphor-icons/react";
 
 import { Avatar } from "@/components/ui/avatar";
 import { authClient } from "@/lib/client/auth-client";
@@ -90,6 +90,12 @@ export function AccountMenu({ viewer, compact }: { viewer: NonNullable<NavViewer
             <GearSix size={20} />
             Settings
           </Link>
+          {viewer.admin ? (
+            <Link role="menuitem" href="/admin" onClick={() => setOpen(false)} className={item}>
+              <ShieldCheck size={20} />
+              Admin
+            </Link>
+          ) : null}
           <div className="my-1 border-t border-line" />
           <button role="menuitem" type="button" onClick={logOut} className={cn(item, "w-full")}>
             <SignOut size={20} />

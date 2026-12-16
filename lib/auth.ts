@@ -1,5 +1,6 @@
 import "server-only";
 import { betterAuth } from "better-auth";
+import { APIError } from "better-auth/api";
 import { drizzleAdapter } from "better-auth/adapters/drizzle";
 import { nextCookies } from "better-auth/next-js";
 import { username } from "better-auth/plugins";
@@ -9,6 +10,7 @@ import { db } from "./db";
 import * as schema from "./db/schema";
 import { sendDeleteAccountEmail, sendPasswordResetEmail, sendVerificationEmail } from "./email";
 import { env } from "./env";
+import { getSettings } from "./services/settings";
 import { RESERVED_USERNAMES, USERNAME_PATTERN, generateUsernameBase } from "./usernames";
 import { eq } from "drizzle-orm";
 
@@ -120,11 +122,21 @@ export const auth = betterAuth({
     user: {
       create: {
         before: async (data) => {
+          if (!(await getSettings()).signupsOpen) throw new APIError("FORBIDDEN", { message: "We're not taking new cooks right now. Try again soon." });
           // Google sign-ups arrive without a username; give them one they can change later.
           if (!data.username) {
             const username = await uniqueUsername(data.name || data.email.split("@")[0]);
             return { data: { ...data, username, displayUsername: username } };
           }
+          return { data };
+        },
+      },
+    },
+    session: {
+      create: {
+        before: async (data) => {
+          const u = await db.query.user.findFirst({ where: eq(schema.user.id, data.userId), columns: { bannedAt: true } });
+          if (u?.bannedAt) throw new APIError("FORBIDDEN", { message: "This account has been banned." });
           return { data };
         },
       },

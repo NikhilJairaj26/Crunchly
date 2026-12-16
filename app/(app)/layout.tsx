@@ -4,6 +4,7 @@ import { DeskBell, SideNav, TabBar, TopBar, type NavViewer } from "@/components/
 import { MadeBy } from "@/components/shell/made-by";
 import { currentViewer } from "@/lib/session";
 import { unreadChats } from "@/lib/services/messages";
+import { getSettings } from "@/lib/services/settings";
 import { unreadCount } from "@/lib/services/notifications";
 import { db } from "@/lib/db";
 import { user } from "@/lib/db/schema";
@@ -13,11 +14,11 @@ const loadNavViewer = cache(async (): Promise<NavViewer> => {
   const viewer = await currentViewer();
   if (!viewer) return null;
   const [row, unread, messages] = await Promise.all([
-    db.query.user.findFirst({ where: eq(user.id, viewer.id), columns: { image: true, username: true, name: true } }),
+    db.query.user.findFirst({ where: eq(user.id, viewer.id), columns: { image: true, username: true, name: true, role: true } }),
     unreadCount(viewer.id),
     unreadChats(viewer.id),
   ]);
-  return { username: row?.username ?? "", name: row?.name ?? viewer.name, image: row?.image ?? null, unread, messages };
+  return { username: row?.username ?? "", name: row?.name ?? viewer.name, image: row?.image ?? null, unread, messages, admin: row?.role === "admin" };
 });
 
 async function Navs({ part }: { part: "side" | "top" | "bell" | "tabs" }) {
@@ -28,8 +29,17 @@ async function Navs({ part }: { part: "side" | "top" | "bell" | "tabs" }) {
   return <TabBar viewer={viewer} />;
 }
 
+async function Notice() {
+  const { notice } = await getSettings();
+  return notice ? <p className="bg-haldi px-4 py-2.5 text-center font-semibold text-haldi-ink">{notice}</p> : null;
+}
+
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
+    <>
+    <Suspense fallback={null}>
+      <Notice />
+    </Suspense>
     <div className="mx-auto flex max-w-[1240px]">
       <Suspense fallback={<div className="hidden w-60 shrink-0 lg:block" />}>
         <Navs part="side" />
@@ -52,5 +62,6 @@ export default function AppLayout({ children }: { children: React.ReactNode }) {
         <Navs part="tabs" />
       </Suspense>
     </div>
+    </>
   );
 }

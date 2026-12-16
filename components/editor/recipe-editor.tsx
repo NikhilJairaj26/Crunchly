@@ -186,7 +186,7 @@ function Sortable({ id, children }: { id: string; children: (handle: React.React
   );
 }
 
-export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
+export function RecipeEditor({ recipe, ai = true }: { recipe?: RecipeDetail; ai?: boolean }) {
   const router = useRouter();
   const draftKey = `crunchly:draft:${recipe?.id ?? "new"}`;
   const [state, setState] = useState<State>(() => fromRecipe(recipe));
@@ -325,7 +325,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
         submit("published");
       }}
     >
-      {!aiDone && !offerRestore ? (
+      {ai && !aiDone && !offerRestore ? (
         <div className="lg:col-span-2">
           <AiStart onDraft={(d) => applyDraft(d, true)} onSkip={() => setAiDone(true)} />
         </div>
@@ -344,7 +344,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
         </div>
       ) : null}
 
-      {aiDone ? <AiHelper getDraft={() => toDraft(state)} onApply={(d) => applyDraft(d, false)} /> : null}
+      {ai && aiDone ? <AiHelper getDraft={() => toDraft(state)} onApply={(d) => applyDraft(d, false)} /> : null}
 
       {offerRestore ? (
         <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-haldi/25 px-4 py-3 lg:col-span-2" role="status">
