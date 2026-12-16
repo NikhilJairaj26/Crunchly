@@ -2,13 +2,13 @@ import "server-only";
 import { and, desc, eq, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { cookLog, notification, recipe, user } from "@/lib/db/schema";
-import { forbidden, notFound } from "@/lib/api/errors";
-import type { CookLog } from "@/lib/types";
+import { comment, cookLog, notification, recipe, user } from "@/lib/db/schema";
+import { notFound } from "@/lib/api/errors";
+import type { CookLog, UserSummary } from "@/lib/types";
 import { getRecipeById } from "./recipes";
 import { assertOwnImage } from "./shared";
 
-/** "I made this": log that you cooked a recipe, optionally with your photo and a note. */
+/** "I made this": logs the cook and pins it to the recipe's notes, optionally with your photo. Returns the note's id. */
 export async function logCook(
   userId: string,
   recipeId: string,
@@ -24,27 +24,18 @@ export async function logCook(
       .insert(cookLog)
       .values({ userId, recipeId, photoUrl: input.photoUrl ?? null, note: input.note ?? null })
       .returning({ id: cookLog.id, createdAt: cookLog.createdAt });
+    const [note] = await tx
+      .insert(comment)
+      .values({ recipeId, authorId: userId, body: input.note ?? "", cookLogId: created.id, createdAt: created.createdAt })
+      .returning({ id: comment.id });
     await tx
       .update(recipe)
-      .set({ madeCount: sql`${recipe.madeCount} + 1` })
+      .set({ madeCount: sql`${recipe.madeCount} + 1`, commentCount: sql`${recipe.commentCount} + 1` })
       .where(eq(recipe.id, recipeId));
     if (target.author.id !== userId) {
-      await tx.insert(notification).values({ userId: target.author.id, actorId: userId, type: "made", recipeId, cookLogId: created.id });
+      await tx.insert(notification).values({ userId: target.author.id, actorId: userId, type: "made", recipeId, commentId: note.id, cookLogId: created.id });
     }
-    return { id: created.id };
-  });
-}
-
-export async function deleteCookLog(id: string, userId: string) {
-  const found = await db.query.cookLog.findFirst({ where: eq(cookLog.id, id), columns: { id: true, userId: true, recipeId: true } });
-  if (!found) throw notFound("Cook");
-  if (found.userId !== userId) throw forbidden();
-  await db.transaction(async (tx) => {
-    await tx.delete(cookLog).where(eq(cookLog.id, id));
-    await tx
-      .update(recipe)
-      .set({ madeCount: sql`greatest(${recipe.madeCount} - 1, 0)` })
-      .where(eq(recipe.id, found.recipeId));
+    return { id: note.id, cookLogId: created.id };
   });
 }
 
@@ -88,17 +79,17 @@ function toLog(r: Row, viewerId: string | null): CookLog {
   };
 }
 
-/** Cooks who made this recipe, newest first. */
-export async function listCookLogs(recipeId: string, viewerId: string | null, limit = 12): Promise<CookLog[]> {
+/** Who has made this recipe: each cook once, latest first, and how many cooks in all. */
+export async function listMadeBy(recipeId: string, limit = 8): Promise<{ cooks: UserSummary[]; total: number }> {
   const rows = await db
-    .select(cols)
+    .select({ id: user.id, username: user.username, name: user.name, image: user.image, total: sql<number>`(count(*) over ())::int` })
     .from(cookLog)
     .innerJoin(user, eq(user.id, cookLog.userId))
-    .innerJoin(recipe, eq(recipe.id, cookLog.recipeId))
     .where(eq(cookLog.recipeId, recipeId))
-    .orderBy(desc(cookLog.createdAt))
+    .groupBy(user.id)
+    .orderBy(desc(sql`max(${cookLog.createdAt})`))
     .limit(limit);
-  return rows.map((r) => toLog(r as Row, viewerId));
+  return { cooks: rows.map((u) => ({ id: u.id, username: u.username ?? "", name: u.name, image: u.image })), total: rows[0]?.total ?? 0 };
 }
 
 /** What one cook has made, newest first, for their profile. */

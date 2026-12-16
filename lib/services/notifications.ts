@@ -62,7 +62,7 @@ export async function listNotifications(opts: {
       createdAt: r.createdAt.toISOString(),
       actor: { id: r.actorId, username: r.actorUsername ?? "", name: r.actorName, image: r.actorImage },
       recipe: r.recipeSlug && r.recipeTitle ? { slug: r.recipeSlug, title: r.recipeTitle } : null,
-      excerpt: (r.excerpt ?? r.madeNote ?? r.answerBody)?.slice(0, 140) ?? null,
+      excerpt: (r.excerpt || r.madeNote || r.answerBody)?.slice(0, 140) ?? null,
       photoUrl: r.photoUrl,
       question: r.questionId && r.questionTitle ? { id: r.questionId, title: r.questionTitle } : null,
     })),

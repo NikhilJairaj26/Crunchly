@@ -234,8 +234,10 @@ function CommentRow({ comment, onReply, onDelete }: { comment: Comment; onReply?
       <View style={{ flex: 1, gap: 2 }}>
         <T variant="small">
           <T style={{ fontFamily: fonts.semibold, color: c.ink }}>{comment.author.name}</T>  {timeAgo(comment.createdAt)}
+          {comment.made ? <T style={{ fontFamily: fonts.semibold, color: c.stamp }}>  Made it</T> : null}
         </T>
-        <T style={{ fontFamily: fonts.hand, fontSize: 18, lineHeight: 24 }}>{comment.body}</T>
+        {comment.body ? <T style={{ fontFamily: fonts.hand, fontSize: 18, lineHeight: 24 }}>{comment.body}</T> : null}
+        {comment.photoUrl ? <Image alt={`${comment.author.name}'s version`} source={comment.photoUrl} style={{ aspectRatio: 4 / 3, borderRadius: 2, marginTop: 6 }} contentFit="cover" /> : null}
         <View style={{ flexDirection: "row", gap: 16, marginTop: 2 }}>
           {onReply ? (
             <Pressable onPress={onReply} hitSlop={8}>

@@ -57,7 +57,7 @@ export function NotificationsList({ items, unread }: { items: NotificationItem[]
             ? `/help/${n.question.id}`
             : n.type === "follow" || !n.recipe
               ? `/u/${n.actor.username}`
-              : `/r/${n.recipe.slug}${n.type === "like" ? "" : n.type === "made" ? "#cooked" : "#comments"}`;
+              : `/r/${n.recipe.slug}${n.type === "like" ? "" : "#comments"}`;
           return (
             <li key={n.id} className="drop-shadow-[0_6px_10px_rgb(23_35_26/0.12)]" style={{ transform: `rotate(${tiltFor(n.id)})` }}>
               <Link href={href} className="ticket block px-5 transition-transform hover:-translate-y-0.5">

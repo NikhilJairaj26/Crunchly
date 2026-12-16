@@ -117,8 +117,9 @@ async function main() {
   for (const [cook, title, daysAgo, note] of cooked) {
     const made = await logCook(ids.get(cook)!, recipeIds.get(title)!, { note }, { trustImages: true });
     const when = new Date(now - daysAgo * 24 * 3600 * 1000 - 3 * 3600 * 1000);
-    await db.execute(sql`update cook_log set created_at = ${when.toISOString()} where id = ${made.id}`);
-    await db.execute(sql`update ${notification} set created_at = ${when.toISOString()} where cook_log_id = ${made.id}`);
+    await db.execute(sql`update cook_log set created_at = ${when.toISOString()} where id = ${made.cookLogId}`);
+    await db.execute(sql`update comment set created_at = ${when.toISOString()} where id = ${made.id}`);
+    await db.execute(sql`update ${notification} set created_at = ${when.toISOString()} where cook_log_id = ${made.cookLogId}`);
   }
 
   for (const [cook, items] of Object.entries(fridges)) {
@@ -160,7 +161,7 @@ async function main() {
     insert into ${notification} (id, user_id, actor_id, type, recipe_id, comment_id, read, created_at)
     select gen_random_uuid()::text, r.author_id, c.author_id, 'comment', r.id, c.id, false, now() - (random() * interval '2 days')
     from ${comment} c join ${recipe} r on r.id = c.recipe_id
-    where c.author_id <> r.author_id`);
+    where c.author_id <> r.author_id and c.cook_log_id is null`);
 
   // Recount denormalised counters from the source tables.
   await db.execute(sql`

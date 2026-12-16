@@ -1,78 +1,147 @@
 "use client";
 
 import Link from "next/link";
-import { useState } from "react";
+import { useRouter } from "next/navigation";
+import { useRef, useState } from "react";
+import { CookingPot } from "@phosphor-icons/react";
 import { toast } from "sonner";
 
-import type { Comment } from "@/lib/types";
+import type { Comment, UserSummary } from "@/lib/types";
+import { ImagePicker } from "@/components/editor/image-picker";
 import { Avatar } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/field";
 import { api, RequestError } from "@/lib/client/api";
+import { cn } from "@/lib/cn";
 import { timeAgo } from "@/lib/format";
+import { TastedStamp } from "./stamp";
 
-type Props = { recipeId: string; initial: Comment[]; signedIn: boolean; nextPath: string };
+type Props = {
+  recipeId: string;
+  authorFirstName: string;
+  initial: Comment[];
+  madeBy: { cooks: UserSummary[]; total: number };
+  viewerId: string | null;
+  uploadsEnabled: boolean;
+  nextPath: string;
+};
 
-export function Comments({ recipeId, initial, signedIn, nextPath }: Props) {
+/** The recipe's one conversation: who has made it, a box to leave a note, and every note with its replies. */
+export function Comments({ recipeId, authorFirstName, initial, madeBy, viewerId, uploadsEnabled, nextPath }: Props) {
+  const router = useRouter();
   const [items, setItems] = useState(initial);
+  const [made, setMade] = useState(false);
+  const box = useRef<HTMLTextAreaElement>(null);
   const total = items.reduce((n, c) => n + (c.deleted ? 0 : 1) + c.replies.filter((r) => !r.deleted).length, 0);
 
   async function reload() {
     const res = await api<{ items: Comment[] }>(`/recipes/${recipeId}/comments`);
     setItems(res.items);
+    router.refresh(); // the "made this" strip comes from the server
   }
 
   return (
-    <section id="comments" aria-labelledby="comments-heading" className="scroll-mt-20">
-      <h2 id="comments-heading" className="display mb-5 text-2xl">
-        {total ? `${total} ${total === 1 ? "note" : "notes"} from cooks` : "Notes from cooks"}
-      </h2>
+    <>
+      <section id="cooked" aria-label="Who has made this" className="mb-10 flex scroll-mt-24 flex-wrap items-center justify-between gap-4">
+        <div className="flex flex-wrap items-center gap-x-4 gap-y-2">
+          {madeBy.cooks.length ? (
+            <ul className="flex -space-x-2">
+              {madeBy.cooks.map((u) => (
+                <li key={u.id}>
+                  <Link href={`/u/${u.username}`} title={u.name} aria-label={u.name} className="block rounded-full ring-2 ring-counter">
+                    <Avatar name={u.name} username={u.username} image={u.image} size={36} />
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+          <p className="text-ink-2">
+            {madeBy.total === 0
+              ? `Nobody's made this yet. Be the first to tell ${authorFirstName} how it went.`
+              : madeBy.total === 1
+                ? "1 cook has made this."
+                : `${madeBy.total} cooks have made this.`}
+          </p>
+        </div>
+        {viewerId ? (
+          <Button
+            onClick={() => {
+              setMade(true);
+              box.current?.focus();
+            }}
+          >
+            <CookingPot size={18} weight="fill" />I made this
+          </Button>
+        ) : (
+          <Link href={`/login?next=${encodeURIComponent(`${nextPath}#cooked`)}`} className={buttonClass("primary")}>
+            <CookingPot size={18} weight="fill" />I made this
+          </Link>
+        )}
+      </section>
 
-      {signedIn ? (
-        <CommentForm recipeId={recipeId} onPosted={reload} placeholder="Made it? Changed something? Leave the cook a note." />
-      ) : (
-        <p className="rounded-2xl bg-wash px-4 py-3 text-ink-2">
-          <Link href={`/login?next=${encodeURIComponent(nextPath)}`} className="font-semibold text-ink underline underline-offset-4">
-            Log in
-          </Link>{" "}
-          to leave the cook a note.
-        </p>
-      )}
+      <section id="comments" aria-labelledby="comments-heading" className="scroll-mt-20">
+        <h2 id="comments-heading" className="display mb-5 text-2xl">
+          {total ? `${total} ${total === 1 ? "note" : "notes"} from cooks` : "Notes from cooks"}
+        </h2>
 
-      {items.length ? (
-        <ul className="mt-8 flex flex-col gap-7">
-          {items.map((c) => (
-            <li key={c.id}>
-              <CommentItem comment={c} recipeId={recipeId} signedIn={signedIn} onChange={reload} />
-              {c.replies.length ? (
-                <ul className="mt-5 ml-5 flex flex-col gap-5 border-l-2 border-line pl-5">
-                  {c.replies.map((r) => (
-                    <li key={r.id}>
-                      <CommentItem comment={r} recipeId={recipeId} signedIn={signedIn} onChange={reload} isReply />
-                    </li>
-                  ))}
-                </ul>
-              ) : null}
-            </li>
-          ))}
-        </ul>
-      ) : (
-        <p className="font-hand mt-6 text-lg text-ink-3">No notes yet. Be the first to say how it went.</p>
-      )}
-    </section>
+        {viewerId ? (
+          <CommentForm
+            recipeId={recipeId}
+            placeholder={made ? "How did it go? Halved it, used tofu, added more chilli…" : "Changed something? Got a tip? Leave the cook a note."}
+            made={made}
+            onMadeChange={setMade}
+            uploadsEnabled={uploadsEnabled}
+            inputRef={box}
+            onPosted={async () => {
+              if (made) toast(`Nice. ${authorFirstName} will see it in their activity.`);
+              setMade(false);
+              await reload();
+            }}
+          />
+        ) : (
+          <p className="rounded-2xl bg-wash px-4 py-3 text-ink-2">
+            <Link href={`/login?next=${encodeURIComponent(nextPath)}`} className="font-semibold text-ink underline underline-offset-4">
+              Log in
+            </Link>{" "}
+            to leave the cook a note.
+          </p>
+        )}
+
+        {items.length ? (
+          <ul className="mt-8 flex flex-col gap-7">
+            {items.map((c) => (
+              <li key={c.id}>
+                <CommentItem comment={c} recipeId={recipeId} viewerId={viewerId} onChange={reload} />
+                {c.replies.length ? (
+                  <ul className="mt-5 ml-5 flex flex-col gap-5 border-l-2 border-line pl-5">
+                    {c.replies.map((r) => (
+                      <li key={r.id}>
+                        <CommentItem comment={r} recipeId={recipeId} viewerId={viewerId} onChange={reload} isReply />
+                      </li>
+                    ))}
+                  </ul>
+                ) : null}
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="font-hand mt-6 text-lg text-ink-3">No notes yet. Be the first to say how it went.</p>
+        )}
+      </section>
+    </>
   );
 }
 
 function CommentItem({
   comment,
   recipeId,
-  signedIn,
+  viewerId,
   onChange,
   isReply,
 }: {
   comment: Comment;
   recipeId: string;
-  signedIn: boolean;
+  viewerId: string | null;
   onChange: () => Promise<void>;
   isReply?: boolean;
 }) {
@@ -80,7 +149,8 @@ function CommentItem({
   const [busy, setBusy] = useState(false);
 
   async function remove() {
-    if (!confirm("Take down this note?")) return;
+    const undoesCook = comment.made && comment.author.id === viewerId;
+    if (!confirm(undoesCook ? "Take down this note? It also comes off your cooked list." : "Take down this note?")) return;
     setBusy(true);
     try {
       await api(`/comments/${comment.id}`, { method: "DELETE" });
@@ -102,17 +172,27 @@ function CommentItem({
         <Avatar name={comment.author.name} username={comment.author.username} image={comment.author.image} size={isReply ? 30 : 36} />
       </Link>
       <div className="min-w-0 flex-1">
-        <p className="text-sm">
+        {comment.made ? (
+          <span className="float-right ml-3">
+            <TastedStamp text="MADE IT" className="w-24 rotate-3" />
+            <span className="sr-only">Made it</span>
+          </span>
+        ) : null}
+        <p className="text-sm break-words">
           <Link href={`/u/${comment.author.username}`} className="font-semibold hover:underline">
             {comment.author.name}
           </Link>{" "}
-          <time dateTime={comment.createdAt} className="text-ink-3">
+          <time dateTime={comment.createdAt} className="whitespace-nowrap text-ink-3">
             {timeAgo(comment.createdAt)}
           </time>
         </p>
-        <p className="font-hand mt-0.5 text-[1.2rem] leading-snug break-words whitespace-pre-line">{comment.body}</p>
-        <div className="mt-1.5 flex gap-4 text-sm font-semibold text-ink-3">
-          {!isReply && signedIn ? (
+        {comment.body ? <p className="font-hand mt-0.5 text-[1.2rem] leading-snug break-words whitespace-pre-line">{comment.body}</p> : null}
+        {comment.photoUrl ? (
+          // eslint-disable-next-line @next/next/no-img-element
+          <img src={comment.photoUrl} alt={`${comment.author.name}'s version`} className="mt-3 max-h-80 max-w-full rounded-[2px] bg-wash object-cover" loading="lazy" />
+        ) : null}
+        <div className="clear-right mt-1.5 flex gap-4 text-sm font-semibold text-ink-3">
+          {!isReply && viewerId ? (
             <button type="button" onClick={() => setReplying((r) => !r)} className="hover:text-ink">
               Reply
             </button>
@@ -147,24 +227,37 @@ function CommentForm({
   parentId,
   placeholder,
   autoFocus,
+  made = false,
+  onMadeChange,
+  uploadsEnabled,
+  inputRef,
   onPosted,
 }: {
   recipeId: string;
   parentId?: string;
   placeholder: string;
   autoFocus?: boolean;
+  made?: boolean;
+  /** Left out on replies, which can't be "I made this" notes. */
+  onMadeChange?: (made: boolean) => void;
+  uploadsEnabled?: boolean;
+  inputRef?: React.Ref<HTMLTextAreaElement>;
   onPosted: () => Promise<void>;
 }) {
   const [body, setBody] = useState("");
+  const [photoUrl, setPhotoUrl] = useState<string | null>(null);
   const [pending, setPending] = useState(false);
+  const photo = made ? photoUrl : null;
+  const empty = !body.trim() && !photo;
 
   async function submit(e: React.FormEvent) {
     e.preventDefault();
-    if (!body.trim()) return;
+    if (empty) return;
     setPending(true);
     try {
-      await api(`/recipes/${recipeId}/comments`, { method: "POST", json: { body, parentId: parentId ?? null } });
+      await api(`/recipes/${recipeId}/comments`, { method: "POST", json: { body, parentId: parentId ?? null, made, photoUrl: photo } });
       setBody("");
+      setPhotoUrl(null);
       await onPosted();
     } catch (err) {
       toast.error(err instanceof RequestError ? err.message : "Couldn't post that.");
@@ -176,6 +269,7 @@ function CommentForm({
   return (
     <form onSubmit={submit} className="flex flex-col gap-2">
       <Textarea
+        ref={inputRef}
         value={body}
         onChange={(e) => setBody(e.target.value)}
         placeholder={placeholder}
@@ -184,8 +278,26 @@ function CommentForm({
         autoFocus={autoFocus}
         aria-label={placeholder}
       />
-      <div className="flex justify-end">
-        <Button type="submit" size="sm" pending={pending} disabled={!body.trim()}>
+      {made && uploadsEnabled ? (
+        <ImagePicker value={photoUrl} onChange={setPhotoUrl} kind="step" label="Add your photo" className="aspect-[4/3] w-44 rounded-lg bg-wash" />
+      ) : null}
+      <div className="flex items-center justify-between gap-3">
+        {onMadeChange ? (
+          <button
+            type="button"
+            aria-pressed={made}
+            onClick={() => onMadeChange(!made)}
+            className={cn(
+              "inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-sm font-semibold",
+              made ? "bg-stamp/12 text-stamp" : "text-ink-2 hover:bg-wash hover:text-ink",
+            )}
+          >
+            <CookingPot size={18} weight={made ? "fill" : "regular"} />I made this
+          </button>
+        ) : (
+          <span />
+        )}
+        <Button type="submit" size="sm" pending={pending} disabled={empty}>
           {parentId ? "Reply" : "Pin note"}
         </Button>
       </div>

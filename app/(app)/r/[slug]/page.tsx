@@ -15,11 +15,10 @@ import { Comments } from "@/components/recipe/comments";
 import { OwnerActions } from "@/components/recipe/owner-actions";
 import { ShareButton } from "@/components/recipe/share-button";
 import { ReportButton } from "@/components/user/report-button";
-import { CookedIt } from "@/components/recipe/cooked-it";
 import { UseTheRest } from "@/components/recipe/use-the-rest";
 import { env } from "@/lib/env";
 import { gearLabel, rupees } from "@/lib/kitchen";
-import { listCookLogs } from "@/lib/services/cook-log";
+import { listMadeBy } from "@/lib/services/cook-log";
 import { listQuestions } from "@/lib/services/help";
 import { QuestionCard } from "@/components/help/question-card";
 import { getKitchen } from "@/lib/services/users";
@@ -82,9 +81,9 @@ async function Recipe({ params }: Props) {
   const recipe = await getRecipeBySlug(slug, viewer?.id ?? null);
   if (!recipe) notFound();
   const published = recipe.status === "published";
-  const [comments, cooks, leftovers, kitchen, questions] = await Promise.all([
+  const [comments, madeBy, leftovers, kitchen, questions] = await Promise.all([
     published ? listComments(recipe.id, viewer?.id ?? null) : Promise.resolve([]),
-    published ? listCookLogs(recipe.id, viewer?.id ?? null) : Promise.resolve([]),
+    published ? listMadeBy(recipe.id) : Promise.resolve({ cooks: [], total: 0 }),
     published ? leftoverIdeas(recipe, viewer?.id ?? null) : Promise.resolve([]),
     viewer ? getKitchen(viewer.id) : Promise.resolve(null),
     published ? listQuestions({ viewerId: viewer?.id ?? null, recipeId: recipe.id, limit: 4 }) : Promise.resolve({ items: [], nextCursor: null }),
@@ -246,14 +245,14 @@ async function Recipe({ params }: Props) {
 
           {published ? (
             <div className="mt-16 border-t border-line pt-10">
-              <CookedIt
+              <Comments
                 recipeId={recipe.id}
-                recipeSlug={recipe.slug}
                 authorFirstName={recipe.author.name.split(" ")[0]}
-                initial={cooks}
-                total={recipe.madeCount}
-                signedIn={signedIn}
+                initial={comments}
+                madeBy={madeBy}
+                viewerId={viewer?.id ?? null}
                 uploadsEnabled={Boolean(env.cloudinary)}
+                nextPath={`/r/${recipe.slug}`}
               />
             </div>
           ) : null}
@@ -290,12 +289,6 @@ async function Recipe({ params }: Props) {
           {leftovers.length ? (
             <div className="mt-16 border-t border-line pt-10">
               <UseTheRest groups={leftovers} />
-            </div>
-          ) : null}
-
-          {published ? (
-            <div className="mt-16 border-t border-line pt-10">
-              <Comments recipeId={recipe.id} initial={comments} signedIn={signedIn} nextPath={`/r/${recipe.slug}`} />
             </div>
           ) : null}
         </div>

@@ -11,6 +11,7 @@ import {
   text,
   timestamp,
   uniqueIndex,
+  type AnyPgColumn,
 } from "drizzle-orm/pg-core";
 
 const id = () =>
@@ -247,10 +248,13 @@ export const comment = pgTable(
       .references(() => user.id, { onDelete: "cascade" }),
     parentId: text("parent_id"),
     body: text("body").notNull(),
+    /** Set on a "made it" note: the cook it belongs to, which also holds the photo. */
+    cookLogId: text("cook_log_id").references((): AnyPgColumn => cookLog.id, { onDelete: "set null" }),
     deletedAt: timestamp("deleted_at", { withTimezone: true }),
     createdAt: createdAt(),
   },
   (t) => [
+    uniqueIndex("comment_cook_log_idx").on(t.cookLogId),
     index("comment_recipe_idx").on(t.recipeId, t.createdAt),
     index("comment_parent_idx").on(t.parentId),
   ],
@@ -269,7 +273,7 @@ export const fridgeItem = pgTable(
   (t) => [primaryKey({ columns: [t.userId, t.item] })],
 );
 
-/** "I made this": a cook's own photo and note after cooking someone's recipe. */
+/** "I made this": one time someone cooked a recipe. Its words are also the body of the linked comment. */
 export const cookLog = pgTable(
   "cook_log",
   {

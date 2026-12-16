@@ -2,7 +2,7 @@ import "server-only";
 import { and, asc, eq, isNull, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
-import { comment, notification, recipe, user } from "@/lib/db/schema";
+import { comment, cookLog, notification, recipe, user } from "@/lib/db/schema";
 import { badRequest, forbidden, notFound } from "@/lib/api/errors";
 import type { Comment } from "@/lib/types";
 import { getRecipeById } from "./recipes";
@@ -13,6 +13,8 @@ type Row = {
   createdAt: Date;
   deletedAt: Date | null;
   parentId: string | null;
+  cookLogId: string | null;
+  photoUrl: string | null;
   authorId: string;
   authorUsername: string | null;
   authorName: string;
@@ -32,6 +34,8 @@ export async function listComments(recipeId: string, viewerId: string | null): P
       createdAt: comment.createdAt,
       deletedAt: comment.deletedAt,
       parentId: comment.parentId,
+      cookLogId: comment.cookLogId,
+      photoUrl: cookLog.photoUrl,
       authorId: user.id,
       authorUsername: user.username,
       authorName: user.name,
@@ -39,6 +43,7 @@ export async function listComments(recipeId: string, viewerId: string | null): P
     })
     .from(comment)
     .innerJoin(user, eq(user.id, comment.authorId))
+    .leftJoin(cookLog, eq(cookLog.id, comment.cookLogId))
     .where(eq(comment.recipeId, recipeId))
     .orderBy(asc(comment.createdAt))
     .limit(MAX_COMMENTS);
@@ -49,6 +54,8 @@ export async function listComments(recipeId: string, viewerId: string | null): P
     deleted: Boolean(r.deletedAt),
     createdAt: r.createdAt.toISOString(),
     parentId: r.parentId,
+    made: !r.deletedAt && Boolean(r.cookLogId),
+    photoUrl: r.deletedAt ? null : r.photoUrl,
     author: { id: r.authorId, username: r.authorUsername ?? "", name: r.authorName, image: r.authorImage },
     canDelete: !r.deletedAt && !!viewerId && (viewerId === r.authorId || viewerId === target.author.id),
     replies: [],
@@ -106,9 +113,13 @@ export async function addComment(
   });
 }
 
+/**
+ * Takes down a note. When it's a "made it" note and its writer removes it, the cook goes too;
+ * the recipe's author can only hide the words, not undo someone's cook.
+ */
 export async function deleteComment(commentId: string, viewerId: string) {
   const found = await db
-    .select({ id: comment.id, authorId: comment.authorId, recipeId: comment.recipeId, recipeAuthor: recipe.authorId, deletedAt: comment.deletedAt })
+    .select({ id: comment.id, authorId: comment.authorId, recipeId: comment.recipeId, cookLogId: comment.cookLogId, recipeAuthor: recipe.authorId, deletedAt: comment.deletedAt })
     .from(comment)
     .innerJoin(recipe, eq(recipe.id, comment.recipeId))
     .where(eq(comment.id, commentId))
@@ -124,5 +135,12 @@ export async function deleteComment(commentId: string, viewerId: string) {
       .update(recipe)
       .set({ commentCount: sql`greatest(${recipe.commentCount} - 1, 0)` })
       .where(eq(recipe.id, c.recipeId));
+    if (c.cookLogId && c.authorId === viewerId) {
+      await tx.delete(cookLog).where(eq(cookLog.id, c.cookLogId));
+      await tx
+        .update(recipe)
+        .set({ madeCount: sql`greatest(${recipe.madeCount} - 1, 0)` })
+        .where(eq(recipe.id, c.recipeId));
+    }
   });
 }

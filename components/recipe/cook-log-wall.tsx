@@ -12,7 +12,7 @@ export function CookLogWall({ logs }: { logs: CookLog[] }) {
       {logs.map((l) => (
         <li key={l.id}>
           <Link
-            href={`/r/${l.recipe.slug}#cooked`}
+            href={`/r/${l.recipe.slug}#comments`}
             className={cn("post group block h-full p-2", !l.photoUrl && "ruled pt-3 pl-9")}
             style={{ "--tilt": tiltFor(l.id, 1.5) } as React.CSSProperties}
           >
@@ -22,7 +22,7 @@ export function CookLogWall({ logs }: { logs: CookLog[] }) {
             ) : null}
             <div className={l.photoUrl ? "px-1.5 pt-2.5 pb-1" : "pr-2 pb-1"}>
               <p className="display text-[1.1rem] leading-[1.6rem] group-hover:underline">{l.recipe.title}</p>
-              {l.note ? <p className="font-hand text-[1.05rem] leading-[1.6rem] text-ink-2">{l.note}</p> : null}
+              {l.note ? <p className="font-hand line-clamp-6 text-[1.05rem] leading-[1.6rem] text-ink-2">{l.note}</p> : null}
               <p className="text-xs leading-[1.6rem] text-ink-3">{whenInWords(l.createdAt)}</p>
             </div>
           </Link>

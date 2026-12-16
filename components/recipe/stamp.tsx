@@ -2,8 +2,8 @@ import { useId } from "react";
 
 import { cn } from "@/lib/cn";
 
-/** An inked rubber stamp. Rough edges come from an SVG turbulence filter. */
-export function TastedStamp({ className, animate }: { className?: string; animate?: boolean }) {
+/** An inked rubber stamp: TASTED on liked recipes, MADE IT on notes from people who cooked. Rough edges come from an SVG turbulence filter. */
+export function TastedStamp({ className, animate, text = "TASTED" }: { className?: string; animate?: boolean; text?: string }) {
   const id = useId();
   return (
     <svg viewBox="0 0 140 64" className={cn("text-stamp", animate && "stamp-press", className)} aria-hidden>
@@ -27,7 +27,7 @@ export function TastedStamp({ className, animate }: { className?: string; animat
           stroke="none"
           style={{ font: "800 26px var(--font-bricolage)", letterSpacing: "0.12em", fontStretch: "80%" }}
         >
-          TASTED
+          {text}
         </text>
       </g>
     </svg>

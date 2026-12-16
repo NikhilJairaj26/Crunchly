@@ -49,7 +49,8 @@ let alice: string, bob: string, carol: string;
 
 beforeAll(async () => {
   // Fresh schema for every run.
-  await db.execute(sql`drop schema if exists public cascade; drop schema if exists drizzle cascade; create schema public;`);
+  // One statement at a time, so this also runs on pglite.
+  for (const s of ["drop schema if exists public cascade", "drop schema if exists drizzle cascade", "create schema public"]) await db.execute(sql.raw(s));
   const { migrate } = await import("drizzle-orm/postgres-js/migrator");
   await migrate(db, { migrationsFolder: "./drizzle" });
 });

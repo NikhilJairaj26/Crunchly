@@ -75,10 +75,17 @@ export const recipeInput = z
 
 export type RecipeInput = Omit<z.infer<typeof recipeInput>, "gear"> & { gear?: GearKey[] };
 
-export const commentInput = z.object({
-  body: z.string().trim().min(1, "Write something").max(1000),
-  parentId: z.string().uuid().nullable().optional(),
-});
+export const commentInput = z
+  .object({
+    body: z.string().trim().max(1000),
+    parentId: z.string().uuid().nullable().optional(),
+    /** "I made this": also logs a cook, and can carry a photo. */
+    made: z.boolean().optional(),
+    photoUrl: z.string().url().nullable().optional(),
+  })
+  .refine((c) => c.body || (c.made && c.photoUrl), { path: ["body"], message: "Write something" })
+  .refine((c) => c.made || !c.photoUrl, { path: ["photoUrl"], message: "Photos go on “I made this” notes" })
+  .refine((c) => !(c.made && c.parentId), { path: ["made"], message: "A reply can't be an “I made this” note" });
 
 export const profileInput = z.object({
   name: z.string().trim().min(1).max(50),
@@ -110,11 +117,6 @@ export const kitchenInput = z.object({
 
 export const fridgeInput = z.object({
   items: z.array(z.enum(PANTRY_KEYS)).max(80).transform((i) => [...new Set(i)]),
-});
-
-export const cookLogInput = z.object({
-  photoUrl: z.string().url().nullable().optional(),
-  note: optionalText(280),
 });
 
 export const tonightQuery = z.object({

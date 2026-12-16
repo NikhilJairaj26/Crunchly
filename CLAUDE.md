@@ -64,7 +64,8 @@ the live site builds on Cloudflare.
 ## Features (all on `rework`)
 
 Fridge (typed + AI photo scan) with "what you can make", "Use the rest" leftover ideas, kitchen setup (gear and diet)
-with "fits your kitchen" checks, cost per plate (₹), Tonight picker, "I made this" cook logs with week stamps on
+with "fits your kitchen" checks, cost per plate (₹), Tonight picker, "I made this" cook logs (each is a stamped note in the recipe's single "Notes from cooks" list:
+a `comment` with `cookLogId`) with week stamps on
 profiles, onboarding, account menu + separate Settings and Edit profile pages, dark mode, AI recipe writer
 (speak or paste a recipe → editable draft, plus a chat helper), feed quick filters (Fits my kitchen, Under ₹50,
 30 min or less, Serves 1–2), Recipe box (Saved, Cooked, private user shelves), Kitchen help Q&A board

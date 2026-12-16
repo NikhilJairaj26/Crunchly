@@ -72,6 +72,9 @@ export type Comment = {
   createdAt: string;
   deleted: boolean;
   parentId: string | null;
+  /** A "made it" note: the writer pressed "I made this". The body can be empty when there's a photo. */
+  made: boolean;
+  photoUrl: string | null;
   author: UserSummary;
   canDelete: boolean;
   replies: Comment[];

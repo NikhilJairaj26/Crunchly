@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { afterAll, beforeAll, beforeEach, describe, expect, it } from "vitest";
 import { sql } from "drizzle-orm";
 
@@ -5,14 +6,15 @@ import { closeDb, db } from "@/lib/db";
 import { user } from "@/lib/db/schema";
 import { ApiError } from "@/lib/api/errors";
 import { draftSchema } from "@/lib/services/ai-recipe";
-import { deleteCookLog, listCookLogs, logCook } from "@/lib/services/cook-log";
+import { addComment, deleteComment, listComments } from "@/lib/services/comments";
+import { listCooksBy, listMadeBy, logCook } from "@/lib/services/cook-log";
 import { matchFridge, setFridge, getFridge } from "@/lib/services/fridge";
 import { listNotifications } from "@/lib/services/notifications";
 import { createRecipe, getRecipeBySlug, leftoverIdeas, listFeed, pickTonight } from "@/lib/services/recipes";
 import { getKitchen, getProfile, updateKitchen } from "@/lib/services/users";
 import { fitsDiet, fitsKitchen } from "@/lib/kitchen";
 import { pantryKey, searchPantry } from "@/lib/pantry";
-import type { RecipeInput } from "@/lib/validation";
+import { commentInput, type RecipeInput } from "@/lib/validation";
 
 async function makeUser(username: string) {
   const id = crypto.randomUUID();
@@ -43,7 +45,8 @@ const ing = (name: string) => ({ quantity: 1, unit: null, name, note: null });
 let cook: string, eater: string;
 
 beforeAll(async () => {
-  await db.execute(sql`drop schema if exists public cascade; drop schema if exists drizzle cascade; create schema public;`);
+  // One statement at a time, so this also runs on pglite.
+  for (const s of ["drop schema if exists public cascade", "drop schema if exists drizzle cascade", "create schema public"]) await db.execute(sql.raw(s));
   const { migrate } = await import("drizzle-orm/postgres-js/migrator");
   await migrate(db, { migrationsFolder: "./drizzle" });
 });
@@ -151,10 +154,62 @@ describe("I made this", () => {
     expect(profile.madeCount).toBe(1);
     expect(profile.cookedDays).toHaveLength(1);
 
-    await expect(deleteCookLog(made.id, cook)).rejects.toSatisfy((e: unknown) => e instanceof ApiError && e.status === 403);
-    await deleteCookLog(made.id, eater);
-    expect(await listCookLogs(r.id, eater)).toEqual([]);
-    expect((await getRecipeBySlug(r.slug, eater))!.madeCount).toBe(0);
+    await expect(deleteComment(made.id, await makeUser("stranger"))).rejects.toSatisfy((e: unknown) => e instanceof ApiError && e.status === 403);
+    await deleteComment(made.id, eater);
+    expect(await listMadeBy(r.id)).toEqual({ cooks: [], total: 0 });
+    expect(await getRecipeBySlug(r.slug, eater)).toMatchObject({ madeCount: 0, commentCount: 0 });
+  });
+
+  it("shares one list with ordinary notes, newest first, and takes replies", async () => {
+    const r = await createRecipe(cook, recipe({ title: "Poha", ingredients: [ing("poha")] }));
+    await addComment(r.id, eater, { body: "Is lemon needed?" });
+    const made = await logCook(eater, r.id, { note: "Skipped the lemon." });
+    await logCook(eater, r.id, { note: "Again!" });
+    await addComment(r.id, cook, { body: "Good call.", parentId: made.id });
+
+    const notes = await listComments(r.id, eater);
+    expect(notes.map((c) => [c.body, c.made])).toEqual([["Again!", true], ["Skipped the lemon.", true], ["Is lemon needed?", false]]);
+    expect(notes[1].replies.map((c) => c.body)).toEqual(["Good call."]);
+    expect(await getRecipeBySlug(r.slug, eater)).toMatchObject({ madeCount: 2, commentCount: 4 });
+    // Someone who cooked it twice is still one cook on the strip.
+    expect(await listMadeBy(r.id)).toMatchObject({ cooks: [{ id: eater }], total: 1 });
+  });
+
+  it("lets the recipe's author hide a made-it note without undoing the cook", async () => {
+    const r = await createRecipe(cook, recipe({ title: "Upma", ingredients: [ing("rava")] }));
+    const made = await logCook(eater, r.id, { note: "Meh." });
+    await deleteComment(made.id, cook);
+    expect(await listComments(r.id, null)).toEqual([]);
+    expect(await listCooksBy(eater, eater)).toHaveLength(1);
+    expect((await getRecipeBySlug(r.slug, eater))!.madeCount).toBe(1);
+  });
+
+  it("only takes photos on made-it notes, and needs words or a photo", () => {
+    const photoUrl = "https://res.cloudinary.com/x/image/upload/a.jpg";
+    const ok = (v: unknown) => commentInput.safeParse(v).success;
+    expect(ok({ body: "", made: true, photoUrl })).toBe(true);
+    expect(ok({ body: "Hi" })).toBe(true);
+    expect(ok({ body: " ", made: true })).toBe(false);
+    expect(ok({ body: "Hi", photoUrl })).toBe(false);
+    expect(ok({ body: "Hi", made: true, parentId: crypto.randomUUID() })).toBe(false);
+  });
+
+  it("moves cook-log notes from before the merge into the notes", async () => {
+    const r = await createRecipe(cook, recipe({ title: "Dosa", ingredients: [ing("rice")] }));
+    const { id, cookLogId } = await logCook(eater, r.id, { note: "Crisp." });
+    // Put things back to how they were before the migration, then run its data steps.
+    await db.execute(sql`update notification set comment_id = null`);
+    await db.execute(sql`delete from comment where id = ${id}`);
+    await db.execute(sql`update recipe set comment_count = 0`);
+    const steps = readFileSync("drizzle/0003_one_conversation.sql", "utf8").split("--> statement-breakpoint").slice(3);
+    expect(steps).toHaveLength(3);
+    for (const s of steps) await db.execute(sql.raw(s));
+
+    const [note] = await listComments(r.id, eater);
+    expect(note).toMatchObject({ body: "Crisp.", made: true, author: { id: eater } });
+    expect((await getRecipeBySlug(r.slug, eater))!.commentCount).toBe(1);
+    const n = (await db.execute(sql`select comment_id from notification where cook_log_id = ${cookLogId}`)) as unknown as { rows?: unknown[] } & unknown[];
+    expect((n.rows ?? n)[0]).toEqual({ comment_id: note.id });
   });
 
   it("rejects photos from someone else's upload folder", async () => {
