@@ -12,9 +12,10 @@ import { currentViewer } from "@/lib/session";
 import { listFeed, popularTags } from "@/lib/services/recipes";
 import { getKitchen, suggestedCooks } from "@/lib/services/users";
 import { Tonight } from "@/components/recipe/tonight";
+import { FeedFilters, type FeedFilterState } from "@/components/recipe/feed-filters";
 import type { DietKey } from "@/lib/kitchen";
 
-type Search = { tab?: string; tag?: string; budget?: string; fit?: string };
+type Search = { tab?: string; tag?: string; budget?: string; fit?: string; quick?: string; few?: string };
 
 export default function FeedPage({ searchParams }: { searchParams: Promise<Search> }) {
   return (
@@ -39,6 +40,8 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
   const tab = params.tab === "following" && viewer ? "following" : "explore";
   const tag = params.tag?.toLowerCase().slice(0, 24) || undefined;
   const budget = params.budget === "50" || params.budget === "100" ? params.budget : undefined;
+  const quick = params.quick === "1";
+  const few = params.few === "1";
 
   const kitchen = viewer ? await getKitchen(viewer.id) : null;
   const kitchenSet = Boolean(kitchen && (kitchen.gear.length || kitchen.diet !== "any"));
@@ -55,21 +58,16 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
         gear: fit ? kitchen!.gear : undefined,
         diet: fit ? (kitchen!.diet as DietKey) : undefined,
         maxCost: budget ? Number(budget) : undefined,
+        maxMinutes: quick ? 30 : undefined,
+        maxServings: few ? 2 : undefined,
       },
     }),
-    popularTags(10),
+    popularTags(14),
     suggestedCooks(viewer?.id ?? null, 4),
   ]);
 
-  const query = (over: Partial<Record<"tag" | "budget" | "fit", string | undefined>>) => {
-    const q = new URLSearchParams();
-    const next = { tag, budget, fit: kitchenSet && !fit ? "0" : undefined, ...over };
-    if (tab === "following") q.set("tab", "following");
-    for (const [k, v] of Object.entries(next)) if (v) q.set(k, v);
-    const s = q.toString();
-    return s ? `/?${s}` : "/";
-  };
-  const source = `/feed?tab=${tab}${tag ? `&tag=${encodeURIComponent(tag)}` : ""}${budget ? `&budget=${budget}` : ""}${fit ? "&fit=1" : ""}`;
+  const filterState: FeedFilterState = { tab, tag, budget, quick, few, kitchenSet, fit };
+  const source = `/feed?tab=${tab}${tag ? `&tag=${encodeURIComponent(tag)}` : ""}${budget ? `&budget=${budget}` : ""}${fit ? "&fit=1" : ""}${quick ? "&quick=1" : ""}${few ? "&few=1" : ""}`;
 
   return (
     <div>
@@ -100,29 +98,7 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
             </h2>
           )}
 
-          <nav aria-label="Filter recipes" className="scrollbar-none -mx-4 flex gap-2.5 overflow-x-auto px-4 pt-1 pb-2 sm:mx-0 sm:px-0">
-            {kitchenSet ? (
-              <TagChip href={query({ fit: fit ? "0" : undefined })} active={fit}>
-                Fits my kitchen
-              </TagChip>
-            ) : null}
-            <TagChip href={query({ budget: budget === "50" ? undefined : "50" })} active={budget === "50"}>
-              Under ₹50
-            </TagChip>
-            {tab === "explore" ? (
-              <>
-                <span className="mx-1 w-px shrink-0 self-stretch bg-ink/10" aria-hidden />
-                <TagChip href={query({ tag: undefined })} active={!tag}>
-                  All
-                </TagChip>
-                {tags.map((t) => (
-                  <TagChip key={t} href={query({ tag: t })} active={tag === t}>
-                    {t[0].toUpperCase() + t.slice(1)}
-                  </TagChip>
-                ))}
-              </>
-            ) : null}
-          </nav>
+          <FeedFilters state={filterState} tags={tags} />
         </div>
 
         {viewer && !kitchen?.onboarded ? <KitchenNudge /> : null}
@@ -143,9 +119,9 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
           </Empty>
         ) : (
           <Empty
-            title={tag || budget || fit ? "Nothing matches those filters" : "No recipes yet"}
+            title={tag || budget || fit || quick || few ? "Nothing matches those filters" : "No recipes yet"}
             action={
-              tag || budget || fit ? (
+              tag || budget || fit || quick || few ? (
                 <Link href={kitchenSet ? "/?fit=0" : "/"} className={buttonClass("outline")}>
                   Clear filters
                 </Link>
@@ -195,20 +171,6 @@ function KitchenNudge() {
   );
 }
 
-function TagChip({ href, active, children }: { href: string; active: boolean; children: React.ReactNode }) {
-  return (
-    <Link
-      href={href}
-      aria-current={active ? "page" : undefined}
-      className={cn(
-        "font-hand shrink-0 px-3.5 pt-1.5 pb-1 text-[1.05rem] leading-none transition-[color,transform] odd:-rotate-1 even:rotate-1",
-        active ? "tape text-ink" : "rounded-[3px] bg-paper text-ink-2 shadow-[0_0_0_1px_rgb(23_35_26/0.08)] hover:-translate-y-px hover:text-ink",
-      )}
-    >
-      {children}
-    </Link>
-  );
-}
 
 function Intro({ picks }: { picks: RecipeCardType[] }) {
   return (

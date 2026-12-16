@@ -16,7 +16,7 @@ export default function SettingsPage() {
   return (
     <div className="mx-auto max-w-5xl">
       <h1 className="display mb-2 text-[2.5rem] leading-none">Settings</h1>
-      <p className="mb-10 text-ink-2">Your profile, your kitchen, and how CrunchLy looks.</p>
+      <p className="mb-10 text-ink-2">Your kitchen, your account, and how CrunchLy looks.</p>
       <Suspense fallback={<Skeleton className="h-96" />}>
         <Settings />
       </Suspense>
@@ -49,7 +49,6 @@ async function Settings() {
       }}
       blocked={blocked}
       emailEnabled={Boolean(env.resendKey)}
-      uploadsEnabled={Boolean(env.cloudinary)}
     />
   );
 }

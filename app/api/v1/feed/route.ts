@@ -12,10 +12,12 @@ const query = cursorQuery.extend({
   /** "1" limits the feed to recipes the viewer's kitchen can cook. */
   fit: z.enum(["0", "1"]).default("0"),
   budget: z.enum(["50", "100"]).optional(),
+  quick: z.enum(["1"]).optional(),
+  few: z.enum(["1"]).optional(),
 });
 
 export const GET = publicRoute(async ({ req, viewer }) => {
-  const { fit, budget, ...q } = readQuery(req, query);
+  const { fit, budget, quick, few, ...q } = readQuery(req, query);
   const kitchen = viewer && fit === "1" ? await getKitchen(viewer.id) : null;
   return listFeed({
     viewerId: viewer?.id ?? null,
@@ -24,6 +26,8 @@ export const GET = publicRoute(async ({ req, viewer }) => {
       gear: kitchen?.gear,
       diet: kitchen?.diet as DietKey | undefined,
       maxCost: budget ? Number(budget) : undefined,
+      maxMinutes: quick ? 30 : undefined,
+      maxServings: few ? 2 : undefined,
     },
   });
 });

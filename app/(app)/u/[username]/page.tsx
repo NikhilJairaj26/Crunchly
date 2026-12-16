@@ -76,9 +76,14 @@ async function ProfileView({ params, searchParams }: Props) {
               </p>
             </div>
             {profile.isMe ? (
-              <Link href="/settings" className={buttonClass("outline")}>
-                Edit profile
-              </Link>
+              <div className="flex gap-2">
+                <Link href="/profile/edit" className={buttonClass("outline")}>
+                  Edit profile
+                </Link>
+                <Link href="/settings" className={buttonClass("ghost")} aria-label="Settings">
+                  Settings
+                </Link>
+              </div>
             ) : (
               <ProfileActions username={profile.username} userId={profile.id} name={profile.name} isFollowing={profile.isFollowing} isBlocked={profile.isBlocked} signedIn={Boolean(viewer)} />
             )}

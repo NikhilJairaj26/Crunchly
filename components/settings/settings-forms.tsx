@@ -6,10 +6,10 @@ import { toast } from "sonner";
 
 import type { UserSummary } from "@/lib/types";
 import { Avatar } from "@/components/ui/avatar";
-import { Button } from "@/components/ui/button";
+import { Button, buttonClass } from "@/components/ui/button";
+import Link from "next/link";
 import { ConfirmDialog } from "@/components/ui/confirm";
-import { Field, Input, Textarea } from "@/components/ui/field";
-import { ImagePicker } from "@/components/editor/image-picker";
+import { Field, Input } from "@/components/ui/field";
 import { api, RequestError } from "@/lib/client/api";
 import { authClient } from "@/lib/client/auth-client";
 import { cn } from "@/lib/cn";
@@ -63,12 +63,10 @@ export function SettingsForms({
   me,
   blocked,
   emailEnabled,
-  uploadsEnabled,
 }: {
   me: Me;
   blocked: UserSummary[];
   emailEnabled: boolean;
-  uploadsEnabled: boolean;
 }) {
   const router = useRouter();
   return (
@@ -81,10 +79,20 @@ export function SettingsForms({
         ))}
       </nav>
       <div className="flex min-w-0 flex-col gap-8">
-        <ProfileForm me={me} onSaved={() => router.refresh()} uploadsEnabled={uploadsEnabled} />
+        <Section id="profile" title="Profile" description="Your name, photo, bio and username.">
+          <div className="flex flex-wrap items-center gap-4">
+            <Avatar name={me.name} username={me.username} image={me.image} size={56} />
+            <div className="min-w-0 flex-1">
+              <p className="font-semibold">{me.name}</p>
+              <p className="text-sm text-ink-3">@{me.username}</p>
+            </div>
+            <Link href="/profile/edit" className={buttonClass("outline")}>
+              Edit profile
+            </Link>
+          </div>
+        </Section>
         <KitchenForm initialGear={me.gear} initialDiet={me.diet} />
-        <Section id="account" title="Account" description="How you sign in, and the link to your profile.">
-          <UsernameForm current={me.username} onSaved={() => router.refresh()} />
+        <Section id="account" title="Account" description="How you sign in.">
           <EmailForm current={me.email} enabled={emailEnabled} />
           {me.hasPassword ? <PasswordForm /> : null}
           <Part title="Log out" description="Signs you out on this device.">
@@ -229,108 +237,6 @@ function Appearance() {
         ))}
       </div>
     </Section>
-  );
-}
-
-function ProfileForm({ me, onSaved, uploadsEnabled }: { me: Me; onSaved: () => void; uploadsEnabled: boolean }) {
-  const [form, setForm] = useState({ name: me.name, bio: me.bio ?? "", location: me.location ?? "", website: me.website ?? "", image: me.image });
-  const [errors, setErrors] = useState<Record<string, string>>({});
-  const [pending, setPending] = useState(false);
-
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
-    setPending(true);
-    setErrors({});
-    try {
-      await api("/me", { method: "PATCH", json: form });
-      toast("Profile saved");
-      onSaved();
-    } catch (err) {
-      if (err instanceof RequestError) {
-        setErrors(err.fields ?? {});
-        toast.error(err.message);
-      }
-    } finally {
-      setPending(false);
-    }
-  }
-
-  return (
-    <Section id="profile" title="Profile" description="This is what people see on your page.">
-      <form onSubmit={save} className="flex max-w-md flex-col gap-5">
-        <div className="flex items-center gap-4">
-          {uploadsEnabled ? (
-            <ImagePicker value={null} onChange={(url) => setForm((f) => ({ ...f, image: url }))} kind="avatar" label="Change photo" className="size-20 rounded-full">
-              <Avatar name={form.name} username={me.username} image={form.image} size={80} />
-            </ImagePicker>
-          ) : (
-            <Avatar name={form.name} username={me.username} image={form.image} size={80} />
-          )}
-          <div className="text-sm text-ink-3">
-            {uploadsEnabled ? "Tap the photo to change it." : "Photo uploads aren't switched on yet. Your initials are used for now."}
-            {form.image ? (
-              <button type="button" className="ml-2 font-semibold text-ink-2 underline" onClick={() => setForm((f) => ({ ...f, image: null }))}>
-                Remove
-              </button>
-            ) : null}
-          </div>
-        </div>
-        <Field label="Name" error={errors.name}>
-          {(p) => <Input {...p} value={form.name} onChange={(e) => setForm((f) => ({ ...f, name: e.target.value }))} maxLength={50} required />}
-        </Field>
-        <Field label="Bio" hint="What do you cook most?" error={errors.bio}>
-          {(p) => <Textarea {...p} value={form.bio} onChange={(e) => setForm((f) => ({ ...f, bio: e.target.value }))} maxLength={300} rows={3} />}
-        </Field>
-        <Field label="Location" error={errors.location}>
-          {(p) => <Input {...p} value={form.location} onChange={(e) => setForm((f) => ({ ...f, location: e.target.value }))} maxLength={60} placeholder="Kochi" />}
-        </Field>
-        <Field label="Website" error={errors.website}>
-          {(p) => <Input {...p} type="url" value={form.website} onChange={(e) => setForm((f) => ({ ...f, website: e.target.value }))} placeholder="https://" maxLength={200} />}
-        </Field>
-        <div>
-          <Button type="submit" pending={pending}>
-            Save profile
-          </Button>
-        </div>
-      </form>
-    </Section>
-  );
-}
-
-function UsernameForm({ current, onSaved }: { current: string; onSaved: () => void }) {
-  const [value, setValue] = useState(current);
-  const [error, setError] = useState<string>();
-  const [pending, setPending] = useState(false);
-
-  async function save(e: React.FormEvent) {
-    e.preventDefault();
-    const next = value.trim().toLowerCase();
-    if (next === current) return;
-    setPending(true);
-    setError(undefined);
-    const { error: err } = await authClient.updateUser({ username: next });
-    setPending(false);
-    if (err) {
-      setError(err.message ?? "That username isn't available.");
-      return;
-    }
-    toast("Username changed");
-    onSaved();
-  }
-
-  return (
-    <Part title="Username" description="Your profile link. Old links stop working when you change it.">
-      <form onSubmit={save} className="flex flex-col gap-4">
-        <Field label="Username" hint="3–24 letters, numbers or underscores." error={error}>
-          {(p) => <Input {...p} value={value} onChange={(e) => setValue(e.target.value)} maxLength={24} autoCapitalize="none" autoCorrect="off" />}
-        </Field>
-        <div>
-          <Button type="submit" pending={pending} disabled={value.trim().toLowerCase() === current}>
-            Change username
-          </Button>
-        </div>
-      </form>
-    </Part>
   );
 }
 

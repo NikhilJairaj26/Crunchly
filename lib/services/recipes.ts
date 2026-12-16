@@ -141,6 +141,8 @@ export type FeedFilters = {
   /** Max rupees per plate. Recipes without a cost estimate are left out when set. */
   maxCost?: number;
   maxMinutes?: number;
+  /** Only recipes that serve at most this many (cooking for one or two). */
+  maxServings?: number;
   difficulties?: ("easy" | "medium" | "hard")[];
 };
 
@@ -162,6 +164,7 @@ function filterSql(f: FeedFilters): SQL[] {
   }
   if (f.maxCost) out.push(sql`${recipe.costPerServing} is not null and ${recipe.costPerServing} <= ${f.maxCost}`);
   if (f.maxMinutes) out.push(sql`coalesce(${recipe.prepMinutes}, 0) + coalesce(${recipe.cookMinutes}, 0) <= ${f.maxMinutes}`);
+  if (f.maxServings) out.push(sql`${recipe.servings} <= ${f.maxServings}`);
   if (f.difficulties?.length) out.push(inArray(recipe.difficulty, f.difficulties));
   return out;
 }

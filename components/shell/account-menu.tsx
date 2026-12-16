@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useEffect, useRef, useState } from "react";
-import { CaretUpDown, GearSix, SignOut, UserCircle } from "@phosphor-icons/react";
+import { CaretUpDown, GearSix, PencilSimple, SignOut, UserCircle } from "@phosphor-icons/react";
 
 import { Avatar } from "@/components/ui/avatar";
 import { authClient } from "@/lib/client/auth-client";
@@ -72,6 +72,10 @@ export function AccountMenu({ viewer, compact }: { viewer: NonNullable<NavViewer
           <Link role="menuitem" href={`/u/${viewer.username}`} onClick={() => setOpen(false)} className={item}>
             <UserCircle size={20} />
             Your profile
+          </Link>
+          <Link role="menuitem" href="/profile/edit" onClick={() => setOpen(false)} className={item}>
+            <PencilSimple size={20} />
+            Edit profile
           </Link>
           <Link role="menuitem" href="/settings" onClick={() => setOpen(false)} className={item}>
             <GearSix size={20} />
