@@ -1,0 +1,330 @@
+import { relations, sql } from "drizzle-orm";
+import {
+  bigint,
+  boolean,
+  doublePrecision,
+  index,
+  integer,
+  pgEnum,
+  pgTable,
+  primaryKey,
+  text,
+  timestamp,
+  uniqueIndex,
+} from "drizzle-orm/pg-core";
+
+const id = () =>
+  text("id")
+    .primaryKey()
+    .$defaultFn(() => crypto.randomUUID());
+
+const createdAt = () =>
+  timestamp("created_at", { withTimezone: true }).notNull().defaultNow();
+
+const updatedAt = () =>
+  timestamp("updated_at", { withTimezone: true })
+    .notNull()
+    .defaultNow()
+    .$onUpdate(() => new Date());
+
+/* -------------------------------------------------------------------------- */
+/* Auth (managed by Better Auth)                                              */
+/* -------------------------------------------------------------------------- */
+
+export const user = pgTable("user", {
+  id: text("id").primaryKey(),
+  name: text("name").notNull(),
+  email: text("email").notNull().unique(),
+  emailVerified: boolean("email_verified").notNull().default(false),
+  image: text("image"),
+  username: text("username").unique(),
+  displayUsername: text("display_username"),
+  bio: text("bio"),
+  location: text("location"),
+  website: text("website"),
+  createdAt: createdAt(),
+  updatedAt: updatedAt(),
+});
+
+export const session = pgTable(
+  "session",
+  {
+    id: text("id").primaryKey(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    token: text("token").notNull().unique(),
+    ipAddress: text("ip_address"),
+    userAgent: text("user_agent"),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("session_user_idx").on(t.userId)],
+);
+
+export const account = pgTable(
+  "account",
+  {
+    id: text("id").primaryKey(),
+    accountId: text("account_id").notNull(),
+    providerId: text("provider_id").notNull(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    accessToken: text("access_token"),
+    refreshToken: text("refresh_token"),
+    idToken: text("id_token"),
+    accessTokenExpiresAt: timestamp("access_token_expires_at", { withTimezone: true }),
+    refreshTokenExpiresAt: timestamp("refresh_token_expires_at", { withTimezone: true }),
+    scope: text("scope"),
+    password: text("password"),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("account_user_idx").on(t.userId)],
+);
+
+export const verification = pgTable(
+  "verification",
+  {
+    id: text("id").primaryKey(),
+    identifier: text("identifier").notNull(),
+    value: text("value").notNull(),
+    expiresAt: timestamp("expires_at", { withTimezone: true }).notNull(),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [index("verification_identifier_idx").on(t.identifier)],
+);
+
+/** Used by Better Auth's database-backed rate limiter. */
+export const rateLimit = pgTable("rate_limit", {
+  id: text("id").primaryKey(),
+  key: text("key").notNull().unique(),
+  count: integer("count").notNull(),
+  lastRequest: bigint("last_request", { mode: "number" }).notNull(),
+});
+
+/* -------------------------------------------------------------------------- */
+/* App                                                                        */
+/* -------------------------------------------------------------------------- */
+
+export const difficulty = pgEnum("difficulty", ["easy", "medium", "hard"]);
+export const recipeStatus = pgEnum("recipe_status", ["draft", "published"]);
+export const notificationType = pgEnum("notification_type", [
+  "like",
+  "comment",
+  "reply",
+  "follow",
+]);
+export const reportTarget = pgEnum("report_target", ["recipe", "comment", "user"]);
+
+export const recipe = pgTable(
+  "recipe",
+  {
+    id: id(),
+    slug: text("slug").notNull().unique(),
+    authorId: text("author_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    summary: text("summary"),
+    coverUrl: text("cover_url"),
+    prepMinutes: integer("prep_minutes"),
+    cookMinutes: integer("cook_minutes"),
+    servings: integer("servings").notNull().default(2),
+    difficulty: difficulty("difficulty").notNull().default("easy"),
+    cuisine: text("cuisine"),
+    tags: text("tags")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    status: recipeStatus("status").notNull().default("draft"),
+    likeCount: integer("like_count").notNull().default(0),
+    commentCount: integer("comment_count").notNull().default(0),
+    saveCount: integer("save_count").notNull().default(0),
+    publishedAt: timestamp("published_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    updatedAt: updatedAt(),
+  },
+  (t) => [
+    index("recipe_author_idx").on(t.authorId, t.createdAt),
+    index("recipe_published_idx").on(t.status, t.publishedAt, t.id),
+  ],
+);
+
+export const ingredient = pgTable(
+  "ingredient",
+  {
+    id: id(),
+    recipeId: text("recipe_id")
+      .notNull()
+      .references(() => recipe.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    quantity: doublePrecision("quantity"),
+    unit: text("unit"),
+    name: text("name").notNull(),
+    note: text("note"),
+  },
+  (t) => [index("ingredient_recipe_idx").on(t.recipeId, t.position)],
+);
+
+export const step = pgTable(
+  "step",
+  {
+    id: id(),
+    recipeId: text("recipe_id")
+      .notNull()
+      .references(() => recipe.id, { onDelete: "cascade" }),
+    position: integer("position").notNull(),
+    body: text("body").notNull(),
+    imageUrl: text("image_url"),
+    timerMinutes: integer("timer_minutes"),
+  },
+  (t) => [index("step_recipe_idx").on(t.recipeId, t.position)],
+);
+
+export const like = pgTable(
+  "like",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    recipeId: text("recipe_id")
+      .notNull()
+      .references(() => recipe.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.recipeId] }), index("like_recipe_idx").on(t.recipeId)],
+);
+
+export const save = pgTable(
+  "save",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    recipeId: text("recipe_id")
+      .notNull()
+      .references(() => recipe.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.recipeId] }), index("save_user_idx").on(t.userId, t.createdAt)],
+);
+
+export const comment = pgTable(
+  "comment",
+  {
+    id: id(),
+    recipeId: text("recipe_id")
+      .notNull()
+      .references(() => recipe.id, { onDelete: "cascade" }),
+    authorId: text("author_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    parentId: text("parent_id"),
+    body: text("body").notNull(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("comment_recipe_idx").on(t.recipeId, t.createdAt),
+    index("comment_parent_idx").on(t.parentId),
+  ],
+);
+
+export const follow = pgTable(
+  "follow",
+  {
+    followerId: text("follower_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    followingId: text("following_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    primaryKey({ columns: [t.followerId, t.followingId] }),
+    index("follow_following_idx").on(t.followingId),
+  ],
+);
+
+export const block = pgTable(
+  "block",
+  {
+    blockerId: text("blocker_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    blockedId: text("blocked_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.blockerId, t.blockedId] }), index("block_blocked_idx").on(t.blockedId)],
+);
+
+export const report = pgTable("report", {
+  id: id(),
+  reporterId: text("reporter_id")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  targetType: reportTarget("target_type").notNull(),
+  targetId: text("target_id").notNull(),
+  reason: text("reason").notNull(),
+  createdAt: createdAt(),
+});
+
+export const notification = pgTable(
+  "notification",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    actorId: text("actor_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    type: notificationType("type").notNull(),
+    recipeId: text("recipe_id").references(() => recipe.id, { onDelete: "cascade" }),
+    commentId: text("comment_id").references(() => comment.id, { onDelete: "cascade" }),
+    /** Prevents duplicate like/follow notifications when users toggle repeatedly. */
+    dedupeKey: text("dedupe_key"),
+    read: boolean("read").notNull().default(false),
+    createdAt: createdAt(),
+  },
+  (t) => [
+    index("notification_user_idx").on(t.userId, t.createdAt),
+    uniqueIndex("notification_dedupe_idx").on(t.dedupeKey),
+  ],
+);
+
+/** Fixed-window counters for the app's own API rate limiting. */
+export const apiRateLimit = pgTable("api_rate_limit", {
+  key: text("key").primaryKey(),
+  count: integer("count").notNull(),
+  windowStart: timestamp("window_start", { withTimezone: true }).notNull(),
+});
+
+/* -------------------------------------------------------------------------- */
+/* Relations                                                                  */
+/* -------------------------------------------------------------------------- */
+
+export const userRelations = relations(user, ({ many }) => ({
+  recipes: many(recipe),
+}));
+
+export const recipeRelations = relations(recipe, ({ one, many }) => ({
+  author: one(user, { fields: [recipe.authorId], references: [user.id] }),
+  ingredients: many(ingredient),
+  steps: many(step),
+}));
+
+export const ingredientRelations = relations(ingredient, ({ one }) => ({
+  recipe: one(recipe, { fields: [ingredient.recipeId], references: [recipe.id] }),
+}));
+
+export const stepRelations = relations(step, ({ one }) => ({
+  recipe: one(recipe, { fields: [step.recipeId], references: [recipe.id] }),
+}));
