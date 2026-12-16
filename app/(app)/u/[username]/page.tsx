@@ -124,7 +124,7 @@ async function ProfileView({ params }: Props) {
             </Link>
           </dl>
         </div>
-        <div className="post shrink-0 self-start px-4 pt-3.5 pb-3 sm:mt-1" style={{ "--tilt": "1.2deg" } as React.CSSProperties}>
+        <div className="w-full max-w-80 shrink-0 self-start lg:mr-14">
           <p className="mb-2.5 text-sm font-semibold">This week</p>
           <WeekStamps days={profile.cookedDays} name={profile.name} isMe={profile.isMe} />
         </div>

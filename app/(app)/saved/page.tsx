@@ -19,9 +19,9 @@ type Props = { searchParams: Promise<{ shelf?: string }> };
 
 export default function RecipeBoxPage({ searchParams }: Props) {
   return (
-    <div className="max-w-6xl">
-      <h1 className="display text-[2.5rem] leading-none">Recipe box</h1>
-      <p className="mt-2 mb-8 text-ink-2">The ones you keep meaning to make, and the ones you already did. Your shelves are private.</p>
+    <div className="max-w-4xl">
+      <h1 className="display text-[3rem] leading-[0.9] sm:text-[4rem]">Recipe box</h1>
+      <p className="mt-3 mb-7 text-ink-2">The ones you keep meaning to make, and the ones you already did. Your shelves are private.</p>
       <Suspense fallback={<GridSkeleton />}>
         <Box searchParams={searchParams} />
       </Suspense>
@@ -44,26 +44,17 @@ async function Box({ searchParams }: Props) {
 
   return (
     <div>
-      {/* Divider tabs sticking up out of the box, like an index-card file. */}
-      <nav aria-label="Shelves" className="scrollbar-none -mx-4 flex items-end gap-1 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+      <nav aria-label="Shelves" className="scrollbar-none -mx-4 mb-6 flex items-center gap-2 overflow-x-auto px-4 sm:mx-0 sm:flex-wrap sm:px-0">
         {tabs.map((t) => (
-          <Link
-            key={t.id}
-            href={t.href}
-            aria-current={active === t.id ? "page" : undefined}
-            className={cn(
-              "relative flex shrink-0 items-baseline gap-2 rounded-t-xl px-4 pt-2.5 pb-2 transition-colors",
-              active === t.id ? "z-10 bg-card-stock pb-3 shadow-[0_-1px_0_var(--paper-edge),-1px_0_0_var(--paper-edge),1px_0_0_var(--paper-edge)]" : "bg-wash text-ink-2 hover:bg-wash-2 hover:text-ink",
-            )}
-          >
-            <span className="font-hand text-[1.15rem] leading-none">{t.label}</span>
-            <span className="text-xs tabular text-ink-3">{t.count}</span>
+          <Link key={t.id} href={t.href} aria-current={active === t.id ? "page" : undefined} className={cn("chip", active === t.id && "chip-on")}>
+            {t.label}
+            <span className="font-medium tabular opacity-70">{t.count}</span>
           </Link>
         ))}
         <NewShelf />
       </nav>
 
-      <section className="relative rounded-tr-xl rounded-b-xl bg-card-stock px-4 py-6 shadow-[0_0_0_1px_var(--paper-edge),0_24px_40px_-30px_var(--paper-shadow)] sm:px-7 sm:py-8">
+      <section>
         {current ? <ShelfActions id={current.id} name={current.name} /> : null}
         <Shelf viewerId={viewer.id} active={active} isCustom={Boolean(current)} />
       </section>

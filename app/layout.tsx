@@ -4,19 +4,10 @@ import { Toaster } from "sonner";
 
 import "./globals.css";
 
-const bricolage = localFont({
-  src: "./fonts/bricolage.woff2",
-  variable: "--font-bricolage",
-  weight: "200 800",
-  display: "swap",
-});
-
-const kalam = localFont({
-  src: [
-    { path: "./fonts/kalam-400.woff2", weight: "400" },
-    { path: "./fonts/kalam-700.woff2", weight: "700" },
-  ],
-  variable: "--font-kalam",
+const familjen = localFont({
+  src: "./fonts/familjen.woff2",
+  variable: "--font-familjen",
+  weight: "400 700",
   display: "swap",
 });
 
@@ -34,15 +25,15 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#e7d9c3" },
-    { media: "(prefers-color-scheme: dark)", color: "#241a14" },
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#1c1920" },
   ],
 };
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
     // Browser extensions (e.g. screen recorders) add attributes to <html>; ignore those.
-    <html lang="en" className={`${bricolage.variable} ${kalam.variable}`} suppressHydrationWarning>
+    <html lang="en" className={familjen.variable} suppressHydrationWarning>
       <head>
         {/* Apply a theme picked in Settings before first paint, so there's no flash. */}
         <script
@@ -56,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Toaster
           position="bottom-center"
           toastOptions={{
-            className: "!rounded-2xl !border-line !bg-chosen !text-chosen-ink !font-sans",
+          className: "!rounded-xl !border-0 !bg-accent !text-accent-ink !font-semibold !font-sans",
           }}
         />
       </body>

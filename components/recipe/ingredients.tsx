@@ -51,20 +51,20 @@ export function Ingredients({ items, servings: baseServings }: { items: Ingredie
         </div>
       </div>
 
-      <ul className="index-card ruled py-[0.55rem] pr-4 pl-10" style={{ "--tilt": "0.4deg" } as React.CSSProperties}>
+      <ul className="divide-y divide-line border-y border-line">
         {items.map((item) => {
           const done = checked.has(item.id);
           const qty = item.quantity != null ? formatQuantity(item.quantity * factor) : "";
           return (
             <li key={item.id}>
-              <label className="flex cursor-pointer items-start gap-3 leading-[1.6rem]">
+              <label className="flex cursor-pointer items-start gap-3 py-2.5 leading-snug">
                 <input
                   type="checkbox"
                   checked={done}
                   onChange={() => toggle(item.id)}
-                  className="mt-[0.3rem] size-[1rem] shrink-0 cursor-pointer accent-[var(--accent)]"
+                  className="mt-[0.1rem] size-[1.1rem] shrink-0 cursor-pointer accent-[var(--accent)]"
                 />
-                <span className={cn("transition-opacity", done && "line-through decoration-stamp decoration-2 opacity-50")}>
+                <span className={cn("transition-opacity", done && "line-through decoration-beet decoration-2 opacity-60")}>
                   {qty || item.unit ? (
                     <span className="font-semibold tabular">
                       {qty}

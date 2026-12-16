@@ -1,12 +1,12 @@
 import "server-only";
-import { and, desc, eq, isNull, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, not, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { comment, cookLog, notification, recipe, user } from "@/lib/db/schema";
 import { notFound } from "@/lib/api/errors";
 import type { CookLog, UserSummary } from "@/lib/types";
 import { getRecipeById } from "./recipes";
-import { assertOwnImage } from "./shared";
+import { assertOwnImage, blockedBetween } from "./shared";
 
 /** "I made this": logs the cook and pins it to the recipe's notes, optionally with your photo. Returns the note's id. */
 export async function logCook(
@@ -113,21 +113,21 @@ export async function listCooksBy(userId: string, viewerId: string | null, limit
 }
 
 /** The last few things people made, one per cook and per dish, for the front page. */
-export async function latestMade(limit = 3): Promise<CookLog[]> {
+export async function latestMade(viewerId: string | null, limit = 10): Promise<CookLog[]> {
   const rows = await db
     .select(cols)
     .from(cookLog)
     .innerJoin(user, eq(user.id, cookLog.userId))
     .innerJoin(recipe, eq(recipe.id, cookLog.recipeId))
     .innerJoin(comment, and(eq(comment.cookLogId, cookLog.id), isNull(comment.deletedAt)))
-    .where(eq(recipe.status, "published"))
+    .where(and(eq(recipe.status, "published"), not(blockedBetween(viewerId, cookLog.userId)), not(blockedBetween(viewerId, recipe.authorId))))
     .orderBy(desc(cookLog.createdAt))
-    .limit(30);
+    .limit(60);
   const seen = new Set<string>();
   const fresh = (rows as Row[]).filter((r) => {
     if (seen.has(r.userId) || seen.has(r.recipeId)) return false;
     seen.add(r.userId).add(r.recipeId);
     return true;
   });
-  return fresh.slice(0, limit).map((r) => toLog(r, null));
+  return fresh.slice(0, limit).map((r) => toLog(r, viewerId));
 }

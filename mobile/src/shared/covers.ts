@@ -1,16 +1,17 @@
-/** Colour pairs for typographic covers. Picked from the recipe slug so a recipe always looks the same. */
-export const COVERS = [
-  { bg: "#2e6a3f", fg: "#f4f1c9" }, // basil
-  { bg: "#f4b73a", fg: "#3a1d10" }, // saffron
-  { bg: "#9b2f4f", fg: "#ffe3ea" }, // beet
-  { bg: "#2f5d7c", fg: "#e2f1fb" }, // sea salt
-  { bg: "#4a2c5c", fg: "#f2d9ff" }, // aubergine
-  { bg: "#a9c97f", fg: "#1d3313" }, // matcha
-  { bg: "#e9d7ae", fg: "#4a2a12" }, // chickpea
-  { bg: "#d8542f", fg: "#fff0e4" }, // chili
-] as const;
+/** The packet colours. Every dish owns one, and so does every cook without a photo. Shared with the mobile app. */
+export const COVERS = {
+  chilli: { bg: "#cf2e1c", fg: "#ffffff" },
+  haldi: { bg: "#ffc531", fg: "#17130f" },
+  leaf: { bg: "#1f6b3b", fg: "#ffffff" },
+  ink: { bg: "#22408c", fg: "#ffffff" },
+  kokum: { bg: "#7a2148", fg: "#ffffff" },
+  chai: { bg: "#f5b9a3", fg: "#17130f" },
+} as const;
 
-export function coverFor(seed: string) {
+export type Cover = (typeof COVERS)[keyof typeof COVERS];
+
+/** A steady colour for anything: the same seed always gets the same one. */
+export function coverFor(seed: string): Cover {
   // FNV-1a with a final avalanche step, so similar slugs still spread across colours.
   let h = 0x811c9dc5;
   for (let i = 0; i < seed.length; i++) {
@@ -20,5 +21,22 @@ export function coverFor(seed: string) {
   h ^= h >>> 15;
   h = Math.imul(h, 0x2c1b3c6d);
   h ^= h >>> 12;
-  return COVERS[(h >>> 0) % COVERS.length];
+  const all = Object.values(COVERS);
+  return all[(h >>> 0) % all.length];
+}
+
+/** What's in the name decides the colour: palak is green, lemon rice is yellow. First match wins. */
+const BY_NAME: [RegExp, keyof typeof COVERS][] = [
+  [/\b(?:palak|spinach|methi|mint|pudina|coriander|pesto|matcha|avocado|salad|bhindi|okra|peas|matar|avial|thoran|green)/, "leaf"],
+  [/\b(?:chai|coffee|tea\b|(?:flat)?bread|roti|chapati|paratha|naan|dosa|idli|kheer|payasam|halwa|cookie|cake|toast)/, "chai"],
+  [/\b(?:biryani|beet|brinjal|baingan|aubergine|berry|bean|frijoles|chocolate|mutton|beef|onion)/, "kokum"],
+  [/\b(?:lemon|dal\b|daal|haldi|egg|anda|tamago|mango|corn|khichdi|cheese|cacio|banana|sambar|poha|upma|paneer|kadhi)/, "haldi"],
+  [/\b(?:tomato|salsa|curry|mirchi|chill?i|rag[uù]|rasam|rajma|kimchi|chicken|masala|pasta|pizza|arrabbiata)/, "chilli"],
+  [/\b(?:fish|prawn|ramen|noodle|maggi|curd|raita|milk|rice|soup)/, "ink"],
+];
+
+export function dishColour(title: string, slug: string): Cover {
+  const t = title.toLowerCase();
+  const hit = BY_NAME.find(([re]) => re.test(t));
+  return hit ? COVERS[hit[1]] : coverFor(slug);
 }

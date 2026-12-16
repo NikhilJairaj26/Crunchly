@@ -9,7 +9,6 @@ import { toast } from "sonner";
 import type { Answer, QuestionDetail } from "@/lib/types";
 import { api, RequestError } from "@/lib/client/api";
 import { whenInWords } from "@/lib/format";
-import { tiltFor } from "@/lib/tilt";
 import { Avatar } from "@/components/ui/avatar";
 import { Button, buttonClass } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/field";
@@ -17,7 +16,7 @@ import { ImagePicker } from "@/components/editor/image-picker";
 import { ReportButton } from "@/components/user/report-button";
 import { cn } from "@/lib/cn";
 
-/** Answers on index cards, "This helped" on each, the asker can stamp the one that worked, and a box to add yours. */
+/** Answers, "This helped" on each, the asker marks the one that worked, and a box to add yours. */
 export function Answers({
   question,
   signedIn,
@@ -44,7 +43,7 @@ export function Answers({
       setPhotoUrl(null);
       const fresh = await api<QuestionDetail>(`/help/${question.id}`);
       setAnswers(fresh.answers);
-      toast(`Thanks. ${question.author.name.split(" ")[0]} will get a ticket in Activity.`);
+      toast(`Thanks. ${question.author.name.split(" ")[0]} will hear about it.`);
     } catch (err) {
       toast.error(err instanceof RequestError ? err.message : "Couldn't post that.");
     } finally {
@@ -94,16 +93,16 @@ export function Answers({
 
       <ol className="flex flex-col gap-6">
         {answers.map((a) => (
-          <li key={a.id} className={cn("post ruled relative pt-4 pr-5 pb-3 pl-10", a.isSolution && "shadow-[0_0_0_2px_var(--basil),0_18px_30px_-24px_var(--paper-shadow)]")} style={{ "--tilt": tiltFor(a.id, 0.5) } as React.CSSProperties}>
+          <li key={a.id} className={cn("border-t border-line pt-5", a.isSolution && "rounded-2xl border-0 bg-wash p-5 shadow-[inset_0_0_0_2px_var(--basil)]")}>
             {a.isSolution ? (
-              <span className="absolute -top-3 right-5 inline-flex rotate-2 items-center gap-1 rounded-md bg-accent px-2 py-1 text-xs font-bold text-accent-ink">
-                <CheckCircle size={14} weight="fill" /> This worked for {question.author.name.split(" ")[0]}
-              </span>
+              <p className="mb-2 inline-flex items-center gap-1.5 font-bold text-basil">
+                <CheckCircle size={20} weight="fill" aria-hidden /> This worked for {question.author.name.split(" ")[0]}
+              </p>
             ) : null}
-            <p className="text-[1.02rem] leading-[1.6rem] whitespace-pre-line">{a.body}</p>
+            <p className="text-[1.0625rem] leading-relaxed whitespace-pre-line">{a.body}</p>
             {a.photoUrl ? (
               // eslint-disable-next-line @next/next/no-img-element
-              <img src={a.photoUrl} alt="" className="mt-3 max-h-80 rounded-[2px] bg-wash object-cover" loading="lazy" />
+              <img src={a.photoUrl} alt="" className="mt-3 max-h-80 rounded-lg bg-wash object-cover" loading="lazy" />
             ) : null}
             <div className="mt-3 flex flex-wrap items-center justify-between gap-2 text-sm leading-[1.6rem]">
               <Link href={`/u/${a.author.username}`} className="flex items-center gap-2 text-ink-2 hover:text-ink">
@@ -121,7 +120,7 @@ export function Answers({
                     className={cn("inline-flex h-8 items-center gap-1.5 rounded-lg px-2.5 font-semibold tabular", a.helpedByMe ? "bg-basil/15 text-basil" : "text-ink-2 hover:bg-wash hover:text-ink")}
                   >
                     <HandsClapping size={17} weight={a.helpedByMe ? "fill" : "regular"} />
-                    This helped{a.helpfulCount ? ` · ${a.helpfulCount}` : ""}
+                    This helped{a.helpfulCount ? ` ${a.helpfulCount}` : ""}
                   </button>
                 ) : a.helpfulCount ? (
                   <span className="px-2 text-ink-3">Helped {a.helpfulCount}</span>
@@ -147,7 +146,7 @@ export function Answers({
 
       <div className="mt-10">
         {signedIn ? (
-          <form onSubmit={post} className="post px-5 py-5 sm:px-6" style={{ "--tilt": "0deg" } as React.CSSProperties}>
+          <form onSubmit={post} className="rounded-2xl bg-wash px-5 py-5 sm:px-6">
             <label htmlFor="answer-body" className="display block text-xl">
               {question.isMine ? "Add more detail or an update" : "Know the answer?"}
             </label>
@@ -161,7 +160,7 @@ export function Answers({
             </div>
           </form>
         ) : (
-          <div className="post flex flex-wrap items-center justify-between gap-4 px-5 py-5" style={{ "--tilt": "0deg" } as React.CSSProperties}>
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-2xl bg-wash px-5 py-5">
             <p className="text-ink-2">Know this one? Join and tell them.</p>
             <Link href={`/signup?next=/help/${question.id}`} className={buttonClass("primary")}>
               Join and answer

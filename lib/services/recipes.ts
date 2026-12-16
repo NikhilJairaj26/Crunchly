@@ -134,6 +134,12 @@ const DIET_EXCLUDES: Record<DietKey, string[]> = {
   vegan: ["chicken", "mutton", "beef", "pork", "fish", "prawns", "egg", "milk", "curd", "paneer", "butter", "ghee", "cream", "cheese", "parmesan", "honey"],
 };
 
+/** The feed's time filter: "15", "30", or "slow" for a lazy Sunday. */
+export function timeFilter(time: string | undefined): Pick<FeedFilters, "maxMinutes" | "minMinutes"> {
+  if (time === "slow") return { minMinutes: 60 };
+  return time === "15" || time === "30" ? { maxMinutes: Number(time) } : {};
+}
+
 export type FeedFilters = {
   /** Only recipes this kitchen can cook (recipe gear ⊆ these). Empty array = no filter. */
   gear?: string[];
@@ -141,6 +147,8 @@ export type FeedFilters = {
   /** Max rupees per plate. Recipes without a cost estimate are left out when set. */
   maxCost?: number;
   maxMinutes?: number;
+  /** For slow cooking: only recipes that take at least this long. */
+  minMinutes?: number;
   /** Only recipes that serve at most this many (cooking for one or two). */
   maxServings?: number;
   difficulties?: ("easy" | "medium" | "hard")[];
@@ -164,6 +172,7 @@ function filterSql(f: FeedFilters): SQL[] {
   }
   if (f.maxCost) out.push(sql`${recipe.costPerServing} is not null and ${recipe.costPerServing} <= ${f.maxCost}`);
   if (f.maxMinutes) out.push(sql`coalesce(${recipe.prepMinutes}, 0) + coalesce(${recipe.cookMinutes}, 0) <= ${f.maxMinutes}`);
+  if (f.minMinutes) out.push(sql`coalesce(${recipe.prepMinutes}, 0) + coalesce(${recipe.cookMinutes}, 0) >= ${f.minMinutes}`);
   if (f.maxServings) out.push(sql`${recipe.servings} <= ${f.maxServings}`);
   if (f.difficulties?.length) out.push(inArray(recipe.difficulty, f.difficulties));
   return out;
@@ -489,7 +498,7 @@ export async function setLike(recipeId: string, viewerId: string, liked: boolean
 }
 
 export async function setSave(recipeId: string, viewerId: string, saved: boolean) {
-  await visibleRecipe(recipeId, viewerId);
+  const target = await visibleRecipe(recipeId, viewerId);
   await db.transaction(async (tx) => {
     if (saved) {
       const inserted = await tx
@@ -497,8 +506,15 @@ export async function setSave(recipeId: string, viewerId: string, saved: boolean
         .values({ userId: viewerId, recipeId })
         .onConflictDoNothing()
         .returning({ r: save.recipeId });
-      if (inserted.length)
+      if (inserted.length) {
         await tx.update(recipe).set({ saveCount: sql`${recipe.saveCount} + 1` }).where(eq(recipe.id, recipeId));
+        if (target.author.id !== viewerId) {
+          await tx
+            .insert(notification)
+            .values({ userId: target.author.id, actorId: viewerId, type: "save", recipeId, dedupeKey: `save:${viewerId}:${recipeId}` })
+            .onConflictDoNothing();
+        }
+      }
     } else {
       const removed = await tx
         .delete(save)

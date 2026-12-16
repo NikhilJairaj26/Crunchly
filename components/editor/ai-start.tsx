@@ -44,7 +44,7 @@ export function AiStart({ onDraft, onSkip }: { onDraft: (d: AiDraft) => void; on
 
   const recording = recorder.state === "recording";
   return (
-    <section aria-labelledby="ai-start" className="post mb-10 px-5 py-6 sm:px-8 sm:py-7" style={{ "--tilt": "-0.3deg" } as React.CSSProperties}>
+    <section aria-labelledby="ai-start" className="card mb-10 px-5 py-6 sm:px-8 sm:py-7">
       <div className="flex flex-col gap-6 md:flex-row md:items-start">
         <div className="md:w-64 md:shrink-0">
           <h2 id="ai-start" className="display text-[1.75rem] leading-[1.05]">
@@ -104,7 +104,7 @@ export function AiStart({ onDraft, onSkip }: { onDraft: (d: AiDraft) => void; on
             maxLength={12000}
             aria-label="Your recipe, in your own words"
             placeholder="So this is my hostel egg curry. Two eggs, boiled. One onion, one tomato. Heat oil, add jeera, fry the onion till brown, then tomato, half spoon chilli powder…"
-            className="font-hand text-[1.12rem] leading-snug"
+            className="text-[1.12rem] leading-snug"
           />
           <div className="flex flex-wrap items-center justify-between gap-3">
             <span className="text-xs text-ink-3">Works with English, Hinglish and Manglish. Nothing is posted until you press Publish.</span>

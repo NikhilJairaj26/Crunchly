@@ -8,7 +8,7 @@ import { toast } from "sonner";
 import { api, RequestError } from "@/lib/client/api";
 import { compactCount } from "@/lib/format";
 import { cn } from "@/lib/cn";
-import { StampIcon, TastedStamp } from "./stamp";
+import { SpoonIcon } from "./spoon-icon";
 import { SaveMenu } from "./save-menu";
 
 type LikeState = { liked: boolean; count: number; justLiked: boolean; toggle: () => void };
@@ -25,7 +25,7 @@ function useRequireSignIn(signedIn: boolean) {
 }
 
 /**
- * Holds one recipe's like ("tasted") state so the button and the stamp on the card stay in sync.
+ * Holds one recipe's like ("tasted") state so every Tasted button for it stays in sync.
  */
 export function LikeProvider({
   recipeId,
@@ -74,39 +74,27 @@ function useLikeState() {
   return ctx;
 }
 
-/** The "Tasted" button. Pressing it stamps the card. */
+/** The "Tasted" button: the spoon goes in. */
 export function LikeButton({ size = "md", className }: { size?: "sm" | "md"; className?: string }) {
-  const { liked, count, toggle } = useLikeState();
+  const { liked, count, justLiked, toggle } = useLikeState();
   return (
     <button
       type="button"
       onClick={toggle}
       aria-pressed={liked}
       aria-label={liked ? `Tasted. ${count} cooks tasted this. Undo` : `Mark as tasted. ${count} cooks tasted this`}
-      title={liked ? "You tasted this" : "Tasted it? Stamp it"}
+      title={liked ? "You tasted this" : "Tasted it?"}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-lg font-semibold tabular transition-colors",
-        size === "sm" ? "h-8 px-2 text-sm" : "h-10 px-3",
-        liked ? "text-stamp" : "text-ink-2 hover:text-ink",
+        "inline-flex items-center rounded-lg font-bold tabular transition-colors hover:bg-wash",
+        size === "sm" ? "h-9 gap-0.5 px-1.5 text-sm" : "h-11 gap-1 px-2 sm:px-2.5",
+        liked ? "text-accent-text" : "text-ink",
         className,
       )}
     >
-      <StampIcon filled={liked} className={size === "sm" ? "text-[0.95rem]" : "text-[1.15rem]"} />
+      <SpoonIcon filled={liked} className={cn(size === "sm" ? "size-5" : "size-[1.6rem]", justLiked && "taste")} />
       <span>{compactCount(count)}</span>
-      {size === "md" ? <span className="sr-only sm:not-sr-only">{liked ? "Tasted" : "Tasted it?"}</span> : null}
+      {size === "md" ? <span className="ml-0.5 hidden sm:inline">tasted</span> : null}
     </button>
-  );
-}
-
-/** The ink stamp shown on a card once you've tasted it. */
-export function CardStamp({ className }: { className?: string }) {
-  const { liked, justLiked } = useLikeState();
-  if (!liked) return null;
-  return (
-    <TastedStamp
-      animate={justLiked}
-      className={cn("pointer-events-none absolute z-10 w-24 -rotate-12 drop-shadow-[0_0_0.5px_var(--card-stock)]", className)}
-    />
   );
 }
 
@@ -147,9 +135,9 @@ export function SaveButton({ recipeId, saved: initialSaved, signedIn, size = "md
         aria-haspopup="dialog"
         aria-label={withLabel ? undefined : saved ? "Saved. Choose collections" : "Save to your recipe box"}
         className={cn(
-          "inline-flex items-center gap-1.5 rounded-lg font-semibold transition-colors",
-          size === "sm" ? "h-8 px-2 text-sm" : "h-10 px-3",
-          saved ? "text-accent-text" : "text-ink-2 hover:text-ink",
+          "inline-flex items-center gap-1.5 rounded-lg font-bold transition-colors hover:bg-wash",
+          size === "sm" ? "h-9 px-1.5 text-sm" : "h-11 px-2 sm:px-2.5",
+          "text-ink",
           className,
         )}
       >

@@ -43,7 +43,7 @@ export function AskForm({
 
   if (!signedIn) {
     return (
-      <div className="post flex flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-6" style={{ "--tilt": "0deg" } as React.CSSProperties}>
+      <div className="card flex flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-6">
         <p>
           <span className="display block text-xl">Stuck on something?</span>
           <span className="text-ink-2">Join and pin your question up.</span>
@@ -74,7 +74,7 @@ export function AskForm({
             .slice(0, 4),
         },
       });
-      toast("Pinned to the board. You'll get a ticket in Activity when someone answers.");
+      toast("It's up. We'll ring the bell when someone answers.");
       router.push(`/help/${created.id}`);
     } catch (err) {
       if (err instanceof RequestError) {
@@ -86,7 +86,7 @@ export function AskForm({
   }
 
   return (
-    <form onSubmit={submit} className="post px-5 py-5 sm:px-6" style={{ "--tilt": "0deg" } as React.CSSProperties}>
+    <form onSubmit={submit} className="card px-5 py-5 sm:px-6">
       <label htmlFor="ask-title" className="display block text-xl">
         Ask the kitchen
       </label>
@@ -115,7 +115,7 @@ export function AskForm({
               maxLength={2000}
               rows={3}
               placeholder="What you tried, what you have, what went wrong…"
-              className="font-hand mt-1.5 text-[1.1rem]"
+              className="mt-1.5 text-[1.1rem]"
             />
           </div>
 
@@ -144,7 +144,7 @@ export function AskForm({
               Not now
             </Button>
             <Button type="submit" pending={pending} disabled={title.trim().length < 8}>
-              Pin it to the board
+              Ask the kitchen
             </Button>
           </div>
         </div>

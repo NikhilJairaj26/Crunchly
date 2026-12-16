@@ -332,7 +332,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
       ) : null}
 
       {state.unsure.length ? (
-        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-saffron/20 px-4 py-3 text-[0.95rem] lg:col-span-2" role="status">
+        <div className="flex flex-wrap items-center gap-x-3 gap-y-1 rounded-xl bg-haldi/20 px-4 py-3 text-[0.95rem] lg:col-span-2" role="status">
           <CheckNote />
           <span>
             The helper guessed {state.unsure.length === 1 ? "one thing" : `${state.unsure.length} things`}. They&apos;re highlighted. Fix or keep them, the
@@ -347,7 +347,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
       {aiDone ? <AiHelper getDraft={() => toDraft(state)} onApply={(d) => applyDraft(d, false)} /> : null}
 
       {offerRestore ? (
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-saffron/25 px-4 py-3 lg:col-span-2" role="status">
+        <div className="flex flex-wrap items-center justify-between gap-3 rounded-2xl bg-haldi/25 px-4 py-3 lg:col-span-2" role="status">
           <span>You have an unsaved recipe from earlier.</span>
           <span className="flex gap-2">
             <Button
@@ -379,7 +379,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
           onChange={(v) => set("coverUrl", v)}
           kind="cover"
           label="Add a photo of the dish"
-          className="aspect-[4/5] rounded-[var(--radius-card)] border-2 border-dashed border-line bg-wash"
+          className="aspect-[4/5] rounded-[var(--radius-card)] border-2 border-line bg-wash"
         />
         <p className="mt-3 text-sm text-ink-3">No photo? The title becomes the cover.</p>
         {errors.image ? <p className="mt-2 text-sm text-beet">{errors.image}</p> : null}
@@ -486,7 +486,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
                 {state.ingredients.map((i, idx) => (
                   <Sortable key={i.key} id={i.key}>
                     {(handle) => (
-                      <div className={cn("flex items-start gap-1.5", unsure(`ingredients.${idx}`) && "rounded-xl bg-saffron/20 p-1.5")}>
+                      <div className={cn("flex items-start gap-1.5", unsure(`ingredients.${idx}`) && "rounded-xl bg-haldi/20 p-1.5")}>
                         {handle}
                         <div className="grid flex-1 grid-cols-[4.5rem_5rem_1fr] gap-1.5 sm:grid-cols-[4.5rem_5.5rem_1fr_10rem]">
                           <Input aria-label={`Amount ${idx + 1}`} value={i.quantity} onChange={(e) => updateIngredient(i.key, { quantity: e.target.value })} placeholder="1½" className="h-10 tabular" />
@@ -543,7 +543,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
                         {handle}
                         <span className="display mt-1.5 w-7 shrink-0 text-2xl text-accent-text tabular">{idx + 1}</span>
                         <div className="flex min-w-0 flex-1 flex-col gap-2">
-                          <Textarea aria-label={`Step ${idx + 1}`} className={cn(unsure(`steps.${idx}`) && "border-saffron ring-2 ring-saffron/30")} value={s.body} onChange={(e) => updateStep(s.key, { body: e.target.value })} placeholder={idx === 0 ? "Heat the oil until it shimmers…" : "Then…"} rows={3} maxLength={1500} />
+                          <Textarea aria-label={`Step ${idx + 1}`} className={cn(unsure(`steps.${idx}`) && "border-haldi ring-2 ring-haldi/30")} value={s.body} onChange={(e) => updateStep(s.key, { body: e.target.value })} placeholder={idx === 0 ? "Heat the oil until it shimmers…" : "Then…"} rows={3} maxLength={1500} />
                           <div className="flex flex-wrap items-center gap-2">
                             <label className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-wash pr-1 pl-3 text-sm text-ink-2">
                               <Timer size={16} aria-hidden />
@@ -578,7 +578,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
           </Button>
         </section>
 
-        <div className="sticky bottom-20 z-10 -mx-4 flex flex-wrap items-center justify-end gap-3 border-t border-ink/10 bg-counter/95 px-4 py-4 backdrop-blur lg:bottom-0">
+        <div className="sticky bottom-20 z-10 -mx-4 flex flex-wrap items-center justify-end gap-3 border-t border-line bg-counter/95 px-4 py-4 backdrop-blur lg:bottom-0">
           {!isPublished ? (
             <Button type="button" variant="outline" size="lg" pending={pending === "draft"} disabled={!!pending} onClick={() => submit("draft")}>
               Save draft

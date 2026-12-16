@@ -48,8 +48,8 @@ export function Welcome({ name, kitchen, cooks, next }: { name: string; kitchen:
           <li key={s} className="flex items-center gap-3" aria-current={i === step ? "step" : undefined}>
             <span
               className={cn(
-                "font-hand flex size-8 items-center justify-center rounded-full text-[1.05rem] leading-none transition-colors",
-                i < step ? "bg-accent text-accent-ink" : i === step ? "bg-chosen text-chosen-ink" : "bg-wash text-ink-3",
+                "flex size-8 items-center justify-center rounded-full text-[1.05rem] leading-none transition-colors",
+                i < step ? "bg-haldi text-haldi-ink" : i === step ? "bg-accent text-accent-ink" : "bg-wash text-ink-3",
               )}
             >
               {i + 1}
@@ -60,10 +60,10 @@ export function Welcome({ name, kitchen, cooks, next }: { name: string; kitchen:
         ))}
       </ol>
 
-      <div className="post flex-1 px-5 py-7 sm:px-9 sm:py-9" style={{ "--tilt": "0deg" } as React.CSSProperties}>
+      <div className="card flex-1 px-5 py-7 sm:px-9 sm:py-9">
         {step === 0 ? (
           <>
-            <p className="font-hand text-[1.25rem] text-beet">Hi {name}.</p>
+            <p className="text-[1.25rem] text-beet">Hi {name}.</p>
             <h1 className="display mt-1 text-[2.1rem] leading-[1.05] text-balance">What do you cook with?</h1>
             <p className="mt-2 mb-7 text-ink-2">Tick what you&apos;ve got. We&apos;ll hide recipes that need an oven if you don&apos;t have one.</p>
             <GearPicker value={gear} onChange={setGear} />
@@ -87,7 +87,7 @@ export function Welcome({ name, kitchen, cooks, next }: { name: string; kitchen:
                 ))}
               </ul>
             ) : (
-              <p className="font-hand text-[1.15rem] text-ink-2">You&apos;re early. The first cooks will show up here.</p>
+              <p className="text-[1.15rem] text-ink-2">You&apos;re early. The first cooks will show up here.</p>
             )}
           </>
         )}

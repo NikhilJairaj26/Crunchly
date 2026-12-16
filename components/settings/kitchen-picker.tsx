@@ -5,7 +5,7 @@ import { Check } from "@phosphor-icons/react";
 import { DIETS, GEAR } from "@/lib/kitchen";
 import { cn } from "@/lib/cn";
 
-/** Tick the equipment you have. Each item is a small paper label that gets taped down when selected. */
+/** Tick the equipment you have. */
 export function GearPicker({ value, onChange }: { value: string[]; onChange: (next: string[]) => void }) {
   return (
     <fieldset>
@@ -18,7 +18,7 @@ export function GearPicker({ value, onChange }: { value: string[]; onChange: (ne
               key={g.key}
               className={cn(
                 "relative flex cursor-pointer flex-col gap-0.5 rounded-xl px-3.5 py-3 transition-[background-color,box-shadow,transform] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text",
-                on ? "bg-paper shadow-[0_0_0_2px_var(--accent),0_10px_18px_-14px_var(--paper-shadow)]" : "bg-paper/60 shadow-[0_0_0_1px_var(--paper-edge)] hover:bg-paper",
+                on ? "bg-paper shadow-[0_0_0_2px_var(--accent),0_10px_18px_-14px_var(--shadow)]" : "bg-paper/60 shadow-[0_0_0_1px_var(--line)] hover:bg-paper",
               )}
             >
               <input
@@ -59,8 +59,8 @@ export function DietPicker({ value, onChange }: { value: string; onChange: (next
             <label
               key={d.key}
               className={cn(
-                "font-hand cursor-pointer px-4 pt-2 pb-1.5 text-[1.1rem] leading-none transition-transform odd:-rotate-1 even:rotate-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text",
-                on ? "tape text-ink" : "paper-label hover:-translate-y-px",
+                "cursor-pointer px-4 pt-2 pb-1.5 text-[1.1rem] leading-none transition-transform   has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text",
+                on ? "chip-on" : "",
               )}
             >
               <input type="radio" name="diet" className="sr-only" checked={on} onChange={() => onChange(d.key)} />

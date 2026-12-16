@@ -40,7 +40,7 @@ export function NewShelf() {
           maxLength={40}
           placeholder="Shelf name"
           aria-label="New shelf name"
-          className="font-hand h-8 w-36 rounded-md bg-paper px-2 text-[1.05rem] outline-none"
+          className="h-8 w-36 rounded-md bg-paper px-2 text-[1.05rem] outline-none"
         />
         <Button size="sm" type="submit">
           Add
@@ -84,7 +84,7 @@ export function ShelfActions({ id, name }: { id: string; name: string }) {
             onChange={(e) => setValue(e.target.value)}
             maxLength={40}
             aria-label="Shelf name"
-            className="font-hand h-10 rounded-lg border border-line bg-paper px-3 text-[1.2rem] outline-none focus:border-accent-text"
+            className="h-10 rounded-lg border border-line bg-paper px-3 text-[1.2rem] outline-none focus:border-accent-text"
           />
           <Button size="sm" type="submit" disabled={!value.trim()}>
             Save
@@ -94,7 +94,7 @@ export function ShelfActions({ id, name }: { id: string; name: string }) {
           </Button>
         </form>
       ) : (
-        <h2 className="font-hand text-[1.6rem] leading-none">{name}</h2>
+        <h2 className="text-[1.6rem] leading-none">{name}</h2>
       )}
       {!renaming ? (
         <div className="flex gap-1">

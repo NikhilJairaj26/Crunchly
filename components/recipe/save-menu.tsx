@@ -83,7 +83,7 @@ export function SaveMenu({ recipeId, onClose, onRemoved }: { recipeId: string; o
       ref={root}
       role="dialog"
       aria-label="Save to"
-      className="absolute right-0 bottom-[calc(100%+0.5rem)] z-40 w-64 rounded-xl bg-paper p-2 text-left shadow-[0_0_0_1px_var(--paper-edge),0_20px_40px_-18px_var(--paper-shadow)]"
+      className="absolute right-0 bottom-[calc(100%+0.5rem)] z-40 w-64 rounded-xl bg-paper p-2 text-left shadow-[0_0_0_1px_var(--line),0_20px_40px_-18px_var(--shadow)]"
     >
       <p className="flex items-center gap-1.5 px-2 pt-1.5 pb-2 text-sm font-semibold text-basil">
         <Check size={15} weight="bold" /> Saved to your Recipe box

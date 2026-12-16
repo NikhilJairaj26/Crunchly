@@ -2,14 +2,14 @@ import "server-only";
 import { and, desc, eq, isNull, lt, not, or, sql, type SQL } from "drizzle-orm";
 
 import { db, rows } from "@/lib/db";
-import { answer, answerVote, notification, question, recipe, user } from "@/lib/db/schema";
+import { answer, answerVote, notification, question, questionStuck, recipe, user } from "@/lib/db/schema";
 import { badRequest, forbidden, notFound } from "@/lib/api/errors";
 import type { Answer, Page, QuestionDetail, QuestionSummary } from "@/lib/types";
 import { assertOwnImage, blockedBetween, decodeCursor, encodeCursor } from "./shared";
 
 const LIVE = isNull(question.deletedAt);
 
-const summaryCols = {
+const summaryCols = (viewerId: string | null) => ({
   id: question.id,
   title: question.title,
   body: question.body,
@@ -25,7 +25,13 @@ const summaryCols = {
   authorImage: user.image,
   recipeSlug: recipe.slug,
   recipeTitle: recipe.title,
-};
+  stuckCount: question.stuckCount,
+  stuckByMe: viewerId
+    ? sql<boolean>`exists(select 1 from ${questionStuck} s where s.question_id = ${question.id} and s.user_id = ${viewerId})`
+    : sql<boolean>`false`,
+  solutionBody: sql<string | null>`(select left(a.body, 180) from ${answer} a where a.id = ${question.solvedAnswerId} and a.deleted_at is null)`,
+  solutionBy: sql<string | null>`(select u.name from ${answer} a join ${user} u on u.id = a.author_id where a.id = ${question.solvedAnswerId})`,
+});
 
 type Row = {
   id: string;
@@ -43,6 +49,10 @@ type Row = {
   authorImage: string | null;
   recipeSlug: string | null;
   recipeTitle: string | null;
+  stuckCount: number;
+  stuckByMe: boolean;
+  solutionBody: string | null;
+  solutionBy: string | null;
 };
 
 function toSummary(r: Row): QuestionSummary {
@@ -53,7 +63,10 @@ function toSummary(r: Row): QuestionSummary {
     photoUrl: r.photoUrl,
     tags: r.tags,
     answerCount: r.answerCount,
+    stuckCount: r.stuckCount,
+    stuckByMe: Boolean(r.stuckByMe),
     solved: Boolean(r.solvedAnswerId),
+    solution: r.solutionBody && r.solutionBy ? { body: r.solutionBody, by: r.solutionBy } : null,
     author: { id: r.authorId, username: r.authorUsername ?? "", name: r.authorName, image: r.authorImage },
     recipe: r.recipeSlug && r.recipeTitle ? { slug: r.recipeSlug, title: r.recipeTitle } : null,
     createdAt: r.createdAt.toISOString(),
@@ -89,7 +102,7 @@ export async function listQuestions(opts: {
   }
 
   const rows = (await db
-    .select(summaryCols)
+    .select(summaryCols(opts.viewerId))
     .from(question)
     .innerJoin(user, eq(user.id, question.authorId))
     .leftJoin(recipe, eq(recipe.id, question.recipeId))
@@ -107,7 +120,7 @@ export async function listQuestions(opts: {
 
 export async function getQuestion(id: string, viewerId: string | null): Promise<QuestionDetail | null> {
   const [row] = (await db
-    .select(summaryCols)
+    .select(summaryCols(viewerId))
     .from(question)
     .innerJoin(user, eq(user.id, question.authorId))
     .leftJoin(recipe, eq(recipe.id, question.recipeId))
@@ -219,6 +232,23 @@ export async function setHelpful(userId: string, answerId: string, on: boolean) 
   });
   const [after] = await db.select({ n: answer.helpfulCount }).from(answer).where(eq(answer.id, answerId));
   return { helped: on, helpfulCount: after.n };
+}
+
+/** "Stuck on this too". Idempotent; asking already counts for the person who asked. */
+export async function setStuck(userId: string, questionId: string, on: boolean) {
+  const q = await liveQuestion(questionId, userId);
+  if (q.isMine) throw badRequest("You asked this one, so we know.");
+  return db.transaction(async (tx) => {
+    const changed = on
+      ? await tx.insert(questionStuck).values({ userId, questionId }).onConflictDoNothing().returning({ q: questionStuck.questionId })
+      : await tx.delete(questionStuck).where(and(eq(questionStuck.userId, userId), eq(questionStuck.questionId, questionId))).returning({ q: questionStuck.questionId });
+    const [after] = await tx
+      .update(question)
+      .set({ stuckCount: sql`greatest(${question.stuckCount} + ${changed.length ? (on ? 1 : -1) : 0}, 0)` })
+      .where(eq(question.id, questionId))
+      .returning({ n: question.stuckCount });
+    return { stuck: on, stuckCount: after.n };
+  });
 }
 
 /** The asker says which answer worked (or clears it). */

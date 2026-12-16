@@ -1,33 +1,34 @@
+import Image from "next/image";
 import Link from "next/link";
 
 import type { CookLog } from "@/lib/types";
 import { whenInWords } from "@/lib/format";
-import { tiltFor } from "@/lib/tilt";
-import { cn } from "@/lib/cn";
+import { MadeItTag } from "./made-it-tag";
+import { packetStyle } from "./packet";
 
-/** A cook's "I made this" posts, pinned up: their photo or a handwritten note, and whose recipe it was. */
+/** A cook's "I made this" notes: the plate, how it went, and whose recipe it was. */
 export function CookLogWall({ logs }: { logs: CookLog[] }) {
   return (
-    <ul className="grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-x-6 md:grid-cols-3 2xl:grid-cols-4">
-      {logs.map((l) => (
-        <li key={l.id}>
-          <Link
-            href={`/r/${l.recipe.slug}#comments`}
-            className={cn("post group block h-full p-2", !l.photoUrl && "ruled pt-3 pl-9")}
-            style={{ "--tilt": tiltFor(l.id, 1.5) } as React.CSSProperties}
-          >
-            {l.photoUrl ? (
-              // eslint-disable-next-line @next/next/no-img-element
-              <img src={l.photoUrl} alt="" className="aspect-square w-full rounded-[2px] bg-wash object-cover" loading="lazy" />
-            ) : null}
-            <div className={l.photoUrl ? "px-1.5 pt-2.5 pb-1" : "pr-2 pb-1"}>
-              <p className="display text-[1.1rem] leading-[1.6rem] group-hover:underline">{l.recipe.title}</p>
-              {l.note ? <p className="font-hand line-clamp-6 text-[1.05rem] leading-[1.6rem] text-ink-2">{l.note}</p> : null}
-              <p className="text-xs leading-[1.6rem] text-ink-3">{whenInWords(l.createdAt)}</p>
-            </div>
-          </Link>
-        </li>
-      ))}
+    <ul className="divide-y divide-line">
+      {logs.map((l) => {
+        const src = l.photoUrl ?? l.recipe.coverUrl;
+        return (
+          <li key={l.id}>
+            <Link href={`/r/${l.recipe.slug}#comments`} prefetch={false} className="group flex gap-4 py-4 sm:gap-5" style={packetStyle(l.recipe.title, l.recipe.slug)}>
+              <span className="block size-20 shrink-0 rounded-full bg-[var(--c)] p-1 sm:size-24">
+                <span className="relative block h-full overflow-hidden rounded-full border-2 border-counter">{src ? <Image src={src} alt="" fill sizes="6rem" className="object-cover" /> : null}</span>
+              </span>
+              <span className="min-w-0 flex-1 self-center">
+                <span className="display block text-xl leading-tight group-hover:underline">{l.recipe.title}</span>
+                {l.note ? <span className="mt-1 line-clamp-4 block text-pretty">{l.note}</span> : null}
+                <span className="mt-1.5 flex items-center gap-2 text-sm text-ink-2">
+                  <MadeItTag /> {whenInWords(l.createdAt)}
+                </span>
+              </span>
+            </Link>
+          </li>
+        );
+      })}
     </ul>
   );
 }

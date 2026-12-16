@@ -101,7 +101,7 @@ export type Profile = UserSummary & {
 
 export type NotificationItem = {
   id: string;
-  type: "like" | "comment" | "reply" | "follow" | "made" | "answer" | "solved";
+  type: "like" | "comment" | "reply" | "follow" | "made" | "answer" | "solved" | "save";
   read: boolean;
   createdAt: string;
   actor: UserSummary;
@@ -145,7 +145,12 @@ export type QuestionSummary = {
   photoUrl: string | null;
   tags: string[];
   answerCount: number;
+  /** Cooks who are "stuck on this too". */
+  stuckCount: number;
+  stuckByMe: boolean;
   solved: boolean;
+  /** The answer that worked, so lists can show it. */
+  solution: { body: string; by: string } | null;
   author: UserSummary;
   recipe: { slug: string; title: string } | null;
   createdAt: string;

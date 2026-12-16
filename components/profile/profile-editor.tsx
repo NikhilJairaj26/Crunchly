@@ -98,7 +98,7 @@ export function ProfileEditor({ me, uploadsEnabled }: { me: Me; uploadsEnabled: 
       </div>
 
       <div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem] lg:gap-12">
-        <div className="post flex flex-col gap-6 px-5 py-6 sm:px-8 sm:py-7" style={{ "--tilt": "0deg" } as React.CSSProperties}>
+        <div className="card flex flex-col gap-6 px-5 py-6 sm:px-8 sm:py-7">
           <div className="flex items-center gap-5">
             {uploadsEnabled ? (
               <ImagePicker value={null} onChange={(url) => setForm((f) => ({ ...f, image: url }))} kind="avatar" label="Change photo" className="size-24 rounded-full">
@@ -158,7 +158,7 @@ export function ProfileEditor({ me, uploadsEnabled }: { me: Me; uploadsEnabled: 
             </Field>
           </div>
 
-          <div className="flex flex-wrap items-center gap-3 border-t border-dashed border-ink/15 pt-5">
+          <div className="flex flex-wrap items-center gap-3 border-t border-line pt-5">
             <Button type="submit" size="lg" pending={pending} disabled={!dirty}>
               Save profile
             </Button>
@@ -170,11 +170,11 @@ export function ProfileEditor({ me, uploadsEnabled }: { me: Me; uploadsEnabled: 
 
         <aside className="lg:sticky lg:top-10" aria-label="Preview">
           <p className="mb-3 text-sm font-semibold text-ink-2">Preview</p>
-          <div className="post px-5 pt-5 pb-6" style={{ "--tilt": "1deg" } as React.CSSProperties}>
+          <div className="card px-5 pt-5 pb-6">
             <Avatar name={form.name || me.name} username={nextUsername} image={form.image} size={64} />
             <p className="display mt-3 text-[1.6rem] leading-none">{form.name || "Your name"}</p>
             <p className="mt-1 text-sm text-ink-3">@{nextUsername || "username"}</p>
-            {form.bio ? <p className="mt-3 text-[0.95rem] leading-relaxed whitespace-pre-line">{form.bio}</p> : <p className="font-hand mt-3 text-ink-3">Your bio shows here.</p>}
+            {form.bio ? <p className="mt-3 text-[0.95rem] leading-relaxed whitespace-pre-line">{form.bio}</p> : <p className="mt-3 text-ink-3">Your bio shows here.</p>}
             {form.location || form.website ? (
               <div className="mt-3 flex flex-wrap gap-x-4 gap-y-1 text-sm text-ink-2">
                 {form.location ? (

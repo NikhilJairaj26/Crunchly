@@ -130,6 +130,7 @@ export const notificationType = pgEnum("notification_type", [
   "made",
   "answer",
   "solved",
+  "save",
 ]);
 export const reportTarget = pgEnum("report_target", ["recipe", "comment", "user", "question", "answer"]);
 
@@ -336,6 +337,8 @@ export const question = pgTable(
       .notNull()
       .default(sql`'{}'::text[]`),
     answerCount: integer("answer_count").notNull().default(0),
+    /** Cooks who said "Stuck on this too". */
+    stuckCount: integer("stuck_count").notNull().default(0),
     /** The answer the asker said worked. */
     solvedAnswerId: text("solved_answer_id"),
     lastActivityAt: timestamp("last_activity_at", { withTimezone: true }).notNull().defaultNow(),
@@ -362,6 +365,21 @@ export const answer = pgTable(
     createdAt: createdAt(),
   },
   (t) => [index("answer_question_idx").on(t.questionId, t.createdAt)],
+);
+
+/** "Stuck on this too" on a question. One per cook per question. */
+export const questionStuck = pgTable(
+  "question_stuck",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    questionId: text("question_id")
+      .notNull()
+      .references(() => question.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.questionId] }), index("question_stuck_question_idx").on(t.questionId)],
 );
 
 /** "This helped" on an answer. One per cook per answer. */

@@ -79,7 +79,7 @@ export function AiHelper({ getDraft, onApply }: { getDraft: () => AiDraft; onApp
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed right-4 bottom-24 z-30 inline-flex items-center gap-2 rounded-full bg-chosen px-5 py-3.5 font-semibold text-chosen-ink shadow-[0_14px_30px_-12px_var(--paper-shadow)] hover:brightness-110 lg:right-8 lg:bottom-8"
+        className="fixed right-4 bottom-24 z-30 inline-flex items-center gap-2 rounded-full bg-accent px-5 py-3.5 font-semibold text-accent-ink shadow-[0_14px_30px_-12px_var(--shadow)] hover:brightness-110 lg:right-8 lg:bottom-8"
       >
         <ChatCircleDots size={22} weight="fill" />
         Recipe helper
@@ -91,7 +91,7 @@ export function AiHelper({ getDraft, onApply }: { getDraft: () => AiDraft; onApp
   return (
     <aside
       aria-label="Recipe helper"
-      className="fixed inset-x-2 bottom-20 z-40 flex max-h-[70dvh] flex-col rounded-2xl bg-paper shadow-[0_0_0_1px_var(--paper-edge),0_30px_60px_-20px_var(--paper-shadow)] sm:inset-x-auto sm:right-6 sm:w-[24rem] lg:bottom-6"
+      className="fixed inset-x-2 bottom-20 z-40 flex max-h-[70dvh] flex-col rounded-2xl bg-paper shadow-[0_0_0_1px_var(--line),0_30px_60px_-20px_var(--shadow)] sm:inset-x-auto sm:right-6 sm:w-[24rem] lg:bottom-6"
     >
       <header className="flex items-center justify-between border-b border-line px-4 py-3">
         <div>
@@ -145,7 +145,7 @@ export function AiHelper({ getDraft, onApply }: { getDraft: () => AiDraft; onApp
       {msgs.length < 3 ? (
         <div className="scrollbar-none flex gap-2 overflow-x-auto px-4 pb-2">
           {SUGGESTIONS.map((s) => (
-            <button key={s} type="button" onClick={() => send(s)} disabled={pending} className="paper-label shrink-0 px-3 pt-1.5 pb-1 text-[0.98rem]">
+            <button key={s} type="button" onClick={() => send(s)} disabled={pending} className="chip shrink-0 px-3 pt-1.5 pb-1 text-[0.98rem]">
               {s}
             </button>
           ))}

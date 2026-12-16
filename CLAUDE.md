@@ -48,7 +48,7 @@ Tests run on the embedded database with `TEST_DATABASE_URL="pglite:./.data/test"
 
 ## Layout
 
-- `app/(app)/` main pages: feed `/`, `/fridge`, `/help` (Kitchen help), `/help/[id]`, `/search`, `/activity`,
+- `app/(app)/` main pages: feed `/`, `/fridge`, `/help` (Kitchen help), `/help/[id]`, `/search`, `/activity` (notifications, also in the bell),
   `/saved` (Recipe box, `?shelf=cooked|<id>`), `/u/[username]`, `/r/[slug]` (recipe, with cook mode),
   `/settings`, `/profile/edit`, `/new`
 - `app/(focus)/welcome` onboarding (kitchen gear + diet)
@@ -64,30 +64,32 @@ Tests run on the embedded database with `TEST_DATABASE_URL="pglite:./.data/test"
 ## Features (all on `rework`)
 
 Fridge (typed + AI photo scan) with "what you can make", "Use the rest" leftover ideas, kitchen setup (gear and diet)
-with "fits your kitchen" checks, cost per plate (₹), Tonight picker, "I made this" cook logs (each is a stamped note in the recipe's single "Notes from cooks" list:
+with "fits your kitchen" checks, cost per plate (₹), Tonight picker, "I made this" cook logs (each is a "Made it" note in the recipe's single "Notes from cooks" list:
 a `comment` with `cookLogId`) with week stamps on
 profiles, onboarding, account menu + separate Settings and Edit profile pages, dark mode, AI recipe writer
 (speak or paste a recipe → editable draft, plus a chat helper), feed quick filters (Fits my kitchen, Under ₹50,
-30 min or less, Serves 1–2), Recipe box (Saved, Cooked, private user shelves), Kitchen help Q&A board
-(answers, "This helped", asker marks "This worked", linked from recipes, cook mode and the fridge).
+15 min, 30 min, Slow Sunday, Serves 1–2), Recipe box (Saved, Cooked, private user shelves), Kitchen help Q&A board
+(answers, "Stuck on this too", "This helped", asker marks "This worked", linked from recipes, cook mode and the fridge).
 
-## Design system: the counter, the cloth and the lamp
+## Design system: packets
 
-Hand-made paper lying on a kitchen counter, not a generic SaaS UI. Keep new screens in this language.
-- Light is a worn wooden board by a window; dark is the same kitchen at night under one warm lamp. Never near-black, never
-  pure white. Text meets WCAG AA in both.
-- Colours are CSS variables in `app/globals.css`, defined once in `:root` and once in `:root.dark`: `--counter`, `--wash`,
-  `--paper`, `--card-stock`, `--paper-edge`, `--paper-light`, `--paper-shadow`, plus ink/line tokens.
-- Colour has jobs. Turmeric (`accent`, `accent-ink` on it, `accent-text` for links and numbers) is for doing things. Curry leaf
-  (`basil`) only means good: you have it, it worked. Chilli (`stamp`, `beet`) is ink: stamps, badges, errors. `chosen` is a
-  picked filter. Never hard-code a hex in a component.
-- `.cloth` (+ `.cloth-fringe`) is the red-checked gamcha: the one memorable element. At most one per page.
-- `.dark` is always set on `<html>` by the inline script in `app/layout.tsx` (Settings choice in `localStorage
-  "crunchly.theme"`, else the device). Photos dim slightly in dark.
-- Utility classes: `.post` (tilted paper card), `.perforated`, `.marker` (highlighter), `.paper-label`, `.tape`,
-  `.ruled` (lined index card), `.ticket`, `.fridge-door`, `.magnet[data-cat]`, `.pinned` (pushpin, `--pin`).
-- Fonts: Bricolage Grotesque for headings (`.display`), Kalam for handwritten bits (`.font-hand`).
-- Buttons `rounded-[10px]`; use `buttonClass()` from the UI kit. Icons: Phosphor.
+Plain chrome, loud food. The page is quiet (white; dark is a deep plum) and each dish is a spice packet: its photo on top
+of one flat colour taken from the dish itself, with the name and the minutes set huge. Social like a feed and a Q&A board,
+but not a copy of either: "Tasted" is a spoon, questions have "Stuck on this too" (a raised hand) instead of votes, and
+round plates show what people cooked lately. Nikhil rejected an earlier paper, wood and cloth look: no textures, tilts,
+tape, stamps or handwriting.
+- Colours are CSS variables in `app/globals.css`, defined once in `:root` and once in `:root.dark`: `counter` (page),
+  `paper` (fields, menus), `wash`/`wash-2` (quiet fills), `ink`/`ink-2`/`ink-3`, `line`. Text meets WCAG AA in both.
+- Jobs: `accent` + `accent-ink` is the main button and a picked filter (ink in light, haldi in dark). `accent-text` is links
+  and an active Tasted. `basil` only means it worked or you have it. `beet` is errors and unread. `haldi` marks "made it".
+- Dish colours live in `lib/covers.ts` (`dishColour(title, slug)`); use `packetStyle()` + `.packet` from
+  `components/recipe/packet.tsx`. Never hard-code a hex in a component (the haldi Tonight strip is the one exception).
+- Pieces to reuse: `Packet`, `BigMinutes`, `MiniRecipe`, `SpoonIcon`, `MadeItTag`, `Plates`, `WeekStamps`, `StuckButton`,
+  `QuestionCard` (`card` in the feed, `row` on the board), `.chip`/`.chip-on`, `.card`, `Empty`.
+- Type: Familjen Grotesk for everything; `.display` for headings, tight and big. Buttons via `buttonClass()`. Icons: Phosphor.
+- The bell floats at the top right on desktop: give wide content at the top of a page `lg:mr-14`.
+- `.dark` is set on `<html>` by the inline script in `app/layout.tsx` (Settings choice in `localStorage "crunchly.theme"`,
+  else the device).
 - Copy: plain, warm, sentence case, from the cook's point of view. No emojis, no all-caps eyebrow labels.
 
 ## Rules

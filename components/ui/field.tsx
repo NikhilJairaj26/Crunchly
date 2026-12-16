@@ -3,7 +3,7 @@ import { useId } from "react";
 import { cn } from "@/lib/cn";
 
 const control =
-  "w-full rounded-[var(--radius-field)] border border-line bg-paper px-3.5 text-[0.9375rem] text-ink placeholder:text-ink-3 transition-colors outline-none focus:border-accent-text focus:ring-2 focus:ring-accent/35 aria-invalid:border-beet disabled:opacity-60";
+  "w-full rounded-[var(--radius-field)] border border-line bg-paper px-3.5 text-[0.9375rem] text-ink placeholder:text-ink-3 transition-colors outline-none focus:border-ink focus:ring-1 focus:ring-ink aria-invalid:border-beet disabled:opacity-60";
 
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(control, "h-11", className)} {...props} />;
@@ -32,7 +32,7 @@ export function Field({ label, hint, error, check, className, children }: FieldP
   const id = useId();
   const describedBy = error ? `${id}-error` : hint ? `${id}-hint` : undefined;
   return (
-    <div className={cn("flex flex-col gap-1.5", check && "[&_input]:border-saffron [&_input]:ring-2 [&_input]:ring-saffron/30 [&_textarea]:border-saffron [&_textarea]:ring-2 [&_textarea]:ring-saffron/30", className)}>
+    <div className={cn("flex flex-col gap-1.5", check && "[&_input]:border-haldi [&_input]:ring-2 [&_input]:ring-haldi/30 [&_textarea]:border-haldi [&_textarea]:ring-2 [&_textarea]:ring-haldi/30", className)}>
       <label htmlFor={id} className="flex items-center gap-2 text-sm font-semibold text-ink">
         {label}
         {check ? <CheckNote /> : null}
@@ -53,5 +53,5 @@ export function Field({ label, hint, error, check, className, children }: FieldP
 
 /** Small marker next to anything the recipe helper had to guess. */
 export function CheckNote() {
-  return <span className="font-hand rounded-[3px] bg-saffron/40 px-1.5 pt-0.5 text-[0.92rem] leading-none font-normal text-ink">check this</span>;
+  return <span className="rounded-[3px] bg-haldi px-1.5 py-0.5 text-xs leading-none font-bold text-haldi-ink">check this</span>;
 }

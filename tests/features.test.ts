@@ -9,10 +9,14 @@ import { draftSchema } from "@/lib/services/ai-recipe";
 import { addComment, deleteComment, listComments } from "@/lib/services/comments";
 import { latestMade, listCooksBy, listMadeBy, logCook } from "@/lib/services/cook-log";
 import { matchFridge, setFridge, getFridge } from "@/lib/services/fridge";
-import { listNotifications } from "@/lib/services/notifications";
-import { createRecipe, getRecipeBySlug, leftoverIdeas, listFeed, pickTonight } from "@/lib/services/recipes";
-import { getKitchen, getProfile, updateKitchen } from "@/lib/services/users";
+import { answerQuestion, askQuestion, listQuestions, markSolved, setStuck } from "@/lib/services/help";
+import { listNotifications, markRead, unreadCount } from "@/lib/services/notifications";
+import { createRecipe, getRecipeBySlug, leftoverIdeas, listFeed, pickTonight, setLike, setSave, timeFilter } from "@/lib/services/recipes";
+import { getKitchen, getProfile, setBlock, setFollow, updateKitchen } from "@/lib/services/users";
 import { fitsDiet, fitsKitchen } from "@/lib/kitchen";
+import { COVERS, dishColour } from "@/lib/covers";
+import { bigTime } from "@/lib/format";
+import { stackNotifications, whatHappened, whoDid } from "@/lib/notifications";
 import { pantryKey, searchPantry } from "@/lib/pantry";
 import { commentInput, type RecipeInput } from "@/lib/validation";
 
@@ -183,7 +187,7 @@ describe("I made this", () => {
     // The cook stays on their profile, but only they still see what they wrote.
     expect((await listCooksBy(eater, eater))[0].note).toBe("Meh.");
     expect((await listCooksBy(eater, cook))[0].note).toBeNull();
-    expect(await latestMade()).toEqual([]);
+    expect(await latestMade(null)).toEqual([]);
     expect((await getRecipeBySlug(r.slug, eater))!.madeCount).toBe(1);
   });
 
@@ -287,5 +291,84 @@ describe("kitchen help", () => {
     await deleteAnswer(cook, a.id);
     const after = (await getQuestion(q.id, eater))!;
     expect(after).toMatchObject({ answerCount: 0, solved: false });
+  });
+});
+
+describe("notifications", () => {
+  it("tells the cook about saves once, and combines similar ones", async () => {
+    const third = await makeUser("third");
+    const { id, slug } = await createRecipe(cook, recipe({ title: "Moong dal" }));
+    for (const who of [eater, third]) {
+      await setSave(id, who, true);
+      await setLike(id, who, true);
+    }
+    // Taking it off and putting it back doesn't nag.
+    await setSave(id, eater, false);
+    await setSave(id, eater, true);
+    await setFollow("cook", eater, true);
+
+    const { items } = await listNotifications({ viewerId: cook, limit: 20 });
+    expect(items).toHaveLength(5);
+    const [today] = stackNotifications(items);
+    expect(today.label).toBe("Today");
+    const tasted = today.stacks.find((s) => s.type === "like")!;
+    expect(tasted.ids).toHaveLength(2);
+    expect(whoDid(tasted.actors)).toBe("third and eater");
+    expect(whatHappened(tasted)).toEqual({ verb: "tasted your", target: "Moong dal" });
+    expect(tasted.latest.recipe?.slug).toBe(slug);
+
+    expect((await listNotifications({ viewerId: cook, group: "people", limit: 20 })).items.map((n) => n.type)).toEqual(["follow"]);
+    expect(await unreadCount(cook)).toBe(5);
+    await markRead(cook, tasted.ids);
+    expect(await unreadCount(cook)).toBe(3);
+
+    // Someone you block drops out of the list and the count.
+    await setBlock("third", cook, true);
+    expect(await unreadCount(cook)).toBe(2);
+  });
+
+  it("splits by day", () => {
+    const now = Date.parse("2026-01-10T12:00:00Z");
+    const n = (createdAt: string) => ({ id: createdAt, type: "follow" as const, read: true, createdAt, actor: { id: createdAt, username: "a", name: "A B", image: null }, recipe: null, excerpt: null, photoUrl: null, question: null });
+    const s = stackNotifications([n("2026-01-10T01:00:00Z"), n("2026-01-09T10:00:00Z"), n("2026-01-01T10:00:00Z")], now);
+    expect(s.map((x) => x.label)).toEqual(["Today", "This week", "Earlier"]);
+  });
+});
+
+describe("stuck on this too", () => {
+  it("counts each cook once, and never the asker", async () => {
+    const { id } = await askQuestion(cook, { title: "Why is my dal watery?", tags: [] });
+    await setStuck(eater, id, true);
+    expect(await setStuck(eater, id, true)).toEqual({ stuck: true, stuckCount: 1 });
+    await expect(setStuck(cook, id, true)).rejects.toThrow(ApiError);
+    const [q] = (await listQuestions({ viewerId: eater, limit: 5 })).items;
+    expect(q).toMatchObject({ stuckCount: 1, stuckByMe: true, solution: null });
+    expect((await listQuestions({ viewerId: null, limit: 5 })).items[0].stuckByMe).toBe(false);
+
+    const { id: answerId } = await answerQuestion(eater, id, { body: "Lid off at the end." });
+    await markSolved(cook, id, answerId);
+    expect((await listQuestions({ viewerId: null, limit: 5 })).items[0].solution).toEqual({ body: "Lid off at the end.", by: "eater" });
+    expect(await setStuck(eater, id, false)).toEqual({ stuck: false, stuckCount: 0 });
+  });
+});
+
+describe("the packets", () => {
+  it("takes a dish's colour from its name", () => {
+    expect(dishColour("Palak paneer, the quick version", "x")).toBe(COVERS.leaf);
+    expect(dishColour("Lemon rice with peanuts", "x")).toBe(COVERS.haldi);
+    expect(dishColour("Something else", "abc")).toBe(dishColour("Anything", "abc"));
+  });
+
+  it("says long times in hours", () => {
+    expect(bigTime(45)).toEqual({ n: "45", unit: "minutes" });
+    expect(bigTime(150)).toEqual({ n: "2½", unit: "hours" });
+  });
+
+  it("filters slow and quick cooking", async () => {
+    await createRecipe(cook, recipe({ title: "Quick eggs", prepMinutes: 2, cookMinutes: 5 }));
+    await createRecipe(cook, recipe({ title: "Slow biryani", prepMinutes: 30, cookMinutes: 60 }));
+    const titles = async (t: string) => (await listFeed({ viewerId: null, tab: "explore", limit: 9, filters: timeFilter(t) })).items.map((r) => r.title);
+    expect(await titles("15")).toEqual(["Quick eggs"]);
+    expect(await titles("slow")).toEqual(["Slow biryani"]);
   });
 });

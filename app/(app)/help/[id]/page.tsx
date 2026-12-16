@@ -1,9 +1,10 @@
 import type { Metadata } from "next";
 import Link from "next/link";
 import { notFound } from "next/navigation";
-import { ArrowLeft, ForkKnife } from "@phosphor-icons/react/dist/ssr";
+import { ArrowLeft, CheckCircle, ForkKnife } from "@phosphor-icons/react/dist/ssr";
 
 import { Answers } from "@/components/help/answers";
+import { StuckButton } from "@/components/help/stuck-button";
 import { Avatar } from "@/components/ui/avatar";
 import { ReportButton } from "@/components/user/report-button";
 import { whenInWords } from "@/lib/format";
@@ -26,20 +27,22 @@ export default async function QuestionPage({ params }: Props) {
   if (!q) notFound();
 
   return (
-    <article className="mx-auto max-w-3xl">
+    <article className="max-w-3xl">
       <Link href="/help" className="mb-6 inline-flex items-center gap-1.5 text-sm text-ink-2 hover:text-ink">
         <ArrowLeft size={16} /> Kitchen help
       </Link>
 
-      <div className="post pinned px-6 pt-8 pb-6 sm:px-9" style={{ "--tilt": "-0.4deg" } as React.CSSProperties}>
+      <div>
         {q.solved ? (
-          <span className="absolute top-4 right-5 -rotate-6 rounded-md border-2 border-basil px-2 pt-0.5 text-xs font-extrabold tracking-wider text-basil">SOLVED</span>
+          <p className="mb-3 inline-flex items-center gap-1.5 font-bold text-basil">
+            <CheckCircle size={20} weight="fill" aria-hidden /> Sorted
+          </p>
         ) : null}
-        <h1 className="display pr-16 text-[2rem] leading-[1.05] text-balance sm:text-[2.4rem]">{q.title}</h1>
-        {q.body ? <p className="font-hand mt-4 text-[1.25rem] leading-snug whitespace-pre-line text-ink">{q.body}</p> : null}
+        <h1 className="display text-[2.6rem] leading-[0.95] text-balance sm:text-[3.6rem]">{q.title}</h1>
+        {q.body ? <p className="mt-5 text-lg text-pretty whitespace-pre-line">{q.body}</p> : null}
         {q.photoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={q.photoUrl} alt="" className="mt-5 max-h-[28rem] w-full rounded-[2px] bg-wash object-cover" />
+          <img src={q.photoUrl} alt="" className="mt-5 max-h-[28rem] w-full rounded-lg bg-wash object-cover" />
         ) : null}
         {q.recipe ? (
           <Link href={`/r/${q.recipe.slug}`} className="mt-5 inline-flex items-center gap-2 rounded-lg bg-wash px-3 py-2 text-sm hover:bg-wash-2">
@@ -47,22 +50,27 @@ export default async function QuestionPage({ params }: Props) {
           </Link>
         ) : null}
         {q.tags.length ? (
-          <div className="mt-4 flex flex-wrap gap-2">
+          <div className="mt-4 -ml-2 flex flex-wrap gap-1">
             {q.tags.map((t) => (
-              <Link key={t} href={`/help?tag=${encodeURIComponent(t)}`} className="paper-label px-2.5 pt-1 pb-0.5 text-[0.95rem]">
+              <Link key={t} href={`/help?tag=${encodeURIComponent(t)}`} className="rounded-md px-2 py-1 text-sm font-semibold text-ink-2 capitalize hover:bg-wash hover:text-ink">
                 {t}
               </Link>
             ))}
           </div>
         ) : null}
-        <div className="mt-5 flex items-center justify-between gap-3 border-t border-dashed border-ink/15 pt-4 text-sm text-ink-2">
+        <div className="mt-6 flex flex-wrap items-center justify-between gap-3 text-sm text-ink-2">
           <Link href={`/u/${q.author.username}`} className="flex items-center gap-2 hover:text-ink">
             <Avatar name={q.author.name} username={q.author.username} image={q.author.image} size={28} />
             <span>
               Asked by <b className="font-semibold text-ink">{q.author.name}</b>, {whenInWords(q.createdAt)}
             </span>
           </Link>
-          {!q.isMine ? <ReportButton targetType="question" targetId={q.id} signedIn={Boolean(viewer)} /> : null}
+          <span className="flex items-center gap-1">
+            <span className="rounded-xl bg-wash">
+              <StuckButton questionId={q.id} count={q.stuckCount} stuck={q.stuckByMe} mine={q.isMine} signedIn={Boolean(viewer)} />
+            </span>
+            {!q.isMine ? <ReportButton targetType="question" targetId={q.id} signedIn={Boolean(viewer)} label="" /> : null}
+          </span>
         </div>
       </div>
 

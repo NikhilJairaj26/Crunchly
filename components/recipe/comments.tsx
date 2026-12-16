@@ -14,7 +14,7 @@ import { Textarea } from "@/components/ui/field";
 import { api, RequestError } from "@/lib/client/api";
 import { cn } from "@/lib/cn";
 import { timeAgo } from "@/lib/format";
-import { TastedStamp } from "./stamp";
+import { MadeItTag } from "./made-it-tag";
 
 type Props = {
   recipeId: string;
@@ -93,7 +93,7 @@ export function Comments({ recipeId, authorFirstName, initial, madeBy, viewerId,
             uploadsEnabled={uploadsEnabled}
             inputRef={box}
             onPosted={async () => {
-              if (made) toast(`Nice. ${authorFirstName} will see it in their activity.`);
+              if (made) toast(`Nice. ${authorFirstName} will get a nudge about it.`);
               setMade(false);
               await reload();
             }}
@@ -125,7 +125,7 @@ export function Comments({ recipeId, authorFirstName, initial, madeBy, viewerId,
             ))}
           </ul>
         ) : (
-          <p className="font-hand mt-6 text-lg text-ink-3">No notes yet. Be the first to say how it went.</p>
+          <p className="mt-6 text-ink-2">No notes yet. Be the first to say how it went.</p>
         )}
       </section>
     </>
@@ -172,12 +172,6 @@ function CommentItem({
         <Avatar name={comment.author.name} username={comment.author.username} image={comment.author.image} size={isReply ? 30 : 36} />
       </Link>
       <div className="min-w-0 flex-1">
-        {comment.made ? (
-          <span className="float-right ml-3">
-            <TastedStamp text="MADE IT" className="w-24 rotate-3" />
-            <span className="sr-only">Made it</span>
-          </span>
-        ) : null}
         <p className="text-sm break-words">
           <Link href={`/u/${comment.author.username}`} className="font-semibold hover:underline">
             {comment.author.name}
@@ -185,13 +179,14 @@ function CommentItem({
           <time dateTime={comment.createdAt} className="whitespace-nowrap text-ink-3">
             {timeAgo(comment.createdAt)}
           </time>
+          {comment.made ? <MadeItTag className="ml-2 align-middle" /> : null}
         </p>
-        {comment.body ? <p className="font-hand mt-0.5 text-[1.2rem] leading-snug break-words whitespace-pre-line">{comment.body}</p> : null}
+        {comment.body ? <p className="mt-1 text-[1.0625rem] leading-relaxed break-words whitespace-pre-line">{comment.body}</p> : null}
         {comment.photoUrl ? (
           // eslint-disable-next-line @next/next/no-img-element
-          <img src={comment.photoUrl} alt={`${comment.author.name}'s version`} className="mt-3 max-h-80 max-w-full rounded-[2px] bg-wash object-cover" loading="lazy" />
+          <img src={comment.photoUrl} alt={`${comment.author.name}'s version`} className="mt-3 max-h-80 max-w-full rounded-xl bg-wash object-cover" loading="lazy" />
         ) : null}
-        <div className="clear-right mt-1.5 flex gap-4 text-sm font-semibold text-ink-3">
+        <div className="mt-1.5 flex gap-4 text-sm font-semibold text-ink-3">
           {!isReply && viewerId ? (
             <button type="button" onClick={() => setReplying((r) => !r)} className="hover:text-ink">
               Reply
@@ -289,7 +284,7 @@ function CommentForm({
             onClick={() => onMadeChange(!made)}
             className={cn(
               "inline-flex h-9 items-center gap-1.5 rounded-[10px] px-3 text-sm font-semibold",
-              made ? "bg-stamp/12 text-stamp" : "text-ink-2 hover:bg-wash hover:text-ink",
+              made ? "bg-haldi text-haldi-ink" : "text-ink-2 hover:bg-wash hover:text-ink",
             )}
           >
             <CookingPot size={18} weight={made ? "fill" : "regular"} />I made this
@@ -298,7 +293,7 @@ function CommentForm({
           <span />
         )}
         <Button type="submit" size="sm" pending={pending} disabled={empty}>
-          {parentId ? "Reply" : "Pin note"}
+          {parentId ? "Reply" : "Post note"}
         </Button>
       </div>
     </form>

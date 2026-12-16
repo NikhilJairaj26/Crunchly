@@ -57,3 +57,10 @@ export function compactCount(n: number) {
   if (n < 10000) return `${(n / 1000).toFixed(1).replace(/\.0$/, "")}k`;
   return `${Math.round(n / 1000)}k`;
 }
+
+/** Cooking time for the big number on a packet: 45 "minutes", 2½ "hours". */
+export function bigTime(total: number): { n: string; unit: string } {
+  if (total < 120) return { n: String(total), unit: total === 1 ? "minute" : "minutes" };
+  const half = Math.round(total / 30) / 2;
+  return { n: formatQuantity(half), unit: "hours" };
+}

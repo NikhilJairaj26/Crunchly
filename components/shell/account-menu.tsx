@@ -7,6 +7,7 @@ import { BookmarkSimple, CaretUpDown, GearSix, PencilSimple, SignOut, UserCircle
 
 import { Avatar } from "@/components/ui/avatar";
 import { authClient } from "@/lib/client/auth-client";
+import { setUnread } from "@/lib/client/unread";
 import { cn } from "@/lib/cn";
 import type { NavViewer } from "./nav";
 
@@ -31,6 +32,7 @@ export function AccountMenu({ viewer, compact }: { viewer: NonNullable<NavViewer
   async function logOut() {
     setOpen(false);
     await authClient.signOut();
+    setUnread(null);
     router.push("/");
     router.refresh();
   }
@@ -64,7 +66,7 @@ export function AccountMenu({ viewer, compact }: { viewer: NonNullable<NavViewer
         <div
           role="menu"
           className={cn(
-            "absolute z-40 w-60 rounded-xl bg-paper p-1.5 shadow-[0_0_0_1px_var(--paper-edge),0_20px_40px_-18px_var(--paper-shadow)]",
+            "absolute z-40 w-60 rounded-xl bg-paper p-1.5 shadow-[0_0_0_1px_var(--line),0_20px_40px_-18px_var(--shadow)]",
             compact ? "top-[calc(100%+0.5rem)] right-0" : "bottom-[calc(100%+0.5rem)] left-0",
           )}
         >
@@ -73,10 +75,13 @@ export function AccountMenu({ viewer, compact }: { viewer: NonNullable<NavViewer
             <UserCircle size={20} />
             Your profile
           </Link>
-          <Link role="menuitem" href="/saved" onClick={() => setOpen(false)} className={item}>
-            <BookmarkSimple size={20} />
-            Recipe box
-          </Link>
+          {/* On a phone the tabs are full, so the Recipe box lives here. */}
+          {compact ? (
+            <Link role="menuitem" href="/saved" onClick={() => setOpen(false)} className={item}>
+              <BookmarkSimple size={20} />
+              Recipe box
+            </Link>
+          ) : null}
           <Link role="menuitem" href="/profile/edit" onClick={() => setOpen(false)} className={item}>
             <PencilSimple size={20} />
             Edit profile

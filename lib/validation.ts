@@ -1,6 +1,7 @@
 import { z } from "zod";
 
 import { DIET_KEYS, GEAR_KEYS, type DietKey, type GearKey } from "./kitchen";
+import { GROUP_KEYS, type NotificationGroup } from "./notifications";
 import { PANTRY } from "./pantry";
 
 const PANTRY_KEYS = PANTRY.map((p) => p.key) as [string, ...string[]];
@@ -105,6 +106,8 @@ export const cursorQuery = z.object({
   cursor: z.string().max(200).optional(),
   limit: z.coerce.number().int().min(1).max(50).default(20),
 });
+
+export const notificationQuery = cursorQuery.extend({ group: z.enum(GROUP_KEYS as [NotificationGroup, ...NotificationGroup[]]).optional() });
 
 export const kitchenInput = z.object({
   gear: z

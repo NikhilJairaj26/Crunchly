@@ -3,22 +3,23 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import {
-  BellSimple,
   BookmarkSimple,
   House,
   MagnifyingGlass,
   ChatsCircle,
   Plus,
-  UserCircle,
   SignIn,
 } from "@phosphor-icons/react/dist/ssr";
 
 import { buttonClass } from "@/components/ui/button";
+import { usePollUnread } from "@/lib/client/unread";
 import { cn } from "@/lib/cn";
 import { Logo } from "./logo";
 import { PotIcon } from "./pot-icon";
 import { MadeBy } from "./made-by";
 import { AccountMenu } from "./account-menu";
+import { Bell } from "./bell";
+import { CountBadge } from "./count-badge";
 import { FridgeIcon } from "./fridge-icon";
 
 export type NavViewer = { username: string; name: string; image: string | null; unread: number } | null;
@@ -36,24 +37,12 @@ function items(viewer: NavViewer): Item[] {
   if (!viewer) return base;
   return [
     ...base,
-    { href: "/notifications", label: "Activity", icon: BellSimple as Icon, badge: viewer.unread },
     { href: "/saved", label: "Recipe box", icon: BookmarkSimple as Icon },
-    { href: `/u/${viewer.username}`, label: "Profile", icon: UserCircle as Icon },
   ];
 }
 
 function isActive(item: Item, pathname: string) {
   return item.match ? item.match(pathname) : pathname === item.href || pathname.startsWith(`${item.href}/`);
-}
-
-function Badge({ count }: { count?: number }) {
-  if (!count) return null;
-  return (
-    <span className="absolute -top-1 left-4 min-w-[1.15rem] rounded-full bg-beet px-1 text-center text-[0.68rem] leading-[1.15rem] font-bold text-white tabular">
-      {count > 99 ? "99+" : count}
-      <span className="sr-only"> unread</span>
-    </span>
-  );
 }
 
 export function SideNav({ viewer }: { viewer: NavViewer }) {
@@ -73,15 +62,15 @@ export function SideNav({ viewer }: { viewer: NavViewer }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex items-center gap-3.5 rounded-lg px-3 py-2.5 text-[1.05rem] transition-colors",
-                  active ? "font-semibold text-ink" : "text-ink-2 hover:text-ink",
+                  "relative flex items-center gap-3.5 rounded-[0.625rem] px-3 py-2.5 text-[1.1rem] font-medium transition-colors",
+                  active ? "font-bold" : "hover:bg-wash",
                 )}
               >
                 <span className="relative">
                   <Icon size={24} weight={active ? "fill" : "regular"} />
-                  <Badge count={item.badge} />
+                  <CountBadge count={item.badge} />
                 </span>
-                <span className={active ? "marker" : undefined}>{item.label}</span>
+                <span>{item.label}</span>
               </Link>
             </li>
           );
@@ -116,15 +105,16 @@ export function SideNav({ viewer }: { viewer: NavViewer }) {
 
 export function TopBar({ viewer }: { viewer: NavViewer }) {
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-ink/10 bg-counter/90 px-4 backdrop-blur lg:hidden">
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-counter/95 px-4 backdrop-blur lg:hidden">
       <Link href="/" aria-label="CrunchLy home">
         <Logo className="[&_svg]:size-7 [&_span]:text-[1.35rem]" />
       </Link>
       {viewer ? (
         <div className="flex items-center gap-1">
-          <Link href="/search" aria-label="Search" className="rounded-lg p-2 text-ink-2 hover:bg-wash">
-            <MagnifyingGlass size={22} />
+          <Link href="/search" aria-label="Search" className="flex size-11 items-center justify-center rounded-full hover:bg-wash">
+            <MagnifyingGlass size={23} />
           </Link>
+          <Bell unread={viewer.unread} />
           <AccountMenu viewer={viewer} compact />
         </div>
       ) : (
@@ -137,6 +127,17 @@ export function TopBar({ viewer }: { viewer: NavViewer }) {
   );
 }
 
+/** Desktop: the bell floats at the top right of every page. */
+export function DeskBell({ viewer }: { viewer: NavViewer }) {
+  usePollUnread();
+  if (!viewer) return null;
+  return (
+    <div className="pointer-events-none sticky top-0 z-30 hidden h-0 justify-end px-6 lg:flex">
+      <Bell unread={viewer.unread} className="pointer-events-auto mt-6 h-11" />
+    </div>
+  );
+}
+
 export function TabBar({ viewer }: { viewer: NavViewer }) {
   const pathname = usePathname();
   const list = items(viewer);
@@ -146,7 +147,7 @@ export function TabBar({ viewer }: { viewer: NavViewer }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-counter/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-counter/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
       <ul className="mx-auto flex max-w-md items-center justify-around">
         {tabs.map((item) => {
@@ -166,9 +167,9 @@ export function TabBar({ viewer }: { viewer: NavViewer }) {
                     <PotIcon className="text-[1.45rem]" />
                   </span>
                 ) : (
-                  <span className={cn("relative", active ? "text-ink" : "text-ink-3")}>
+                  <span className={cn("relative", "text-ink")}>
                     <Icon size={26} weight={active ? "fill" : "regular"} />
-                    <Badge count={item.badge} />
+                    <CountBadge count={item.badge} />
                   </span>
                 )}
               </Link>

@@ -41,7 +41,7 @@ const SECTIONS = [
 /** One settings card. Sub-parts inside a card are separated by a dashed rule. */
 function Section({ id, title, description, children }: { id?: string; title: string; description?: string; children: React.ReactNode }) {
   return (
-    <section id={id} className="post scroll-mt-24 px-5 py-6 sm:px-8 sm:py-7">
+    <section id={id} className="card scroll-mt-24 px-5 py-6 sm:px-8 sm:py-7">
       <h2 className="display text-[1.5rem] leading-tight">{title}</h2>
       {description ? <p className="mt-1 max-w-prose text-[0.9375rem] text-ink-2">{description}</p> : null}
       <div className="mt-6">{children}</div>
@@ -51,7 +51,7 @@ function Section({ id, title, description, children }: { id?: string; title: str
 
 function Part({ title, description, children }: { title: string; description?: string; children: React.ReactNode }) {
   return (
-    <div className="border-t border-dashed border-ink/15 pt-6 first:border-0 first:pt-0 [&+&]:mt-6">
+    <div className="border-t border-line pt-6 first:border-0 first:pt-0 [&+&]:mt-6">
       <h3 className="text-[1.05rem] font-semibold">{title}</h3>
       {description ? <p className="mt-0.5 text-sm text-ink-2">{description}</p> : null}
       <div className="mt-4 max-w-md">{children}</div>
@@ -221,7 +221,7 @@ function Appearance() {
             onClick={() => pick(key)}
             className={cn(
               "flex flex-col items-start gap-2 rounded-xl p-2.5 text-left text-sm font-semibold transition-shadow",
-              theme === key ? "shadow-[0_0_0_2px_var(--accent)]" : "shadow-[0_0_0_1px_var(--paper-edge)] hover:shadow-[0_0_0_1px_var(--ink-3)]",
+              theme === key ? "shadow-[0_0_0_2px_var(--accent)]" : "shadow-[0_0_0_1px_var(--line)] hover:shadow-[0_0_0_1px_var(--ink-3)]",
             )}
           >
             <span

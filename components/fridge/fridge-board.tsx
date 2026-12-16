@@ -132,9 +132,9 @@ export function FridgeBoard({
   return (
     <div className="grid items-start gap-10 lg:grid-cols-[minmax(20rem,25rem)_1fr] lg:gap-14">
       <section aria-labelledby="fridge-title" className="fridge-door px-5 pt-6 pb-7 pr-9 sm:px-7 sm:pr-11 lg:sticky lg:top-8">
-        <div className="tape font-hand mb-5 inline-block -rotate-2 px-4 pt-1.5 pb-1 text-[1.25rem] leading-none text-ink">
+        <div className="display mb-5 text-[2.4rem] leading-none">
           <h1 id="fridge-title" className="inline">In my fridge</h1>
-          {items.length ? <span className="text-ink-2"> ({items.length})</span> : null}
+          {items.length ? <span className="text-ink-3"> {items.length}</span> : null}
         </div>
 
         <AddItem onAdd={(k) => add([k])} exclude={items} />
@@ -148,7 +148,7 @@ export function FridgeBoard({
             ))}
           </ul>
         ) : (
-          <p className="font-hand mt-5 text-[1.1rem] leading-snug text-ink-2">
+          <p className="mt-5 text-[1.1rem] leading-snug text-ink-2">
             Go and look. Half an onion counts.
           </p>
         )}
@@ -156,7 +156,7 @@ export function FridgeBoard({
         <Scan signedIn={signedIn} onFound={add} />
 
         {COMMON.some((k) => !items.includes(k)) ? (
-          <div className="mt-6 border-t border-dashed border-ink/15 pt-4">
+          <div className="mt-6 border-t border-line pt-4">
             <p className="mb-2.5 text-sm font-medium text-ink-2">Quick add</p>
             <div className="flex flex-wrap gap-2">
               {COMMON.filter((k) => !items.includes(k))
@@ -205,7 +205,7 @@ export function FridgeBoard({
         {!items.length ? (
           <EmptyResults />
         ) : !shown.length && !loading ? (
-          <div className="post max-w-md px-6 py-6" style={{ "--tilt": "-0.6deg" } as React.CSSProperties}>
+          <div className="card max-w-md px-6 py-6">
             <p className="display text-xl">Not enough for a meal yet.</p>
             <p className="mt-1 text-ink-2">Is there rice? Eggs, onions, bread? Most dinners start with one of those.</p>
             <p className="mt-3 text-ink-2">
@@ -234,7 +234,7 @@ function Group({ title, hint, matches }: { title: string; hint: string; matches:
     <div>
       <h3 className="mb-5 flex items-baseline gap-3">
         <span className="display text-[1.35rem]">{title}</span>
-        <span className="font-hand text-[1.05rem] text-ink-2">{hint}</span>
+        <span className="text-[1.05rem] text-ink-2">{hint}</span>
       </h3>
       <ul className="grid grid-cols-2 gap-x-4 gap-y-7 sm:gap-x-6 xl:grid-cols-3">
         {matches.map((m) => (
@@ -253,10 +253,10 @@ function EmptyResults() {
       {[
         ["Stick it on", "Type what's in there, or take a photo of the shelf."],
         ["See what fits", "What you can make without leaving the house comes first."],
-        ["Cook, then stamp it", "Tell whoever wrote it how yours came out."],
+        ["Cook it, then say so", "Tell whoever wrote it how yours came out."],
       ].map(([t, d], i) => (
-        <li key={t} className="post px-5 py-5" style={{ "--tilt": `${[-1, 0.8, -0.4][i]}deg` } as React.CSSProperties}>
-          <span className="font-hand text-[1.4rem] leading-none text-beet">{i + 1}.</span>
+        <li key={t} className="rounded-2xl bg-wash px-5 py-5">
+          <span className="text-[1.4rem] leading-none text-beet">{i + 1}.</span>
           <p className="display mt-1 text-lg">{t}</p>
           <p className="mt-1 text-sm text-ink-2">{d}</p>
         </li>
@@ -310,10 +310,10 @@ function AddItem({ onAdd, exclude }: { onAdd: (key: string) => void; exclude: st
         aria-expanded={open}
         aria-controls="fridge-suggestions"
         aria-activedescendant={open && results[active] ? `fridge-opt-${results[active].key}` : undefined}
-        className="h-12 w-full rounded-xl border border-ink/10 bg-paper pr-3 pl-10 text-[0.98rem] shadow-[inset_0_1px_2px_var(--paper-edge)] outline-none placeholder:text-ink-3 focus:border-accent-text"
+        className="h-12 w-full rounded-xl border border-line bg-paper pr-3 pl-10 text-[0.98rem] outline-none placeholder:text-ink-3 focus:border-accent-text"
       />
       {open ? (
-        <ul id="fridge-suggestions" role="listbox" className="absolute inset-x-0 top-[calc(100%+0.4rem)] z-20 overflow-hidden rounded-xl bg-paper py-1 shadow-[0_0_0_1px_var(--paper-edge),0_18px_30px_-16px_var(--paper-shadow)]">
+        <ul id="fridge-suggestions" role="listbox" className="absolute inset-x-0 top-[calc(100%+0.4rem)] z-20 overflow-hidden rounded-xl bg-paper py-1 shadow-[0_0_0_1px_var(--line),0_18px_30px_-16px_var(--shadow)]">
           {results.length ? (
             results.map((p, i) => (
               <li
@@ -394,8 +394,8 @@ function Scan({ signedIn, onFound }: { signedIn: boolean; onFound: (keys: string
       )}
 
       {found ? (
-        <div className="mt-4 rounded-xl bg-paper/70 p-4 shadow-[inset_0_0_0_1px_var(--paper-edge)]">
-          <p className="font-hand text-[1.1rem] leading-none text-ink">Spotted in your photo</p>
+        <div className="mt-4 rounded-xl bg-paper/70 p-4 shadow-[inset_0_0_0_1px_var(--line)]">
+          <p className="text-[1.1rem] leading-none text-ink">Spotted in your photo</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {found.items.map((k) => (
               <Magnet key={k} item={k} onRemove={() => setFound((f) => (f ? { ...f, items: f.items.filter((x) => x !== k) } : f))} className="text-[0.85rem]" />

@@ -14,18 +14,18 @@ import { getRecipeById } from "@/lib/services/recipes";
 
 export const metadata: Metadata = {
   title: "Kitchen help",
-  description: "Watery dal, sticky rice, coriander that dies in a day. Pin up a question and somebody will know.",
+  description: "Watery dal, sticky rice, coriander that dies in a day. Ask a question and somebody will know.",
 };
 
 type Props = { searchParams: Promise<{ filter?: string; tag?: string; recipe?: string; ask?: string }> };
 
 export default function HelpPage({ searchParams }: Props) {
   return (
-    <div className="mx-auto max-w-5xl">
+    <div className="max-w-3xl">
       <header className="mb-8 max-w-2xl">
-        <h1 className="display text-[2.6rem] leading-none">Kitchen help</h1>
+        <h1 className="display text-[3rem] leading-[0.9] sm:text-[4rem]">Kitchen help</h1>
         <p className="mt-3 text-lg text-ink-2">
-          Watery dal, sticky rice, a lid that won&apos;t come off the cooker. Pin it up and somebody will know.
+          Watery dal, sticky rice, a lid that won&apos;t come off the cooker. Ask, and somebody will know.
         </p>
       </header>
       <Suspense fallback={<Skeleton className="h-96" />}>
@@ -64,7 +64,7 @@ async function Board({ searchParams }: Props) {
 
   return (
     <>
-      <div className="mb-10 max-w-2xl">
+      <div className="mb-10">
         <AskForm
           signedIn={Boolean(viewer)}
           recipe={linked ? { id: linked.id, title: linked.title } : null}
@@ -80,23 +80,20 @@ async function Board({ searchParams }: Props) {
               key={f.key}
               href={href({ filter: f.key })}
               aria-current={filter === f.key ? "page" : undefined}
-              className={cn(
-                "inline-flex h-9 items-center rounded-lg px-3.5 text-[0.875rem] font-semibold",
-                filter === f.key ? "bg-chosen text-chosen-ink" : "bg-paper text-ink-2 shadow-[0_0_0_1px_var(--paper-edge)] hover:text-ink",
-              )}
+              className={cn("chip", filter === f.key && "chip-on")}
             >
               {f.label}
             </Link>
           ))}
         </nav>
         {tags.length ? (
-          <nav aria-label="Topics" className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 py-1.5 sm:mx-0 sm:px-1">
+          <nav aria-label="Topics" className="scrollbar-none -mx-4 flex gap-1 overflow-x-auto px-4 sm:-mx-2.5 sm:px-0">
             {tags.map((t) => (
               <Link
                 key={t}
                 href={href({ tag: tag === t ? undefined : t })}
                 aria-current={tag === t ? "page" : undefined}
-                className={cn("font-hand shrink-0 px-3 pt-1.5 pb-1 text-[1.02rem] leading-none odd:-rotate-1 even:rotate-1", tag === t ? "tape text-ink" : "paper-label")}
+                className={cn("shrink-0 rounded-md px-2.5 py-1 font-semibold", tag === t ? "bg-accent text-accent-ink" : "text-ink-2 hover:bg-wash hover:text-ink")}
               >
                 {t[0].toUpperCase() + t.slice(1)}
               </Link>
@@ -106,15 +103,15 @@ async function Board({ searchParams }: Props) {
       </div>
 
       {page.items.length ? (
-        <ul className="grid gap-x-7 gap-y-10 sm:grid-cols-2">
+        <ul className="divide-y divide-line border-t border-line">
           {page.items.map((q) => (
             <li key={q.id}>
-              <QuestionCard q={q} />
+              <QuestionCard q={q} layout="row" viewerId={viewer?.id ?? null} />
             </li>
           ))}
         </ul>
       ) : (
-        <Empty title={filter === "unanswered" ? "All answered" : "Nothing on the board"}>
+        <Empty title={filter === "unanswered" ? "All answered" : "Nothing here yet"}>
           {filter === "unanswered" ? "Nobody's stuck right now. Somebody will be by dinner." : "What went wrong last time you cooked? Start there."}
         </Empty>
       )}

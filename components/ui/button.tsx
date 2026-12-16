@@ -5,10 +5,10 @@ type Variant = "primary" | "secondary" | "ghost" | "outline" | "danger";
 type Size = "sm" | "md" | "lg" | "icon";
 
 const variants: Record<Variant, string> = {
-  primary: "bg-accent text-accent-ink shadow-[inset_0_1px_0_rgb(255_255_255/0.3),0_1px_2px_var(--paper-edge)] hover:brightness-105 active:brightness-95",
+  primary: "bg-accent text-accent-ink hover:opacity-85",
   secondary: "bg-wash text-ink hover:bg-wash-2",
   ghost: "text-ink-2 hover:bg-wash hover:text-ink",
-  outline: "border border-ink/15 bg-paper text-ink hover:border-ink/30",
+  outline: "text-ink shadow-[inset_0_0_0_1.5px_var(--wash-2)] hover:bg-wash",
   danger: "bg-beet text-paper hover:brightness-110",
 };
 
@@ -28,7 +28,7 @@ export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", className?: string) {
   return cn(
-    "inline-flex shrink-0 items-center rounded-[10px] font-semibold whitespace-nowrap transition-[background-color,filter,color,transform] duration-150 select-none disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]",
+    "inline-flex shrink-0 items-center rounded-[10px] font-bold whitespace-nowrap transition-[background-color,filter,color,transform] duration-150 select-none disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]",
     variants[variant],
     sizes[size],
     className,

@@ -18,7 +18,7 @@ export function LogoMark({ className }: { className?: string }) {
           ))}
         </mask>
       </defs>
-      <g mask={`url(#${id})`} className="origin-center transition-transform duration-300 [transform-box:fill-box] group-hover:-rotate-6">
+      <g mask={`url(#${id})`} className="origin-center transition-transform duration-300 [transform-box:fill-box] ">
         <path d={CRACKER_PATH} fill={BRAND.crust} />
         <path d={CRACKER_PATH} fill={BRAND.dough} transform="translate(32 32) scale(.86) translate(-32 -32)" />
         <g fill={BRAND.holes} opacity=".6">

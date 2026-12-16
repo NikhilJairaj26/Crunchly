@@ -4,93 +4,51 @@
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * The counter, the cloth and the lamp.
- * Light: a worn wooden board by a window. Dark: the same kitchen at night under one warm lamp.
- * Everything else is paper lying on it. Turmeric is for doing things, curry leaf means "good"
- * (you have it, it worked), chilli is ink: stamps, badges and warnings.
+ * Packets on a plain shelf.
+ * The app itself is plain: white (or deep plum at night), one typeface, no texture. All the colour comes from
+ * the food: every dish owns a flat packet colour (lib/covers.ts), and its minutes are set huge.
+ * Round plates show what people cooked lately. Leaf green only ever means "you have it" or "it worked".
  * The inline script in app/layout.tsx sets .dark on <html>, from Settings or the device.
  */
 :root {
-  --counter: #e7d9c3;
-  --paper: #fffcf5;
-  --wash: #f1e6d3;
-  --wash-2: #e5d5bb;
-  --ink: #2e1f14;
-  --ink-2: #5a4534;
-  --ink-3: #6f5843;
-  --line: #e2d3ba;
-  /* Turmeric */
-  --accent: #f0a81c;
-  --accent-ink: #2e1b08;
-  --accent-text: #86500a;
-  /* Curry leaf */
-  --basil: #3b6632;
-  --basil-ink: #fffcf5;
-  --saffron: #f0a81c;
-  /* Chilli */
-  --beet: #a12c22;
-  --stamp: #b3301f;
-  --focus: #86500a;
-  /* A picked filter or tab */
-  --chosen: #2e1f14;
-  --chosen-ink: #fffcf5;
-
-  /* Index-card stock: blue rules, red margin line. */
-  --card-stock: #fffcf5;
-  --card-rule: #dfe6ea;
-  --card-margin: #e8b0a3;
-  --tape: rgb(240 178 60 / 0.52);
-  --paper-edge: rgb(82 50 20 / 0.11);
-  --paper-light: rgb(255 255 255 / 0.9);
-  --paper-shadow: rgb(74 42 14 / 0.5);
-
-  --glow: rgb(255 248 228 / 0.5);
-
-  /* The gamcha */
-  --cloth: #f6e8d0;
-  --cloth-check: rgb(179 48 31 / 0.42);
-  --cloth-border: #a93a29;
-  --cloth-weave: rgb(120 70 30 / 0.06);
-
+  --counter: #ffffff;
+  --paper: #ffffff;
+  --wash: #f5f3f0;
+  --wash-2: #eae6e1;
+  --ink: #17130f;
+  --ink-2: #5f5852;
+  --ink-3: #716a63;
+  --line: #e8e4df;
+  /* The main button, and a picked filter */
+  --accent: #17130f;
+  --accent-ink: #ffffff;
+  /* Links, follow, the number on the bell */
+  --accent-text: #c22a19;
+  --basil: #1f6b3b;
+  --haldi: #ffc531;
+  --haldi-ink: #17130f;
+  --beet: #c22a19;
+  --focus: #22408c;
+  --shadow: rgb(23 19 15 / 0.28);
   color-scheme: light;
 }
 
 :root.dark {
-  --counter: #241a14;
-  --paper: #403126;
-  --wash: #4e3d31;
-  --wash-2: #5d4a3b;
-  --ink: #eadcc6;
-  --ink-2: #cbb89f;
-  --ink-3: #c0ac93;
-  --line: #594737;
-  --accent: #e2a544;
-  --accent-ink: #2a1a0b;
-  --accent-text: #ecb765;
-  --basil: #a3c081;
-  --basil-ink: #1d2812;
-  --saffron: #e2a544;
-  --beet: #f0a08a;
-  --stamp: #e58a72;
-  --focus: #ecb765;
-  --chosen: #6a5443;
-  --chosen-ink: #f3e7d3;
-
-  --card-stock: #443429;
-  --card-rule: #514033;
-  --card-margin: #75483a;
-  --tape: rgb(226 165 68 / 0.3);
-  --paper-edge: rgb(255 222 176 / 0.07);
-  --paper-light: rgb(255 222 176 / 0.08);
-  --paper-shadow: rgb(10 5 2 / 0.75);
-
-  --glow: rgb(255 184 92 / 0.15);
-
-  --cloth: #5a4433;
-  --cloth-check: rgb(176 74 54 / 0.45);
-  --cloth-border: #7c3023;
-  --cloth-weave: rgb(20 10 4 / 0.12);
-
+  --counter: #1c1920;
+  --paper: #28242d;
+  --wash: #28242d;
+  --wash-2: #37313e;
+  --ink: #f6f1ea;
+  --ink-2: #beb6c0;
+  --ink-3: #a79eaa;
+  --line: #39333f;
+  --accent: #ffc531;
+  --accent-ink: #17130f;
+  --accent-text: #ff8d78;
+  --basil: #7ccf97;
+  --beet: #ff8d78;
+  --focus: #ffc531;
+  --shadow: rgb(0 0 0 / 0.6);
   color-scheme: dark;
 }
 
@@ -106,38 +64,32 @@
   --color-accent: var(--accent);
   --color-accent-ink: var(--accent-ink);
   --color-accent-text: var(--accent-text);
-  --color-chosen: var(--chosen);
-  --color-chosen-ink: var(--chosen-ink);
   --color-basil: var(--basil);
-  --color-basil-ink: var(--basil-ink);
-  --color-saffron: var(--saffron);
+  --color-haldi: var(--haldi);
+  --color-haldi-ink: var(--haldi-ink);
   --color-beet: var(--beet);
 
-  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
-  --font-hand: var(--font-kalam), "Comic Sans MS", cursive;
-  --color-card-stock: var(--card-stock);
-  --color-stamp: var(--stamp);
+  --font-sans: var(--font-familjen), ui-sans-serif, system-ui, sans-serif;
 
-  /* Type scale: modular, ratio ~1.25 */
-  --text-xs: 0.75rem;
-  --text-xs--line-height: 1.1rem;
-  --text-sm: 0.875rem;
+  --text-xs: 0.8125rem;
+  --text-xs--line-height: 1.15rem;
+  --text-sm: 0.9rem;
   --text-sm--line-height: 1.35rem;
   --text-base: 1rem;
-  --text-base--line-height: 1.6rem;
+  --text-base--line-height: 1.55rem;
   --text-lg: 1.1875rem;
-  --text-lg--line-height: 1.75rem;
+  --text-lg--line-height: 1.7rem;
   --text-xl: 1.5rem;
-  --text-xl--line-height: 1.9rem;
+  --text-xl--line-height: 1.75rem;
   --text-2xl: 2rem;
-  --text-2xl--line-height: 2.2rem;
+  --text-2xl--line-height: 2.1rem;
   --text-3xl: 2.75rem;
-  --text-3xl--line-height: 2.85rem;
-  --text-4xl: 3.75rem;
-  --text-4xl--line-height: 3.6rem;
+  --text-3xl--line-height: 2.75rem;
+  --text-4xl: 3.5rem;
+  --text-4xl--line-height: 3.3rem;
 
-  --radius-card: 1.375rem;
-  --radius-field: 0.75rem;
+  --radius-card: 1rem;
+  --radius-field: 0.625rem;
 }
 
 @layer base {
@@ -150,44 +102,24 @@
     background: var(--counter);
     color: var(--ink);
     font-family: var(--font-sans);
-    font-optical-sizing: auto;
+    font-weight: 450;
     -webkit-font-smoothing: antialiased;
   }
 
-  /* Wood grain, with light from the window (or the lamp) pooling at the top. */
-  body::before {
-    content: "";
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    pointer-events: none;
-    background-image:
-      radial-gradient(ellipse 85% 60% at 42% -8%, var(--glow), transparent 72%),
-      url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='900' height='420'%3E%3Cfilter id='g' x='0' y='0' width='100%25' height='100%25'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.004 .11' numOctaves='4' seed='11' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 .42 0 0 0 0 .25 0 0 0 0 .1 0 0 0 1.9 -.75'/%3E%3C/filter%3E%3Crect width='900' height='420' filter='url(%23g)' opacity='.11'/%3E%3C/svg%3E");
-  }
-
-  /* Photos under the lamp: dimmed a little, so they don't shine out of a dark room. */
-  :root.dark :is(img, .cover-type) {
-    filter: brightness(0.87) saturate(0.95);
-  }
-
-  /* Display type uses the narrow width axis for a denser, recipe-card voice. */
   .display {
-    font-stretch: 88%;
     font-weight: 700;
-    letter-spacing: -0.012em;
-    font-variation-settings: "opsz" 48;
+    letter-spacing: -0.04em;
   }
 
   :focus-visible {
     outline: 2.5px solid var(--focus);
     outline-offset: 2px;
-    border-radius: 6px;
+    border-radius: 8px;
   }
 
   ::selection {
-    background: var(--saffron);
-    color: #2e1b08;
+    background: var(--haldi);
+    color: var(--haldi-ink);
   }
 
   input,
@@ -195,6 +127,12 @@
   select,
   button {
     font: inherit;
+    letter-spacing: inherit;
+  }
+
+  button:not(:disabled),
+  [role="button"] {
+    cursor: pointer;
   }
 
   @media (prefers-reduced-motion: reduce) {
@@ -206,6 +144,53 @@
       transition-duration: 0.01ms !important;
       scroll-behavior: auto !important;
     }
+  }
+}
+
+@layer components {
+  /* A quiet panel for forms and settings. */
+  .card {
+    background: var(--paper);
+    border-radius: var(--radius-card);
+    box-shadow: inset 0 0 0 1px var(--line);
+  }
+
+  /* Filters, tags and either/or choices. Add .chip-on to the picked one. */
+  .chip {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.4rem;
+    flex-shrink: 0;
+    height: 2.5rem;
+    padding-inline: 0.9rem;
+    border-radius: 0.625rem;
+    background: var(--wash);
+    color: var(--ink);
+    font-weight: 600;
+    font-size: 0.95rem;
+    white-space: nowrap;
+    cursor: pointer;
+    transition: background-color 150ms;
+  }
+  .chip:hover {
+    background: var(--wash-2);
+  }
+  .chip-on,
+  .chip-on:hover {
+    background: var(--accent);
+    color: var(--accent-ink);
+  }
+
+  /* A dish's own colour: set --c and --t with packetStyle(). */
+  .packet {
+    background: var(--c);
+    color: var(--t);
+    border-radius: var(--radius-card);
+    overflow: hidden;
+  }
+  .packet :focus-visible,
+  .packet:focus-visible {
+    outline-color: var(--focus);
   }
 }
 
@@ -221,23 +206,23 @@
   }
 }
 
-/* The like stamp: a short press-and-settle when a recipe gets liked. */
-@keyframes stamp {
+/* The spoon goes in when you press "Tasted". */
+@keyframes taste {
   0% {
-    transform: scale(1);
+    transform: none;
   }
   35% {
-    transform: scale(1.35) rotate(-8deg);
+    transform: translateY(-5px) rotate(-22deg) scale(1.15);
   }
   70% {
-    transform: scale(0.92) rotate(2deg);
+    transform: translateY(2px) rotate(6deg);
   }
   100% {
-    transform: scale(1) rotate(0);
+    transform: none;
   }
 }
-.animate-stamp {
-  animation: stamp 420ms cubic-bezier(0.3, 1.4, 0.5, 1);
+.taste {
+  animation: taste 420ms cubic-bezier(0.3, 1.3, 0.5, 1);
 }
 
 @keyframes rise {
@@ -276,265 +261,6 @@
   }
 }
 
-/* ---------------------------------------------------------------- Paper objects */
-
-/* A photo print / recipe card lying on the counter: white stock, a soft contact shadow,
-   a slight hand-placed tilt that straightens when you reach for it. */
-.post {
-  background-color: var(--card-stock);
-  border-radius: 4px;
-  box-shadow:
-    inset 0 1px 0 var(--paper-light),
-    0 0 0 1px var(--paper-edge),
-    0 2px 3px -1px var(--paper-edge),
-    0 20px 28px -20px var(--paper-shadow);
-  transform: rotate(var(--tilt, 0deg));
-  transition:
-    transform 260ms cubic-bezier(0.3, 1.3, 0.5, 1),
-    box-shadow 260ms ease;
-}
-@media (hover: hover) {
-  .post:hover {
-    transform: rotate(0deg);
-  }
-}
-.post:focus-within {
-  transform: rotate(0deg);
-}
-
-/* Tear-off line between a card's content and its reactions. */
-.perforated {
-  background-image: radial-gradient(circle, var(--line) 1.4px, transparent 1.6px);
-  background-size: 9px 4px;
-  background-repeat: repeat-x;
-  background-position: 0 0;
-}
-
-/* A highlighter swipe in tape yellow, for the bit worth noticing. */
-.marker {
-  background-image: linear-gradient(100deg, transparent 2%, var(--tape) 4%, var(--tape) 96%, transparent 98%);
-  background-size: 100% 0.62em;
-  background-position: 0 85%;
-  background-repeat: no-repeat;
-  padding-inline: 0.12em;
-  box-decoration-break: clone;
-}
-
-/* A paper label for tags: handwriting on a scrap of card stock. Selected labels use .tape. */
-.paper-label {
-  font-family: var(--font-hand);
-  background: var(--card-stock);
-  border-radius: 3px;
-  box-shadow: 0 0 0 1px var(--paper-edge);
-  color: var(--ink-2);
-  line-height: 1;
-}
-.paper-label:hover {
-  color: var(--ink);
-}
-
-/* ---------------------------------------------------------------- Fridge */
-
-/* An enamel fridge door with a long handle down the right edge. */
-.fridge-door {
-  position: relative;
-  border-radius: 1.75rem;
-  background:
-    radial-gradient(120% 60% at 20% 0%, var(--door-shine), transparent 60%),
-    linear-gradient(180deg, var(--door-top), var(--door-bottom));
-  box-shadow:
-    inset 0 0 0 1px var(--paper-edge),
-    inset 0 -10px 24px -18px var(--paper-shadow),
-    0 30px 46px -32px var(--paper-shadow);
-  --door-shine: rgb(255 255 255 / 0.8);
-  --door-top: #fbf6ea;
-  --door-bottom: #eee2cc;
-  --bar: #b7a68c, #f6eddc 40%, #d8c8ad 70%, #a3917a;
-}
-:root.dark .fridge-door {
-  --door-shine: rgb(255 214 150 / 0.09);
-  --door-top: #4a3a2e;
-  --door-bottom: #382a20;
-  --bar: #5b4837, #8a7058 45%, #4c3b2d;
-}
-/* The handle: a chunky bar mounted on two posts, standing proud of the door's right edge. */
-.fridge-door::after {
-  content: "";
-  position: absolute;
-  top: 3rem;
-  right: -0.45rem;
-  width: 0.9rem;
-  height: 7.5rem;
-  border-radius: 0.5rem;
-  background: linear-gradient(90deg, var(--bar));
-  box-shadow:
-    -3px 0 0 -1px var(--paper-edge),
-    0 6px 10px -4px var(--paper-shadow);
-}
-
-/* Fridge magnets: one colour per kind of food, glossy, slightly crooked. */
-.magnet {
-  --m-bg: #3f7d4e;
-  --m-fg: #fff;
-  display: inline-flex;
-  align-items: center;
-  gap: 0.4rem;
-  border-radius: 0.6rem;
-  background: var(--m-bg);
-  color: var(--m-fg);
-  padding: 0.45rem 0.55rem 0.45rem 0.8rem;
-  font-weight: 650;
-  font-stretch: 90%;
-  line-height: 1;
-  transform: rotate(var(--tilt, 0deg));
-  box-shadow:
-    inset 0 1px 0 rgb(255 255 255 / 0.35),
-    inset 0 -2px 0 rgb(0 0 0 / 0.12),
-    0 3px 0 -1px rgb(0 0 0 / 0.12),
-    0 6px 12px -6px var(--paper-shadow);
-  transition: transform 180ms cubic-bezier(0.3, 1.4, 0.5, 1);
-}
-:root.dark .magnet:not(.is-ghost) {
-  filter: brightness(0.88) saturate(0.9);
-}
-.magnet:hover {
-  transform: rotate(0deg) translateY(-1px);
-}
-.magnet[data-cat="veg"] { --m-bg: #3f7d4e; }
-.magnet[data-cat="fruit"] { --m-bg: #f0b53c; --m-fg: #2a1d05; }
-.magnet[data-cat="dairy"] { --m-bg: #dfe9f3; --m-fg: #1d3247; }
-.magnet[data-cat="protein"] { --m-bg: #b3324f; }
-.magnet[data-cat="grain"] { --m-bg: #d4a26a; --m-fg: #3a2408; }
-.magnet[data-cat="pantry"] { --m-bg: #36557a; }
-.magnet[data-cat="spice"] { --m-bg: #8a5418; }
-.magnet.is-ghost {
-  --m-bg: transparent;
-  --m-fg: var(--ink-2);
-  box-shadow: inset 0 0 0 1.5px currentColor;
-  opacity: 0.75;
-}
-@keyframes magnet-in {
-  0% { opacity: 0; transform: translateY(-14px) scale(1.15) rotate(var(--tilt, 0deg)); }
-  70% { opacity: 1; transform: translateY(1px) scale(0.98) rotate(var(--tilt, 0deg)); }
-  100% { transform: rotate(var(--tilt, 0deg)); }
-}
-.magnet-in {
-  animation: magnet-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-}
-
-/* ---------------------------------------------------------------- Kitchen help */
-
-/* A note pinned to the board: a glossy pushpin at the top. */
-.pinned {
-  position: relative;
-}
-.pinned::before {
-  content: "";
-  position: absolute;
-  top: -0.45rem;
-  left: 50%;
-  width: 1rem;
-  height: 1rem;
-  margin-left: -0.5rem;
-  border-radius: 999px;
-  background: radial-gradient(circle at 35% 30%, #f6a3a8, var(--pin, #c8323f) 45%, #7d1420);
-  box-shadow: 0 3px 4px -1px rgb(0 0 0 / 0.35);
-  z-index: 2;
-}
-
-/* ---------------------------------------------------------------- Index card */
-
-.index-card {
-  background-color: var(--card-stock);
-  border-radius: 4px;
-  box-shadow:
-    inset 0 1px 0 var(--paper-light),
-    0 0 0 1px var(--paper-edge),
-    0 2px 3px -1px var(--paper-edge),
-    0 20px 28px -20px var(--paper-shadow);
-  transform: rotate(var(--tilt, 0deg));
-  transition:
-    transform 260ms cubic-bezier(0.3, 1.3, 0.5, 1),
-    box-shadow 260ms ease;
-}
-.index-card:hover,
-.index-card:focus-within {
-  transform: rotate(0deg) translateY(-3px);
-  box-shadow:
-    0 0 0 1px var(--paper-edge),
-    0 22px 36px -24px var(--paper-shadow);
-}
-
-/* Ruled lines with a red margin, like a recipe card from a kitchen drawer. */
-.ruled {
-  --rule-gap: 1.6rem;
-  background-image:
-    linear-gradient(to right, transparent 1.6rem, var(--card-margin) 1.6rem, var(--card-margin) calc(1.6rem + 1.5px), transparent calc(1.6rem + 1.5px)),
-    repeating-linear-gradient(to bottom, transparent 0, transparent calc(var(--rule-gap) - 1px), var(--card-rule) calc(var(--rule-gap) - 1px), var(--card-rule) var(--rule-gap));
-  background-position: 0 0, 0 0.55rem;
-}
-
-/* ---------------------------------------------------------------- The gamcha */
-
-/* The checked cotton cloth found in every kitchen. One per page at most: it's where the eye lands. */
-.cloth {
-  position: relative;
-  background-color: var(--cloth);
-  background-image:
-    linear-gradient(90deg, var(--cloth-border) 26px, transparent 26px 32px, var(--cloth-border) 32px 35px, transparent 35px),
-    repeating-linear-gradient(90deg, var(--cloth-weave) 0 1px, transparent 1px 3px),
-    repeating-linear-gradient(0deg, var(--cloth-weave) 0 1px, transparent 1px 3px),
-    linear-gradient(90deg, var(--cloth-check) 2px, transparent 2px 5px, var(--cloth-check) 5px 6px, transparent 6px),
-    linear-gradient(0deg, var(--cloth-check) 2px, transparent 2px 5px, var(--cloth-check) 5px 6px, transparent 6px);
-  background-size:
-    100% 100%,
-    auto,
-    auto,
-    22px 22px,
-    22px 22px;
-  background-position:
-    0 0,
-    0 0,
-    0 0,
-    40px 8px,
-    40px 8px;
-  box-shadow: 0 14px 24px -18px var(--paper-shadow);
-}
-/* Loose threads along the bottom hem. */
-.cloth-fringe::after {
-  content: "";
-  position: absolute;
-  inset: 100% 0 auto;
-  height: 9px;
-  background: repeating-linear-gradient(90deg, var(--cloth) 0 2px, transparent 2px 4px, var(--cloth-check) 4px 5px, transparent 5px 8px);
-}
-
-/* A strip of masking tape with torn ends. */
-.tape {
-  background: var(--tape);
-  clip-path: polygon(0 8%, 4% 0, 9% 10%, 14% 2%, 100% 0, 97% 30%, 100% 55%, 96% 80%, 100% 100%, 6% 96%, 2% 100%, 0 70%, 3% 45%);
-  backdrop-filter: blur(1px);
-}
-
-/* The "Tasted" stamp pressing onto a card. */
-@keyframes stamp-press {
-  0% {
-    opacity: 0;
-    transform: scale(1.8) rotate(-4deg);
-  }
-  55% {
-    opacity: 1;
-    transform: scale(0.94) rotate(-13deg);
-  }
-  100% {
-    opacity: 0.92;
-    transform: scale(1) rotate(-12deg);
-  }
-}
-.stamp-press {
-  animation: stamp-press 360ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
-}
-
 /* Steam lifts off the pot on hover. */
 .pot-steam path {
   opacity: 0.45;
@@ -562,19 +288,59 @@
   }
 }
 
-/* --------------------------------------------------------------- Order ticket */
+/* ---------------------------------------------------------------- Fridge */
 
-/* Paper slip with serrated top and bottom edges, like a kitchen order ticket. */
-.ticket {
-  --tooth: 7px;
-  background: var(--card-stock);
-  -webkit-mask:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%,
-    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%;
-  -webkit-mask-composite: source-in;
-  mask:
-    conic-gradient(from -45deg at bottom, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%,
-    conic-gradient(from 135deg at top, #0000, #000 1deg 89deg, #0000 90deg) 50% / var(--tooth) 100%;
-  mask-composite: intersect;
-  padding-block: calc(var(--tooth) + 0.75rem);
+/* The fridge door: one flat panel with a handle. */
+.fridge-door {
+  position: relative;
+  border-radius: 1.75rem;
+  background: var(--wash);
+}
+.fridge-door::after {
+  content: "";
+  position: absolute;
+  top: 3rem;
+  right: 0.8rem;
+  width: 0.5rem;
+  height: 7rem;
+  border-radius: 1rem;
+  background: var(--wash-2);
+}
+
+/* Magnets: one flat colour per kind of food. */
+.magnet {
+  --m-bg: #1f6b3b;
+  --m-fg: #fff;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  min-height: 2.4rem;
+  border-radius: 0.6rem;
+  background: var(--m-bg);
+  color: var(--m-fg);
+  padding: 0.45rem 0.5rem 0.45rem 0.8rem;
+  font-weight: 650;
+  line-height: 1;
+}
+.magnet[data-cat="veg"] { --m-bg: #1f6b3b; }
+.magnet[data-cat="fruit"] { --m-bg: #ffc531; --m-fg: #17130f; }
+.magnet[data-cat="dairy"] { --m-bg: #cfdcf5; --m-fg: #17130f; }
+.magnet[data-cat="protein"] { --m-bg: #7a2148; }
+.magnet[data-cat="grain"] { --m-bg: #f5b9a3; --m-fg: #17130f; }
+.magnet[data-cat="pantry"] { --m-bg: #22408c; }
+.magnet[data-cat="spice"] { --m-bg: #cf2e1c; }
+.magnet.is-ghost {
+  background: var(--counter);
+  color: var(--ink);
+}
+.magnet.is-ghost:hover {
+  background: var(--wash-2);
+}
+@keyframes magnet-in {
+  0% { opacity: 0; transform: translateY(-14px) scale(1.12); }
+  70% { opacity: 1; transform: translateY(1px) scale(0.98); }
+  100% { transform: none; }
+}
+.magnet-in {
+  animation: magnet-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }

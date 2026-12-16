@@ -1,17 +1,13 @@
 "use client";
 
-import Link from "next/link";
 import { useState } from "react";
 import { ArrowsClockwise, CaretDown } from "@phosphor-icons/react";
 
 import type { RecipeCard } from "@/lib/types";
 import { api } from "@/lib/client/api";
-import { formatMinutes } from "@/lib/format";
-import { rupees } from "@/lib/kitchen";
-import { tiltFor } from "@/lib/tilt";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { RecipeCover } from "./cover";
+import { MiniRecipe } from "./mini";
 
 type Answer = { minutes: string; effort: string; budget: string };
 
@@ -46,7 +42,7 @@ export function Tonight() {
   }
 
   return (
-    <section aria-labelledby="tonight-heading" className="post mb-10 overflow-hidden" style={{ "--tilt": "-0.4deg" } as React.CSSProperties}>
+    <section aria-labelledby="tonight-heading" className="mb-10 overflow-hidden rounded-2xl bg-haldi text-haldi-ink">
       <button
         type="button"
         onClick={() => setOpen((o) => !o)}
@@ -54,16 +50,16 @@ export function Tonight() {
         className="flex w-full items-center gap-4 px-5 py-4 text-left sm:px-6"
       >
         <span className="min-w-0 flex-1">
-          <span id="tonight-heading" className="display block text-[1.45rem] leading-tight">
+          <span id="tonight-heading" className="display block text-[1.9rem] leading-none">
             What&apos;s for dinner?
           </span>
-          <span className="font-hand block text-[1.05rem] text-ink-2">Three questions, three ideas.</span>
+          <span className="mt-1 block font-medium">Three questions, three ideas.</span>
         </span>
-        <CaretDown size={20} className={cn("shrink-0 text-ink-2 transition-transform", open && "rotate-180")} aria-hidden />
+        <CaretDown size={20} className={cn("shrink-0 transition-transform", open && "rotate-180")} aria-hidden />
       </button>
 
       {open ? (
-        <div className="perforated px-5 pt-5 pb-6 sm:px-6">
+        <div className="px-5 pt-1 pb-6 sm:px-6">
           {picks === null ? (
             <>
               <div className="flex flex-col gap-5">
@@ -77,8 +73,8 @@ export function Tonight() {
                           <label
                             key={value}
                             className={cn(
-                              "font-hand cursor-pointer px-3.5 pt-1.5 pb-1 text-[1.05rem] leading-none transition-transform odd:-rotate-1 even:rotate-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text",
-                              on ? "tape text-ink" : "paper-label hover:-translate-y-px",
+                              "flex h-11 cursor-pointer items-center rounded-[0.625rem] px-4 font-bold has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-[#17130f]",
+                              on ? "bg-[#17130f] text-white" : "bg-black/10 hover:bg-black/15",
                             )}
                           >
                             <input
@@ -96,32 +92,26 @@ export function Tonight() {
                   </fieldset>
                 ))}
               </div>
-              <Button className="mt-6" onClick={() => load(0)} pending={pending}>
+              <Button className="mt-6 bg-[#17130f] text-white" onClick={() => load(0)} pending={pending}>
                 Show me three
               </Button>
-              {failed ? <p className="mt-3 text-sm text-beet">Couldn&apos;t load ideas. Try again.</p> : null}
+              {failed ? <p className="mt-3 text-sm font-bold">Couldn&apos;t load ideas. Try again.</p> : null}
             </>
           ) : picks.length ? (
             <>
-              <ul className="grid grid-cols-3 gap-3 sm:gap-4">
+              <ul className="grid grid-cols-3 gap-2 sm:gap-3">
                 {picks.map((r) => (
                   <li key={r.id}>
-                    <Link href={`/r/${r.slug}`} className="post group block p-1.5 pb-2.5" style={{ "--tilt": tiltFor(r.slug, 2) } as React.CSSProperties}>
-                      <RecipeCover slug={r.slug} title={r.title} coverUrl={r.coverUrl} sizes="12rem" className="aspect-square rounded-[2px]" />
-                      <p className="display mt-2 px-0.5 text-[0.98rem] leading-[1.1rem] text-balance group-hover:underline">{r.title}</p>
-                      <p className="mt-0.5 px-0.5 text-xs text-ink-3">
-                        {[formatMinutes(r.totalMinutes), r.costPerServing ? rupees(r.costPerServing) : null].filter(Boolean).join(", ")}
-                      </p>
-                    </Link>
+                    <MiniRecipe recipe={r} />
                   </li>
                 ))}
               </ul>
               <div className="mt-5 flex flex-wrap gap-2">
-                <Button variant="outline" onClick={() => load(shuffle + 1)} pending={pending}>
+                <Button className="bg-[#17130f] text-white" onClick={() => load(shuffle + 1)} pending={pending}>
                   <ArrowsClockwise size={18} />
                   Three others
                 </Button>
-                <Button variant="ghost" onClick={() => setPicks(null)}>
+                <Button variant="ghost" className="text-haldi-ink hover:bg-black/10 hover:text-haldi-ink" onClick={() => setPicks(null)}>
                   Change answers
                 </Button>
               </div>
@@ -129,8 +119,8 @@ export function Tonight() {
           ) : (
             <div>
               <p className="display text-lg">Nothing fits all three.</p>
-              <p className="mt-1 text-ink-2">Try more time or a bigger budget.</p>
-              <Button variant="outline" className="mt-4" onClick={() => setPicks(null)}>
+              <p className="mt-1 font-medium">Try more time or a bigger budget.</p>
+              <Button className="mt-4 bg-[#17130f] text-white" onClick={() => setPicks(null)}>
                 Change answers
               </Button>
             </div>
