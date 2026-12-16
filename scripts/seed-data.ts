@@ -14,6 +14,25 @@ export type SeedRecipe = {
   steps: (string | [string, number])[];
 };
 
+/** Free photos from Unsplash (https://unsplash.com/license). Credits in docs/CREDITS.md. */
+export const photos: Record<string, string> = {
+  "Kerala fish curry with kudampuli": "https://images.unsplash.com/photo-1620894580123-466ad3a0ca06",
+  "Avial": "https://images.unsplash.com/photo-1741376509680-9517d487689f",
+  "Weeknight flatbreads": "https://images.unsplash.com/photo-1794336515860-c3584f85ded7",
+  "Brown butter banana bread": "https://images.unsplash.com/photo-1632931057819-4eefffa8e007",
+  "Frijoles de olla": "https://images.unsplash.com/photo-1566320239311-142f0a00b663",
+  "Salsa roja asada": "https://images.unsplash.com/photo-1534759509835-46fb55cb136d",
+  "Tamago kake gohan": "https://images.unsplash.com/photo-1600326145359-3a44909d1a39",
+  "Weeknight shoyu ramen": "https://images.unsplash.com/photo-1612927601601-6638404737ce",
+  "Hyderabadi chicken dum biryani": "https://images.unsplash.com/photo-1782541370275-6761522e39d1",
+  "Mirchi ka salan": "https://images.unsplash.com/photo-1789994405563-b372d9a270c2",
+  "Cacio e pepe": "https://images.unsplash.com/photo-1663153465971-7fbb838043ca",
+  "Ragù the Bolognese way": "https://images.unsplash.com/photo-1734356959885-54fe2e99c1cd",
+  "Palak paneer, the quick version": "https://images.unsplash.com/photo-1589647363585-f4a7d3877b10",
+  "Lemon rice with peanuts": "https://images.unsplash.com/photo-1612183078948-11291ada6356",
+  "Masala chai": "https://images.unsplash.com/photo-1792143663827-c77f1c1f2d71",
+};
+
 export const cooks = [
   { username: "meera_cooks", name: "Meera Nair", bio: "Kerala home food, mostly coconut. Feeding a family of five on weeknights.", location: "Thrissur" },
   { username: "danny_bakes", name: "Daniel Okafor", bio: "Weekend baker. Sourdough when it behaves, flatbreads when it doesn't.", location: "Lagos" },

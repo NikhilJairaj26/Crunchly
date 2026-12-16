@@ -9,7 +9,7 @@ import { eq, like as likeOp, sql } from "drizzle-orm";
 import { closeDb, db } from "../lib/db";
 import { account, comment, follow, like, notification, recipe, save, user } from "../lib/db/schema";
 import { createRecipe } from "../lib/services/recipes";
-import { comments, cooks, recipes } from "./seed-data";
+import { comments, cooks, photos, recipes } from "./seed-data";
 import { explainDbError } from "./db-errors";
 
 const DEMO_DOMAIN = "demo.crunchly.app";
@@ -54,7 +54,7 @@ async function main() {
       {
         title: r.title,
         summary: r.summary,
-        coverUrl: null,
+        coverUrl: photos[r.title] ?? null,
         prepMinutes: r.prep,
         cookMinutes: r.cook,
         servings: r.servings,
