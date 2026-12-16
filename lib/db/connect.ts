@@ -12,7 +12,7 @@ import * as schema from "./schema";
  * - pglite:./.data/crunchly          → embedded Postgres in a local folder, for development
  *                                      without installing anything
  */
-export function connect(url: string) {
+export function connect(url: string, opts: { maxConnections?: number } = {}) {
   if (url.startsWith("pglite:")) {
     const dir = url.slice("pglite:".length).replace(/^\/\//, "") || "./.data/crunchly";
     mkdirSync(dir, { recursive: true });
@@ -21,7 +21,7 @@ export function connect(url: string) {
     return { db: lite as unknown as ReturnType<typeof pg>, close: () => lite.$client.close(), kind: "pglite" as const };
   }
   const client = postgres(url, {
-    max: process.env.NODE_ENV === "production" ? 5 : 10,
+    max: opts.maxConnections ?? (process.env.NODE_ENV === "production" ? 5 : 10),
     // Required for Neon's pooled (pgbouncer) connections.
     prepare: false,
     onnotice: () => {},

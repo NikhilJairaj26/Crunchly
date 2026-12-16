@@ -48,10 +48,10 @@ export const auth = betterAuth({
 
   emailAndPassword: {
     enabled: true,
-    requireEmailVerification: true,
+    requireEmailVerification: env.requireEmailVerification,
     minPasswordLength: 8,
     maxPasswordLength: 128,
-    autoSignIn: false,
+    autoSignIn: !env.requireEmailVerification,
     revokeSessionsOnPasswordReset: true,
     resetPasswordTokenExpiresIn: 60 * 30,
     sendResetPassword: async ({ user, url }) => {
@@ -60,8 +60,8 @@ export const auth = betterAuth({
   },
 
   emailVerification: {
-    sendOnSignUp: true,
-    sendOnSignIn: true,
+    sendOnSignUp: env.requireEmailVerification,
+    sendOnSignIn: env.requireEmailVerification,
     autoSignInAfterVerification: true,
     expiresIn: 60 * 60 * 24,
     sendVerificationEmail: async ({ user, url }) => {

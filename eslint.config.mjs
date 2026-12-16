@@ -14,6 +14,9 @@ const eslintConfig = defineConfig([
     "next-env.d.ts",
     // The Expo app has its own lint setup.
     "mobile/**",
+    // Cloudflare build output.
+    ".open-next/**",
+    ".wrangler/**",
   ]),
 ]);
 

@@ -1,5 +1,6 @@
 import "server-only";
 import type { SQL } from "drizzle-orm";
+import { getCloudflareContext } from "@opennextjs/cloudflare";
 
 import { connect } from "./connect";
 import * as schema from "./schema";
@@ -11,8 +12,21 @@ type Conn = ReturnType<typeof connect>;
 // Reuse one connection across hot reloads in development.
 const globalForDb = globalThis as unknown as { crunchlyDb?: Conn };
 
+const onWorkers = typeof navigator !== "undefined" && navigator.userAgent === "Cloudflare-Workers";
+// Cloudflare Workers can't share a socket between requests, so there each request gets its own connection.
+const perRequest = new WeakMap<object, Conn>();
+
 /** Opens the connection on first use, so importing this module (e.g. during a build) is free. */
 function conn(): Conn {
+  if (onWorkers) {
+    const { ctx } = getCloudflareContext();
+    let c = perRequest.get(ctx);
+    if (!c) {
+      c = connect(url!, { maxConnections: 1 });
+      perRequest.set(ctx, c);
+    }
+    return c;
+  }
   globalForDb.crunchlyDb ??= connect(url!);
   return globalForDb.crunchlyDb;
 }

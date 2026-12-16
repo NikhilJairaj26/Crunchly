@@ -22,5 +22,7 @@ export const env = {
           apiSecret: optional("CLOUDINARY_API_SECRET")!,
         }
       : undefined,
+  /** Set REQUIRE_EMAIL_VERIFICATION=false until a sending domain is set up. */
+  requireEmailVerification: optional("REQUIRE_EMAIL_VERIFICATION") !== "false",
   isProduction: process.env.NODE_ENV === "production",
 };

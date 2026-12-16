@@ -98,7 +98,7 @@ export function SignupForm({ next, google }: { next: string; google: boolean }) 
     if (Object.keys(local).length) return;
 
     setPending(true);
-    const { error } = await authClient.signUp.email({
+    const { data, error } = await authClient.signUp.email({
       name: form.name.trim(),
       username: form.username.trim().toLowerCase(),
       email: form.email.trim(),
@@ -112,6 +112,12 @@ export function SignupForm({ next, google }: { next: string; google: boolean }) 
       else if (/email/i.test(msg) && /exist/i.test(msg)) setErrors({ email: "There's already an account with this email. Log in instead." });
       else if (error.status === 429) toast.error("Too many sign-ups from here. Try again in a few minutes.");
       else setErrors({ email: msg });
+      return;
+    }
+    // With email confirmation switched off, the account is signed in straight away.
+    if (data?.token) {
+      router.push(next);
+      router.refresh();
       return;
     }
     router.push(`/check-email?email=${encodeURIComponent(form.email.trim())}`);

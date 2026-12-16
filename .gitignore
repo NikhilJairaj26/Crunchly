@@ -44,3 +44,8 @@ next-env.d.ts
 
 # Embedded dev database
 /.data
+
+# Cloudflare build output
+/.open-next
+/.wrangler
+.dev.vars

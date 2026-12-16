@@ -22,7 +22,7 @@ export default function SignupScreen() {
     setErrors(local);
     if (Object.keys(local).length) return;
     setPending(true);
-    const { error } = await authClient.signUp.email({
+    const { data, error } = await authClient.signUp.email({
       name: form.name.trim(),
       username: form.username.trim().toLowerCase(),
       email: form.email.trim(),
@@ -34,6 +34,10 @@ export default function SignupScreen() {
       const msg = error.message ?? "Couldn't create the account.";
       if (/username/i.test(msg)) setErrors({ username: "That username is taken. Try another." });
       else setErrors({ email: /exist/i.test(msg) ? "There's already an account with this email." : msg });
+      return;
+    }
+    if (data?.token) {
+      router.back();
       return;
     }
     setSent(true);

@@ -9,8 +9,9 @@ const securityHeaders = [
 ];
 
 const nextConfig: NextConfig = {
-  cacheComponents: true,
-  partialPrefetching: true,
+  // Cache Components isn't fully supported by the Cloudflare adapter yet
+  // (https://github.com/opennextjs/opennextjs-cloudflare/pull/1318). Pages stream with Suspense instead.
+  cacheComponents: false,
   poweredByHeader: false,
   // Embedded Postgres ships WASM files; load it from node_modules instead of bundling.
   serverExternalPackages: ["@electric-sql/pglite"],
@@ -18,7 +19,12 @@ const nextConfig: NextConfig = {
   agentRules: false,
   experimental: { agentUpgrade: false },
   images: {
-    remotePatterns: [{ protocol: "https", hostname: "res.cloudinary.com" }],
+    loader: "custom",
+    loaderFile: "./lib/image-loader.ts",
+    remotePatterns: [
+      { protocol: "https", hostname: "res.cloudinary.com" },
+      { protocol: "https", hostname: "images.unsplash.com" },
+    ],
   },
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
@@ -34,3 +40,8 @@ const nextConfig: NextConfig = {
 };
 
 export default nextConfig;
+
+// Lets `next dev` read Cloudflare bindings when running locally.
+if (process.env.NODE_ENV === "development" && process.env.CLOUDFLARE_DEV === "1") {
+  import("@opennextjs/cloudflare").then((m) => m.initOpenNextCloudflareForDev());
+}
