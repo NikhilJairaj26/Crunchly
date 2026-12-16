@@ -20,13 +20,28 @@ export function connect(url: string, opts: { maxConnections?: number } = {}) {
     // Both drivers expose the same query builder; the type differs only in driver internals.
     return { db: lite as unknown as ReturnType<typeof pg>, close: () => lite.$client.close(), kind: "pglite" as const };
   }
-  const client = postgres(url, {
+  const client = postgres(withoutChannelBinding(url), {
     max: opts.maxConnections ?? (process.env.NODE_ENV === "production" ? 5 : 10),
     // Required for Neon's pooled (pgbouncer) connections.
     prepare: false,
     onnotice: () => {},
   });
   return { db: pg(client), close: () => client.end(), kind: "postgres" as const };
+}
+
+/**
+ * Neon's copied connection strings end in channel_binding=require. Channel binding needs the
+ * server certificate, which Cloudflare Workers sockets don't expose, so every query would fail
+ * there. Dropping it keeps TLS (sslmode=require) and lets the driver bind when it can.
+ */
+function withoutChannelBinding(url: string) {
+  try {
+    const u = new URL(url);
+    u.searchParams.delete("channel_binding");
+    return u.toString();
+  } catch {
+    return url;
+  }
 }
 
 function pg(client: ReturnType<typeof postgres>) {
