@@ -36,7 +36,8 @@
           "fonts": [
             "node_modules/@expo-google-fonts/bricolage-grotesque/400Regular/BricolageGrotesque_400Regular.ttf",
             "node_modules/@expo-google-fonts/bricolage-grotesque/600SemiBold/BricolageGrotesque_600SemiBold.ttf",
-            "node_modules/@expo-google-fonts/bricolage-grotesque/800ExtraBold/BricolageGrotesque_800ExtraBold.ttf"
+            "node_modules/@expo-google-fonts/bricolage-grotesque/800ExtraBold/BricolageGrotesque_800ExtraBold.ttf",
+            "node_modules/@expo-google-fonts/kalam/400Regular/Kalam_400Regular.ttf"
           ]
         }
       ],
@@ -53,7 +54,9 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 120,
           "backgroundColor": "#FFFFFF",
-          "dark": { "backgroundColor": "#111611" }
+          "dark": {
+            "backgroundColor": "#111611"
+          }
         }
       ]
     ],

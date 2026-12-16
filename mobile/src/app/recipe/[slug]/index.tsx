@@ -10,6 +10,7 @@ import { formatMinutes, formatQuantity, timeAgo } from "@/shared/format";
 import { Avatar } from "@/components/avatar";
 import { RecipeCover } from "@/components/cover";
 import { Reactions } from "@/components/recipe-card";
+import { RULE, Ruled, Tape, TastedStamp } from "@/components/paper";
 import { Button, Empty, Input, Loading, T } from "@/components/ui";
 import { api, RequestError } from "@/lib/api";
 import { useSession } from "@/lib/auth";
@@ -82,7 +83,11 @@ export default function RecipeScreen() {
         }}
       />
       <ScrollView contentContainerStyle={{ padding: 16, paddingBottom: 64, gap: 20 }}>
-        <RecipeCover slug={r.slug} title={r.title} coverUrl={r.coverUrl} cuisine={r.cuisine} style={{ aspectRatio: r.coverUrl ? 4 / 5 : 3 / 2 }} />
+        <View style={{ backgroundColor: c.cardStock, borderRadius: 6, borderWidth: 1, borderColor: c.line, padding: 8, transform: [{ rotate: "-1deg" }], marginTop: 10 }}>
+          {r.cuisine ? <Tape label={r.cuisine} style={{ top: -12, left: 22 }} /> : null}
+          <RecipeCover slug={r.slug} title={r.title} coverUrl={r.coverUrl} style={{ aspectRatio: r.coverUrl ? 4 / 5 : 3 / 2, borderRadius: 3 }} />
+          {r.likedByMe ? <TastedStamp width={120} style={{ right: 10, bottom: 14 }} /> : null}
+        </View>
         {r.status === "published" ? <Reactions recipe={r} size={26} /> : <T variant="small">Draft. Only you can see it.</T>}
 
         <T variant="display">{r.title}</T>
@@ -95,7 +100,13 @@ export default function RecipeScreen() {
             </View>
           </Pressable>
         </Link>
-        {r.summary ? <T style={{ fontSize: 17, lineHeight: 26, color: c.ink2 }}>{r.summary}</T> : null}
+        {r.summary ? (
+          <View style={{ backgroundColor: c.saffron + "26", borderRadius: 4, padding: 16, paddingTop: 18, transform: [{ rotate: "-0.6deg" }] }}>
+            <View style={{ position: "absolute", top: -9, left: 20, width: 60, height: 18, backgroundColor: c.tape, transform: [{ rotate: "-4deg" }] }} />
+            <T style={{ fontFamily: fonts.hand, fontSize: 19, lineHeight: 26 }}>{r.summary}</T>
+            <T style={{ fontFamily: fonts.hand, fontSize: 17, color: c.ink2, textAlign: "right", marginTop: 4 }}>{r.author.name.split(" ")[0]}</T>
+          </View>
+        ) : null}
 
         <View style={{ flexDirection: "row", flexWrap: "wrap", gap: 24, borderTopWidth: 1, borderBottomWidth: 1, borderColor: c.line, paddingVertical: 14 }}>
           {r.prepMinutes ? <Fact label="Prep" value={formatMinutes(r.prepMinutes)!} /> : null}
@@ -128,7 +139,7 @@ export default function RecipeScreen() {
               </Pressable>
             </View>
           </View>
-          <View style={{ borderTopWidth: 1, borderColor: c.line }}>
+          <Ruled style={{ borderRadius: 6, borderWidth: 1, borderColor: c.line, paddingVertical: 4 }}>
             {r.ingredients.map((i) => {
               const done = checked.has(i.id);
               return (
@@ -144,10 +155,10 @@ export default function RecipeScreen() {
                   }
                   accessibilityRole="checkbox"
                   accessibilityState={{ checked: done }}
-                  style={{ flexDirection: "row", gap: 12, paddingVertical: 12, borderBottomWidth: 1, borderColor: c.line, opacity: done ? 0.45 : 1 }}
+                  style={{ flexDirection: "row", gap: 10, paddingRight: 10, opacity: done ? 0.5 : 1 }}
                 >
-                  <View style={{ width: 20, height: 20, borderRadius: 6, borderWidth: 1.5, borderColor: done ? c.basil : c.ink3, backgroundColor: done ? c.basil : "transparent", marginTop: 2 }} />
-                  <T style={{ flex: 1, textDecorationLine: done ? "line-through" : "none" }}>
+                  <View style={{ width: 16, height: 16, borderRadius: 4, borderWidth: 1.5, borderColor: done ? c.basil : c.ink3, backgroundColor: done ? c.basil : "transparent", marginTop: 5 }} />
+                  <T style={{ flex: 1, lineHeight: RULE, textDecorationLine: done ? "line-through" : "none", textDecorationColor: c.stamp }}>
                     {i.quantity != null || i.unit ? (
                       <T style={{ fontFamily: fonts.semibold }}>
                         {i.quantity != null ? formatQuantity(i.quantity * factor) : ""}
@@ -160,7 +171,7 @@ export default function RecipeScreen() {
                 </Pressable>
               );
             })}
-          </View>
+          </Ruled>
         </View>
 
         <View style={{ gap: 20, marginTop: 8 }}>
@@ -179,7 +190,7 @@ export default function RecipeScreen() {
 
         {r.status === "published" ? (
           <View style={{ gap: 16, marginTop: 16, borderTopWidth: 1, borderColor: c.line, paddingTop: 24 }}>
-            <T variant="title">Comments</T>
+            <T variant="title">Notes from cooks</T>
             {session?.user ? (
               <View style={{ gap: 8 }}>
                 {replyTo ? (
@@ -187,11 +198,11 @@ export default function RecipeScreen() {
                     <T variant="small">Replying to {replyTo.author.name}. Tap to cancel.</T>
                   </Pressable>
                 ) : null}
-                <Input value={comment} onChangeText={setComment} placeholder="Made it? Changed something?" multiline maxLength={1000} style={{ minHeight: 80, textAlignVertical: "top" }} />
-                <Button label={replyTo ? "Reply" : "Post comment"} onPress={() => post.mutate()} pending={post.isPending} disabled={!comment.trim()} style={{ alignSelf: "flex-end" }} />
+                <Input value={comment} onChangeText={setComment} placeholder="Made it? Leave the cook a note." multiline maxLength={1000} style={{ minHeight: 80, textAlignVertical: "top" }} />
+                <Button label={replyTo ? "Reply" : "Pin note"} onPress={() => post.mutate()} pending={post.isPending} disabled={!comment.trim()} style={{ alignSelf: "flex-end" }} />
               </View>
             ) : (
-              <Button label="Log in to comment" variant="secondary" onPress={() => router.push("/login")} style={{ alignSelf: "flex-start" }} />
+              <Button label="Log in to leave a note" variant="secondary" onPress={() => router.push("/login")} style={{ alignSelf: "flex-start" }} />
             )}
             {comments.data?.items.length ? (
               comments.data.items.map((cm) => (
@@ -205,7 +216,7 @@ export default function RecipeScreen() {
                 </View>
               ))
             ) : (
-              <T variant="muted">No comments yet.</T>
+              <T style={{ fontFamily: fonts.hand, fontSize: 17, color: c.ink3 }}>No notes yet. Be the first to say how it went.</T>
             )}
           </View>
         ) : null}
@@ -216,7 +227,7 @@ export default function RecipeScreen() {
 
 function CommentRow({ comment, onReply, onDelete }: { comment: Comment; onReply?: () => void; onDelete: () => void }) {
   const c = useTheme();
-  if (comment.deleted) return <T variant="muted" style={{ fontStyle: "italic" }}>This comment was deleted.</T>;
+  if (comment.deleted) return <T variant="muted" style={{ fontStyle: "italic" }}>This note was taken down.</T>;
   return (
     <View style={{ flexDirection: "row", gap: 10 }}>
       <Avatar name={comment.author.name} username={comment.author.username} image={comment.author.image} size={32} />
@@ -224,7 +235,7 @@ function CommentRow({ comment, onReply, onDelete }: { comment: Comment; onReply?
         <T variant="small">
           <T style={{ fontFamily: fonts.semibold, color: c.ink }}>{comment.author.name}</T>  {timeAgo(comment.createdAt)}
         </T>
-        <T>{comment.body}</T>
+        <T style={{ fontFamily: fonts.hand, fontSize: 18, lineHeight: 24 }}>{comment.body}</T>
         <View style={{ flexDirection: "row", gap: 16, marginTop: 2 }}>
           {onReply ? (
             <Pressable onPress={onReply} hitSlop={8}>
@@ -235,7 +246,7 @@ function CommentRow({ comment, onReply, onDelete }: { comment: Comment; onReply?
             <Pressable
               hitSlop={8}
               onPress={() =>
-                Alert.alert("Delete this comment?", undefined, [
+                Alert.alert("Take down this note?", undefined, [
                   { text: "Cancel", style: "cancel" },
                   { text: "Delete", style: "destructive", onPress: onDelete },
                 ])

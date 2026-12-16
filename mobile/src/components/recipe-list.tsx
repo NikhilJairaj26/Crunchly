@@ -36,8 +36,8 @@ export function RecipeList({ queryKey, path, header, empty, enabled = true }: Pr
       data={items}
       keyExtractor={(r) => r.id}
       renderItem={({ item }) => <RecipeCardView recipe={item} />}
-      ItemSeparatorComponent={() => <View style={{ height: 32 }} />}
-      contentContainerStyle={{ padding: 16, paddingBottom: 48 }}
+      ItemSeparatorComponent={() => <View style={{ height: 40 }} />}
+      contentContainerStyle={{ padding: 18, paddingTop: 12, paddingBottom: 56 }}
       ListHeaderComponent={header}
       ListEmptyComponent={q.isPending ? <Loading /> : q.isError ? <T variant="small">{(q.error as Error).message}</T> : empty}
       onEndReached={() => q.hasNextPage && !q.isFetchingNextPage && q.fetchNextPage()}

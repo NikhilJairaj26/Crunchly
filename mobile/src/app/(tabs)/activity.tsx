@@ -8,17 +8,20 @@ import { SafeAreaView } from "react-native-safe-area-context";
 import type { NotificationItem, Page } from "@/shared/types";
 import { timeAgo } from "@/shared/format";
 import { Avatar } from "@/components/avatar";
+import { TicketEdge } from "@/components/paper";
 import { SignInPrompt } from "@/components/sign-in-prompt";
 import { Empty, Loading, T } from "@/components/ui";
 import { api } from "@/lib/api";
 import { useSession } from "@/lib/auth";
 import { fonts, useTheme } from "@/lib/theme";
 
+const LABEL = { like: "Tasted", comment: "Note", reply: "Reply", follow: "New regular" } as const;
+
 function describe(n: NotificationItem) {
-  if (n.type === "follow") return "started following you";
-  if (n.type === "like") return `liked ${n.recipe?.title ?? "your recipe"}`;
+  if (n.type === "follow") return "follows your kitchen now";
+  if (n.type === "like") return `stamped ${n.recipe?.title ?? "your recipe"} as tasted`;
   if (n.type === "reply") return `replied to you on ${n.recipe?.title ?? "a recipe"}`;
-  return `commented on ${n.recipe?.title ?? "your recipe"}`;
+  return `left a note on ${n.recipe?.title ?? "your recipe"}`;
 }
 
 export default function ActivityScreen() {
@@ -48,26 +51,40 @@ export default function ActivityScreen() {
 
   const items = q.data?.pages.flatMap((p) => p.items) ?? [];
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }} edges={["top"]}>
+    <SafeAreaView style={{ flex: 1, backgroundColor: c.wash }} edges={["top"]}>
       <FlatList
         data={items}
         keyExtractor={(n) => n.id}
         contentContainerStyle={{ padding: 16, paddingBottom: 48 }}
         ListHeaderComponent={<T variant="display" style={{ marginBottom: 16 }}>Activity</T>}
-        ListEmptyComponent={q.isPending ? <Loading /> : <Empty title="All quiet" body="Likes, comments and new followers show up here." />}
+        ListEmptyComponent={q.isPending ? <Loading /> : <Empty title="No tickets yet" body="When someone tastes your recipe, leaves a note or follows you, it lands here." />}
+        ItemSeparatorComponent={() => <View style={{ height: 14 }} />}
         renderItem={({ item: n }) => (
           <Pressable
             onPress={() => router.push(n.type === "follow" || !n.recipe ? `/user/${n.actor.username}` : `/recipe/${n.recipe.slug}`)}
-            style={{ flexDirection: "row", gap: 12, paddingVertical: 12, paddingHorizontal: 8, borderRadius: 16, backgroundColor: n.read ? "transparent" : c.saffron + "1f" }}
+            style={{ shadowColor: "#17231a", shadowOpacity: 0.12, shadowRadius: 8, shadowOffset: { width: 0, height: 4 }, elevation: 2 }}
           >
-            <Avatar name={n.actor.name} username={n.actor.username} image={n.actor.image} size={42} />
-            <View style={{ flex: 1, gap: 2 }}>
-              <T>
-                <T style={{ fontFamily: fonts.semibold }}>{n.actor.name}</T> {describe(n)}
-              </T>
-              {n.excerpt ? <T variant="small" numberOfLines={2}>“{n.excerpt}”</T> : null}
-              <T variant="muted">{timeAgo(n.createdAt)}</T>
+            <TicketEdge />
+            <View style={{ backgroundColor: c.cardStock, paddingHorizontal: 16, paddingVertical: 10, gap: 10 }}>
+              <View style={{ flexDirection: "row", justifyContent: "space-between", borderBottomWidth: 1, borderStyle: "dashed", borderColor: c.line, paddingBottom: 6 }}>
+                <T style={{ fontFamily: fonts.hand, fontSize: 18, color: n.read ? c.ink2 : c.stamp }}>{LABEL[n.type]}</T>
+                <T variant="muted">{timeAgo(n.createdAt)}</T>
+              </View>
+              <View style={{ flexDirection: "row", gap: 12 }}>
+                <Avatar name={n.actor.name} username={n.actor.username} image={n.actor.image} size={40} />
+                <View style={{ flex: 1, gap: 4 }}>
+                  <T>
+                    <T style={{ fontFamily: fonts.semibold }}>{n.actor.name}</T> {describe(n)}
+                  </T>
+                  {n.excerpt ? (
+                    <T numberOfLines={2} style={{ fontFamily: fonts.hand, fontSize: 17, color: c.ink2 }}>
+                      “{n.excerpt}”
+                    </T>
+                  ) : null}
+                </View>
+              </View>
             </View>
+            <TicketEdge flip />
           </Pressable>
         )}
         onEndReached={() => q.hasNextPage && q.fetchNextPage()}

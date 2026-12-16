@@ -4,6 +4,7 @@ import {
   BricolageGrotesque_800ExtraBold,
   useFonts,
 } from "@expo-google-fonts/bricolage-grotesque";
+import { Kalam_400Regular } from "@expo-google-fonts/kalam";
 import { PersistQueryClientProvider } from "@tanstack/react-query-persist-client";
 import { Stack } from "expo-router";
 import * as SplashScreen from "expo-splash-screen";
@@ -19,7 +20,7 @@ SplashScreen.preventAutoHideAsync();
 export default function RootLayout() {
   const c = useTheme();
   const scheme = useColorScheme();
-  const [loaded] = useFonts({ BricolageGrotesque_400Regular, BricolageGrotesque_600SemiBold, BricolageGrotesque_800ExtraBold });
+  const [loaded] = useFonts({ BricolageGrotesque_400Regular, BricolageGrotesque_600SemiBold, BricolageGrotesque_800ExtraBold, Kalam_400Regular });
 
   useEffect(() => {
     if (loaded) SplashScreen.hideAsync();
