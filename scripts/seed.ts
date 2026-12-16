@@ -7,7 +7,7 @@ import { hashPassword } from "better-auth/crypto";
 import { eq, like as likeOp, sql } from "drizzle-orm";
 
 import { db } from "../lib/db";
-import { account, comment, follow, like, recipe, save, user } from "../lib/db/schema";
+import { account, comment, follow, like, notification, recipe, save, user } from "../lib/db/schema";
 import { createRecipe } from "../lib/services/recipes";
 import { comments, cooks, recipes } from "./seed-data";
 
@@ -93,6 +93,24 @@ async function main() {
   for (const [author, title, body] of comments) {
     await db.insert(comment).values({ authorId: ids.get(author)!, recipeId: recipeIds.get(title)!, body });
   }
+
+  // Activity tickets, generated from the likes, follows and comments above.
+  await db.execute(sql`
+    insert into ${notification} (id, user_id, actor_id, type, recipe_id, dedupe_key, read, created_at)
+    select gen_random_uuid()::text, r.author_id, l.user_id, 'like', r.id, 'like:' || l.user_id || ':' || r.id,
+           random() < 0.5, now() - (random() * interval '6 days')
+    from ${like} l join ${recipe} r on r.id = l.recipe_id
+    where l.user_id <> r.author_id`);
+  await db.execute(sql`
+    insert into ${notification} (id, user_id, actor_id, type, dedupe_key, read, created_at)
+    select gen_random_uuid()::text, f.following_id, f.follower_id, 'follow', 'follow:' || f.follower_id || ':' || f.following_id,
+           random() < 0.5, now() - (random() * interval '9 days')
+    from ${follow} f`);
+  await db.execute(sql`
+    insert into ${notification} (id, user_id, actor_id, type, recipe_id, comment_id, read, created_at)
+    select gen_random_uuid()::text, r.author_id, c.author_id, 'comment', r.id, c.id, false, now() - (random() * interval '2 days')
+    from ${comment} c join ${recipe} r on r.id = c.recipe_id
+    where c.author_id <> r.author_id`);
 
   // Recount denormalised counters from the source tables.
   await db.execute(sql`

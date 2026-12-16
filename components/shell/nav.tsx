@@ -17,6 +17,7 @@ import { Avatar } from "@/components/ui/avatar";
 import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
 import { Logo } from "./logo";
+import { PotIcon } from "./pot-icon";
 import { MadeBy } from "./made-by";
 
 export type NavViewer = { username: string; name: string; image: string | null; unread: number } | null;
@@ -85,8 +86,8 @@ export function SideNav({ viewer }: { viewer: NavViewer }) {
 
       <div className="mt-6 px-1">
         {viewer ? (
-          <Link href="/new" className={buttonClass("primary", "lg", "w-full justify-center")}>
-            <Plus size={20} weight="bold" />
+          <Link href="/new" className={buttonClass("primary", "lg", "group w-full justify-center")}>
+            <PotIcon />
             New recipe
           </Link>
         ) : (
@@ -163,8 +164,8 @@ export function TabBar({ viewer }: { viewer: NavViewer }) {
                 className="relative flex h-14 w-14 items-center justify-center"
               >
                 {isCreate ? (
-                  <span className="flex size-10 items-center justify-center rounded-full bg-basil text-basil-ink">
-                    <Icon size={22} weight="bold" />
+                  <span className="group flex size-11 items-center justify-center rounded-full bg-basil text-basil-ink">
+                    <PotIcon className="text-[1.45rem]" />
                   </span>
                 ) : (
                   <span className={cn("relative", active ? "text-ink" : "text-ink-3")}>
