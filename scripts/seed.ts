@@ -10,6 +10,7 @@ import { db } from "../lib/db";
 import { account, comment, follow, like, notification, recipe, save, user } from "../lib/db/schema";
 import { createRecipe } from "../lib/services/recipes";
 import { comments, cooks, recipes } from "./seed-data";
+import { explainDbError } from "./db-errors";
 
 const DEMO_DOMAIN = "demo.crunchly.app";
 const PASSWORD = "crunchly-demo";
@@ -125,6 +126,6 @@ async function main() {
 }
 
 main().catch((e) => {
-  console.error(e);
+  console.error(explainDbError(e, process.env.DATABASE_URL ?? ""));
   process.exit(1);
 });

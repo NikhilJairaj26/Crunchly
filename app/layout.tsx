@@ -40,7 +40,8 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={`${bricolage.variable} ${kalam.variable}`}>
+    // Browser extensions (e.g. screen recorders) add attributes to <html>; ignore those.
+    <html lang="en" className={`${bricolage.variable} ${kalam.variable}`} suppressHydrationWarning>
       <body className="min-h-dvh">
         {children}
         <Toaster

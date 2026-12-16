@@ -77,7 +77,10 @@ The web app reads data in Server Components through the same service layer the A
 
 ## Run it locally
 
-Requires Node 22 and Postgres 16.
+Requires Node 22+ and a Postgres 16 database. Pick one:
+
+- **Neon (no install):** create a free project at neon.tech and use its connection string as `DATABASE_URL`.
+- **Docker:** `docker run -d --name crunchly-db -e POSTGRES_HOST_AUTH_METHOD=trust -p 5432:5432 postgres:16`, then `docker exec crunchly-db createdb -U postgres crunchly`.
 
 ```bash
 git clone https://github.com/NikhilJairaj26/crunchly.git
