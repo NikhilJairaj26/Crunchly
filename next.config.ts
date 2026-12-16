@@ -14,7 +14,9 @@ const nextConfig: NextConfig = {
   cacheComponents: false,
   poweredByHeader: false,
   // Embedded Postgres ships WASM files; load it from node_modules instead of bundling.
-  serverExternalPackages: ["@electric-sql/pglite"],
+  // postgres ships a Cloudflare build (cloudflare:sockets); leaving it external lets
+  // OpenNext's bundler pick it. Next's own bundle uses the Node build, whose TLS breaks on Workers.
+  serverExternalPackages: ["@electric-sql/pglite", "postgres"],
   // Don't write AI-agent instruction files into the repo during `next dev`.
   agentRules: false,
   experimental: { agentUpgrade: false },
