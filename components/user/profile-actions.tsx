@@ -1,10 +1,12 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useState } from "react";
 import { DotsThree, Prohibit } from "@phosphor-icons/react";
 import { toast } from "sonner";
 
+import { buttonClass } from "@/components/ui/button";
 import { ConfirmDialog } from "@/components/ui/confirm";
 import { api, RequestError } from "@/lib/client/api";
 import { FollowButton } from "./follow-button";
@@ -36,6 +38,11 @@ export function ProfileActions({ username, userId, name, isFollowing, isBlocked,
     <div className="flex items-center gap-2">
       {!isBlocked ? (
         <FollowButton username={username} following={isFollowing} signedIn={signedIn} onChange={() => router.refresh()} />
+      ) : null}
+      {!isBlocked ? (
+        <Link href={`/messages/${username}`} className={buttonClass("outline")}>
+          Message
+        </Link>
       ) : null}
       {signedIn ? (
         <div className="relative">

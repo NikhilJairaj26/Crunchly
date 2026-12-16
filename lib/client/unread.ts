@@ -1,9 +1,9 @@
 import { useEffect, useSyncExternalStore } from "react";
 
-export type Unread = { notifications: number };
+export type Unread = { notifications: number; messages: number };
 
 // One number for the whole page: the desktop bell, the phone bell and the nav all read this.
-let current: Unread | null = null;
+let current: Partial<Unread> | null = null;
 const listeners = new Set<() => void>();
 const subscribe = (fn: () => void) => {
   listeners.add(fn);
@@ -11,7 +11,7 @@ const subscribe = (fn: () => void) => {
 };
 
 export function setUnread(next: Partial<Unread> | null) {
-  current = next ? { notifications: 0, ...current, ...next } : null;
+  current = next ? { ...current, ...next } : null;
   listeners.forEach((fn) => fn());
 }
 
@@ -22,7 +22,7 @@ export async function refreshUnread() {
 }
 
 export function useUnread(initial: Unread): Unread {
-  return useSyncExternalStore(subscribe, () => current, () => null) ?? initial;
+  return { ...initial, ...useSyncExternalStore(subscribe, () => current, () => null) };
 }
 
 /** Keeps the counts fresh while the tab is being looked at. Mount once. */

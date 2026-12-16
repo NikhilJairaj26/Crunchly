@@ -5,6 +5,7 @@ export const NOTIFICATION_GROUPS = {
   recipes: { label: "Your recipes", types: ["like", "save", "made", "comment", "reply"] },
   help: { label: "Kitchen help", types: ["answer", "solved"] },
   people: { label: "People", types: ["follow"] },
+  messages: { label: "Messages", types: ["message"] },
 } as const satisfies Record<string, { label: string; types: readonly NotificationItem["type"][] }>;
 
 export type NotificationGroup = keyof typeof NOTIFICATION_GROUPS;
@@ -37,7 +38,7 @@ export function stackNotifications(items: NotificationItem[], now = Date.now()):
     const label = sectionOf(n.createdAt, now);
     let section = sections.find((s) => s.label === label);
     if (!section) sections.push((section = { label, stacks: [] }));
-    const key = `${label}:${n.type}:${n.recipe?.slug ?? n.question?.id ?? ""}`;
+    const key = `${label}:${n.type}:${n.recipe?.slug ?? n.question?.id ?? (n.type === "message" ? n.actor.id : "")}`;
     const stack = section.stacks.find((s) => s.key === key);
     if (!stack) {
       section.stacks.push({ key, type: n.type, ids: [n.id], actors: [n.actor], read: n.read, latest: n });
@@ -77,6 +78,8 @@ export function whatHappened(s: NotificationStack): { verb: string; target?: str
       return { verb: "answered", target: question?.title };
     case "solved":
       return { verb: "said your answer worked:", target: question?.title };
+    case "message":
+      return { verb: "sent you a message" };
     case "follow":
       return { verb: many ? "follow you now" : "follows you now" };
   }

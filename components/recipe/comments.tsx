@@ -14,6 +14,7 @@ import { Textarea } from "@/components/ui/field";
 import { api, RequestError } from "@/lib/client/api";
 import { cn } from "@/lib/cn";
 import { timeAgo } from "@/lib/format";
+import { SendTo } from "@/components/messages/send-to";
 import { MadeItTag } from "./made-it-tag";
 
 type Props = {
@@ -146,6 +147,7 @@ function CommentItem({
   isReply?: boolean;
 }) {
   const [replying, setReplying] = useState(false);
+  const [passingOn, setPassingOn] = useState(false);
   const [busy, setBusy] = useState(false);
 
   async function remove() {
@@ -192,12 +194,18 @@ function CommentItem({
               Reply
             </button>
           ) : null}
+          {viewerId ? (
+            <button type="button" onClick={() => setPassingOn(true)} className="hover:text-ink">
+              Send to...
+            </button>
+          ) : null}
           {comment.canDelete ? (
             <button type="button" onClick={remove} disabled={busy} className="hover:text-beet">
               Delete
             </button>
           ) : null}
         </div>
+        {passingOn ? <SendTo what={{ commentId: comment.id }} title={`${comment.author.name.split(" ")[0]}'s note`} onClose={() => setPassingOn(false)} /> : null}
         {replying ? (
           <div className="mt-3">
             <CommentForm

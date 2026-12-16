@@ -5,6 +5,7 @@ import { db, rows } from "@/lib/db";
 import { answer, block, cookLog, follow, notification, question, recipe, report, user } from "@/lib/db/schema";
 import { badRequest, notFound } from "@/lib/api/errors";
 import type { Kitchen, Page, Profile, UserSummary } from "@/lib/types";
+import { assertInConversation } from "./messages";
 import { assertOwnImage, blockedBetween, decodeCursor, encodeCursor } from "./shared";
 
 const summaryColumns = { id: user.id, username: user.username, name: user.name, image: user.image };
@@ -244,8 +245,9 @@ export async function updateProfile(
 
 export async function createReport(
   reporterId: string,
-  input: { targetType: "recipe" | "comment" | "user" | "question" | "answer"; targetId: string; reason: string },
+  input: { targetType: "recipe" | "comment" | "user" | "question" | "answer" | "conversation"; targetId: string; reason: string },
 ) {
+  if (input.targetType === "conversation") await assertInConversation(reporterId, input.targetId);
   await db.insert(report).values({ reporterId, ...input });
 }
 

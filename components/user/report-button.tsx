@@ -8,7 +8,9 @@ import { ConfirmDialog } from "@/components/ui/confirm";
 import { Textarea } from "@/components/ui/field";
 import { api, RequestError } from "@/lib/client/api";
 
-type Props = { targetType: "recipe" | "comment" | "user" | "question" | "answer"; targetId: string; signedIn: boolean; label?: string };
+type Props = { targetType: "recipe" | "comment" | "user" | "question" | "answer" | "conversation"; targetId: string; signedIn: boolean; label?: string };
+
+const CALLED = { recipe: "recipe", comment: "note", user: "cook", question: "question", answer: "answer", conversation: "chat" };
 
 export function ReportButton({ targetType, targetId, signedIn, label = "Report" }: Props) {
   const [open, setOpen] = useState(false);
@@ -48,7 +50,7 @@ export function ReportButton({ targetType, targetId, signedIn, label = "Report" 
       <ConfirmDialog
         open={open}
         onClose={() => setOpen(false)}
-        title={`Report this ${targetType}`}
+        title={`Report this ${CALLED[targetType]}`}
         body="Tell us what's wrong. Reports are private."
         confirmLabel="Send report"
         danger={false}

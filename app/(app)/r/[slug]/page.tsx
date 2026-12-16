@@ -130,7 +130,7 @@ async function Recipe({ params }: Props) {
           <div className="-ml-2 flex items-center">
             <LikeButton />
             <SaveButton recipeId={recipe.id} saved={recipe.savedByMe} signedIn={signedIn} withLabel />
-            <ShareButton title={recipe.title} path={`/r/${recipe.slug}`} />
+            <ShareButton title={recipe.title} path={`/r/${recipe.slug}`} send={signedIn ? { recipeId: recipe.id } : undefined} />
             {!recipe.isOwner ? <ReportButton targetType="recipe" targetId={recipe.id} signedIn={signedIn} label="" /> : null}
           </div>
         ) : null}

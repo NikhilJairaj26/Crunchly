@@ -523,3 +523,14 @@ export const comments: [author: string, recipeTitle: string, body: string][] = [
   ["luca_pasta", "Salsa roja asada", "Put this on eggs every morning this week."],
   ["meera_cooks", "Masala chai", "Adding a bay leaf sometimes. Try it."],
 ];
+
+/** [from, to, text, recipe title or null, minutes ago]. Kenji's waits in Meera's Requests unless Meera follows Kenji. */
+export const chats: [string, string, string | null, string | null, number][] = [
+  ["priya_greens", "meera_cooks", "Your avial worked with frozen veg. Don't tell anyone", null, 60 * 27],
+  ["meera_cooks", "priya_greens", "I'm telling everyone", null, 60 * 26],
+  ["meera_cooks", "priya_greens", "Did you put the curd in at the end?", null, 60 * 26 - 1],
+  ["priya_greens", "meera_cooks", "Flame off, then curd. Like you said", null, 95],
+  ["priya_greens", "meera_cooks", "Try this one next", "Lemon rice with peanuts", 94],
+  ["meera_cooks", "priya_greens", "Making it tonight. Hostel mess is serving bottle gourd again", null, 40],
+  ["kenji_t", "meera_cooks", "Hello! Could tamarind stand in for kudampuli? I can only find tamarind here", null, 180],
+];

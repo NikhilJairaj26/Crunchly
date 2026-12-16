@@ -41,7 +41,7 @@ export function RecipePost({ recipe, signedIn, priority }: { recipe: Card; signe
             <span className="hidden sm:inline">made it</span>
           </Link>
           <span className="ml-auto flex items-center">
-            <ShareButton title={recipe.title} path={href} compact />
+            <ShareButton title={recipe.title} path={href} compact send={signedIn ? { recipeId: recipe.id } : undefined} />
             <SaveButton recipeId={recipe.id} saved={recipe.savedByMe} signedIn={signedIn} />
           </span>
         </div>

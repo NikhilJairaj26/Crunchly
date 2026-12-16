@@ -14,7 +14,7 @@ export function Bell({ unread: initial, className }: { unread: number; className
   const [open, setOpen] = useState(false);
   const root = useRef<HTMLDivElement>(null);
   const button = useRef<HTMLButtonElement>(null);
-  const unread = useUnread({ notifications: initial }).notifications;
+  const unread = useUnread({ notifications: initial, messages: 0 }).notifications;
 
   useEffect(() => {
     if (!open) return;

@@ -97,10 +97,25 @@ export const profileInput = z.object({
 });
 
 export const reportInput = z.object({
-  targetType: z.enum(["recipe", "comment", "user", "question", "answer"]),
+  targetType: z.enum(["recipe", "comment", "user", "question", "answer", "conversation"]),
   targetId: z.string().min(1).max(64),
   reason: z.string().trim().min(3).max(500),
 });
+
+const ref = z.string().min(1).max(64).nullish();
+
+export const messageInput = z
+  .object({
+    body: z.string().trim().max(2000, "Keep it under 2,000 characters.").nullish(),
+    photoUrl: z.url().nullish(),
+    recipeId: ref,
+    questionId: ref,
+    commentId: ref,
+    replyToId: ref,
+  })
+  .refine((m) => m.body || m.photoUrl || m.recipeId || m.questionId || m.commentId, { message: "Write something first.", path: ["body"] });
+
+export const chatQuery = z.object({ since: z.iso.datetime().optional(), before: z.string().max(200).optional() });
 
 export const cursorQuery = z.object({
   cursor: z.string().max(200).optional(),

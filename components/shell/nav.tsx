@@ -7,12 +7,13 @@ import {
   House,
   MagnifyingGlass,
   ChatsCircle,
+  EnvelopeSimple,
   Plus,
   SignIn,
 } from "@phosphor-icons/react/dist/ssr";
 
 import { buttonClass } from "@/components/ui/button";
-import { usePollUnread } from "@/lib/client/unread";
+import { usePollUnread, useUnread } from "@/lib/client/unread";
 import { cn } from "@/lib/cn";
 import { Logo } from "./logo";
 import { PotIcon } from "./pot-icon";
@@ -22,12 +23,13 @@ import { Bell } from "./bell";
 import { CountBadge } from "./count-badge";
 import { FridgeIcon } from "./fridge-icon";
 
-export type NavViewer = { username: string; name: string; image: string | null; unread: number } | null;
+export type NavViewer = { username: string; name: string; image: string | null; unread: number; messages: number } | null;
 
 type Icon = (p: { size?: number; weight?: "regular" | "fill" }) => React.ReactNode;
 type Item = { href: string; label: string; icon: Icon; match?: (p: string) => boolean; badge?: number };
 
-function items(viewer: NavViewer): Item[] {
+function useItems(viewer: NavViewer): Item[] {
+  const { messages } = useUnread({ notifications: 0, messages: viewer?.messages ?? 0 });
   const base: Item[] = [
     { href: "/", label: "Feed", icon: House as Icon, match: (p) => p === "/" },
     { href: "/fridge", label: "Fridge", icon: FridgeIcon },
@@ -37,6 +39,7 @@ function items(viewer: NavViewer): Item[] {
   if (!viewer) return base;
   return [
     ...base,
+    { href: "/messages", label: "Messages", icon: EnvelopeSimple as Icon, badge: messages },
     { href: "/saved", label: "Recipe box", icon: BookmarkSimple as Icon },
   ];
 }
@@ -47,13 +50,14 @@ function isActive(item: Item, pathname: string) {
 
 export function SideNav({ viewer }: { viewer: NavViewer }) {
   const pathname = usePathname();
+  const list = useItems(viewer);
   return (
     <nav aria-label="Main" className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col px-4 py-6 lg:flex">
       <Link href="/" className="mb-8 px-3" aria-label="CrunchLy home">
         <Logo />
       </Link>
       <ul className="flex flex-col gap-1">
-        {items(viewer).map((item) => {
+        {list.map((item) => {
           const active = isActive(item, pathname);
           const Icon = item.icon;
           return (
@@ -140,7 +144,7 @@ export function DeskBell({ viewer }: { viewer: NavViewer }) {
 
 export function TabBar({ viewer }: { viewer: NavViewer }) {
   const pathname = usePathname();
-  const list = items(viewer);
+  const list = useItems(viewer);
   const tabs = viewer
     ? [list[0], list[1], { href: "/new", label: "New recipe", icon: Plus as Icon } as Item, list[2], list[4]]
     : list;

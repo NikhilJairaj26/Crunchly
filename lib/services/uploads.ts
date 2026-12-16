@@ -4,7 +4,7 @@ import { v2 as cloudinary } from "cloudinary";
 import { ApiError } from "@/lib/api/errors";
 import { env } from "@/lib/env";
 
-export type UploadKind = "cover" | "step" | "avatar";
+export type UploadKind = "cover" | "step" | "avatar" | "message";
 
 /**
  * Returns signed parameters so the browser/app uploads straight to Cloudinary.

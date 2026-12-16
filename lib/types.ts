@@ -103,7 +103,7 @@ export type Profile = UserSummary & {
 
 export type NotificationItem = {
   id: string;
-  type: "like" | "comment" | "reply" | "follow" | "made" | "answer" | "solved" | "save";
+  type: "like" | "comment" | "reply" | "follow" | "made" | "answer" | "solved" | "save" | "message";
   read: boolean;
   createdAt: string;
   actor: UserSummary;
@@ -191,4 +191,46 @@ export type GivenAnswer = {
   isSolution: boolean;
   createdAt: string;
   question: { id: string; title: string; askedBy: string };
+};
+
+export type ChatMessage = {
+  id: string;
+  mine: boolean;
+  body: string | null;
+  photoUrl: string | null;
+  tasted: boolean;
+  deleted: boolean;
+  createdAt: string;
+  recipe: { slug: string; title: string; coverUrl: string | null; totalMinutes: number | null } | null;
+  question: { id: string; title: string; solved: boolean; answerCount: number } | null;
+  /** Someone's note on a recipe, passed on. */
+  note: { body: string; by: string; recipeSlug: string; recipeTitle: string } | null;
+  replyTo: { id: string; mine: boolean; text: string } | null;
+};
+
+export type ChatSummary = {
+  id: string;
+  with: UserSummary;
+  last: { text: string; mine: boolean; createdAt: string };
+  unread: number;
+  muted: boolean;
+  /** From someone the viewer doesn't follow and hasn't answered. */
+  request: boolean;
+};
+
+export type Chat = {
+  /** Null until the first message is sent. */
+  id: string | null;
+  with: UserSummary;
+  messages: ChatMessage[];
+  /** Pass as `before` for older messages. */
+  earlier: string | null;
+  /** When the other cook last read this, once they've accepted the chat. */
+  seenAt: string | null;
+  muted: boolean;
+  request: boolean;
+  /** The viewer wrote first and the other cook hasn't answered yet. */
+  waiting: boolean;
+  /** Pass as `since` to get only what changed. */
+  now: string;
 };

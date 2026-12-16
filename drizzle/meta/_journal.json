@@ -43,6 +43,13 @@
       "when": 1797433906688,
       "tag": "0005_stuck_on_this",
       "breakpoints": true
+    },
+    {
+      "idx": 6,
+      "version": "7",
+      "when": 1797434914831,
+      "tag": "0006_messages",
+      "breakpoints": true
     }
   ]
 }

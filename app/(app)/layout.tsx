@@ -3,6 +3,7 @@ import { Suspense, cache } from "react";
 import { DeskBell, SideNav, TabBar, TopBar, type NavViewer } from "@/components/shell/nav";
 import { MadeBy } from "@/components/shell/made-by";
 import { currentViewer } from "@/lib/session";
+import { unreadChats } from "@/lib/services/messages";
 import { unreadCount } from "@/lib/services/notifications";
 import { db } from "@/lib/db";
 import { user } from "@/lib/db/schema";
@@ -11,11 +12,12 @@ import { eq } from "drizzle-orm";
 const loadNavViewer = cache(async (): Promise<NavViewer> => {
   const viewer = await currentViewer();
   if (!viewer) return null;
-  const [row, unread] = await Promise.all([
+  const [row, unread, messages] = await Promise.all([
     db.query.user.findFirst({ where: eq(user.id, viewer.id), columns: { image: true, username: true, name: true } }),
     unreadCount(viewer.id),
+    unreadChats(viewer.id),
   ]);
-  return { username: row?.username ?? "", name: row?.name ?? viewer.name, image: row?.image ?? null, unread };
+  return { username: row?.username ?? "", name: row?.name ?? viewer.name, image: row?.image ?? null, unread, messages };
 });
 
 async function Navs({ part }: { part: "side" | "top" | "bell" | "tabs" }) {

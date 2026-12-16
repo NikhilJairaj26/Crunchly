@@ -11,8 +11,9 @@ import { account, comment, follow, fridgeItem, like, notification, recipe, save,
 import { createRecipe } from "../lib/services/recipes";
 import { logCook } from "../lib/services/cook-log";
 import type { GearKey } from "../lib/kitchen";
-import { comments, cooked, cooks, extras, fridges, photos, questions, recipes, shelves } from "./seed-data";
+import { chats, comments, cooked, cooks, extras, fridges, photos, questions, recipes, shelves } from "./seed-data";
 import { answerQuestion, askQuestion, markSolved, setHelpful } from "../lib/services/help";
+import { sendMessage } from "../lib/services/messages";
 import { createCollection, setInCollection } from "../lib/services/collections";
 import { explainDbError } from "./db-errors";
 
@@ -145,7 +146,14 @@ async function main() {
     for (const t of titles) await setInCollection(ids.get(cook)!, shelf.id, recipeIds.get(t)!, true);
   }
 
-  // Activity tickets, generated from the likes, follows and comments above.
+  for (const [from, to, text, about, minutesAgo] of chats) {
+    const { id } = await sendMessage(ids.get(from)!, to, { body: text, recipeId: about ? recipeIds.get(about)! : null });
+    const when = new Date(now - minutesAgo * 60_000).toISOString();
+    await db.execute(sql`update message set created_at = ${when}, updated_at = ${when} where id = ${id}`);
+    await db.execute(sql`update conversation set last_message_at = ${when} where id = (select conversation_id from message where id = ${id})`);
+  }
+
+  // Notifications, generated from the likes, follows and comments above.
   await db.execute(sql`
     insert into ${notification} (id, user_id, actor_id, type, recipe_id, dedupe_key, read, created_at)
     select gen_random_uuid()::text, r.author_id, l.user_id, 'like', r.id, 'like:' || l.user_id || ':' || r.id,

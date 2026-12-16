@@ -131,8 +131,9 @@ export const notificationType = pgEnum("notification_type", [
   "answer",
   "solved",
   "save",
+  "message",
 ]);
-export const reportTarget = pgEnum("report_target", ["recipe", "comment", "user", "question", "answer"]);
+export const reportTarget = pgEnum("report_target", ["recipe", "comment", "user", "question", "answer", "conversation"]);
 
 export const recipe = pgTable(
   "recipe",
@@ -455,6 +456,7 @@ export const notification = pgTable(
     cookLogId: text("cook_log_id").references(() => cookLog.id, { onDelete: "cascade" }),
     questionId: text("question_id").references(() => question.id, { onDelete: "cascade" }),
     answerId: text("answer_id").references(() => answer.id, { onDelete: "cascade" }),
+    conversationId: text("conversation_id").references(() => conversation.id, { onDelete: "cascade" }),
     /** Prevents duplicate like/follow notifications when users toggle repeatedly. */
     dedupeKey: text("dedupe_key"),
     read: boolean("read").notNull().default(false),
@@ -464,6 +466,62 @@ export const notification = pgTable(
     index("notification_user_idx").on(t.userId, t.createdAt),
     uniqueIndex("notification_dedupe_idx").on(t.dedupeKey),
   ],
+);
+
+/** A chat between two cooks. */
+export const conversation = pgTable("conversation", {
+  id: id(),
+  /** Both user ids, sorted and joined, so two people only ever have one chat. */
+  pairKey: text("pair_key").notNull().unique(),
+  startedBy: text("started_by")
+    .notNull()
+    .references(() => user.id, { onDelete: "cascade" }),
+  /** Null while it waits in the other cook's Requests. */
+  acceptedAt: timestamp("accepted_at", { withTimezone: true }),
+  lastMessageAt: timestamp("last_message_at", { withTimezone: true }).notNull().defaultNow(),
+  createdAt: createdAt(),
+});
+
+export const conversationMember = pgTable(
+  "conversation_member",
+  {
+    conversationId: text("conversation_id")
+      .notNull()
+      .references(() => conversation.id, { onDelete: "cascade" }),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    lastReadAt: timestamp("last_read_at", { withTimezone: true }),
+    muted: boolean("muted").notNull().default(false),
+  },
+  (t) => [primaryKey({ columns: [t.conversationId, t.userId] }), index("conversation_member_user_idx").on(t.userId)],
+);
+
+export const message = pgTable(
+  "message",
+  {
+    id: id(),
+    conversationId: text("conversation_id")
+      .notNull()
+      .references(() => conversation.id, { onDelete: "cascade" }),
+    senderId: text("sender_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    body: text("body"),
+    photoUrl: text("photo_url"),
+    recipeId: text("recipe_id").references(() => recipe.id, { onDelete: "set null" }),
+    questionId: text("question_id").references(() => question.id, { onDelete: "set null" }),
+    /** A note from a recipe, passed on. */
+    commentId: text("comment_id").references(() => comment.id, { onDelete: "set null" }),
+    replyToId: text("reply_to_id"),
+    /** The other cook tapped the spoon on it. */
+    tasted: boolean("tasted").notNull().default(false),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    createdAt: createdAt(),
+    /** Moves on when a message is tasted or deleted, so open chats can ask what changed since. */
+    updatedAt: timestamp("updated_at", { withTimezone: true }).notNull().defaultNow(),
+  },
+  (t) => [index("message_conversation_idx").on(t.conversationId, t.createdAt), index("message_updated_idx").on(t.conversationId, t.updatedAt)],
 );
 
 /** Fixed-window counters for the app's own API rate limiting. */

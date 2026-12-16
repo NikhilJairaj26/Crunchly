@@ -37,7 +37,7 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
 }
 
 /** Upload an image straight to Cloudinary using a server-signed request. */
-export async function uploadImage(file: File, kind: "cover" | "step" | "avatar"): Promise<string> {
+export async function uploadImage(file: File, kind: "cover" | "step" | "avatar" | "message"): Promise<string> {
   const signed = await api<{ url: string; fields: Record<string, string>; maxBytes: number }>("/uploads/sign", {
     method: "POST",
     json: { kind },

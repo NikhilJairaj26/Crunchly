@@ -14,6 +14,7 @@ import { GROUP_KEYS, NOTIFICATION_GROUPS, stackNotifications, whatHappened, whoD
 import { cn } from "@/lib/cn";
 
 function hrefFor({ type, latest: n }: NotificationStack) {
+  if (type === "message") return `/messages/${n.actor.username}`;
   if (n.question) return `/help/${n.question.id}`;
   if (type === "follow" || !n.recipe) return `/u/${n.actor.username}`;
   return `/r/${n.recipe.slug}${type === "like" || type === "save" ? "" : "#comments"}`;
@@ -23,6 +24,7 @@ const EMPTY: Record<NotificationGroup | "all", [string, string]> = {
   all: ["All quiet", "When someone tastes your food or leaves a note, you'll hear about it here."],
   recipes: ["Nobody's been at your food yet", "Tastes, saves and notes on your recipes turn up here."],
   help: ["No answers yet", "Ask something in Kitchen help and the replies land here."],
+  messages: ["No new messages", "When a cook writes to you, it shows up here."],
   people: ["No new faces", "You'll see it here when someone follows you."],
 };
 
@@ -34,7 +36,7 @@ export function NotificationFeed({ initial, unread: initialUnread, panel, onNavi
   const [data, setData] = useState<Data | null>(initial ?? null);
   const [failed, setFailed] = useState(false);
   const [loadingMore, setLoadingMore] = useState(false);
-  const unread = useUnread({ notifications: initialUnread }).notifications;
+  const unread = useUnread({ notifications: initialUnread, messages: 0 }).notifications;
   const request = useRef(0);
 
   async function load(next: NotificationGroup | "all", cursor?: string) {

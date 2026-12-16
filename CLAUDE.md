@@ -51,6 +51,8 @@ Tests run on the embedded database with `TEST_DATABASE_URL="pglite:./.data/test"
 - `app/(app)/` main pages: feed `/`, `/fridge`, `/help` (Kitchen help), `/help/[id]`, `/search`, `/activity` (notifications, also in the bell),
   `/saved` (Recipe box, `?shelf=cooked|<id>`), `/u/[username]`, `/r/[slug]` (recipe, with cook mode),
   `/settings`, `/profile/edit`, `/new`
+- `app/(app)/messages` one-to-one chats, addressed by the other cook's username (`/messages/[username]`). Open chats poll
+  `GET /api/v1/messages/[username]?since=` every 3s (12s once quiet); rules live in `lib/services/messages.ts`
 - `app/(focus)/welcome` onboarding (kitchen gear + diet)
 - `app/api/` route handlers; they call `lib/services/*` and validate with `lib/validation.ts` (zod)
 - `lib/services/`: recipes (feed + filters, tonight picker, leftovers), fridge, scan, ai-recipe, cook-log,

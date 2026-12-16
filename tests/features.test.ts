@@ -10,9 +10,10 @@ import { addComment, deleteComment, listComments } from "@/lib/services/comments
 import { latestMade, listCooksBy, listMadeBy, logCook } from "@/lib/services/cook-log";
 import { matchFridge, setFridge, getFridge } from "@/lib/services/fridge";
 import { answersBy, answerQuestion, askQuestion, listQuestions, markSolved, setStuck } from "@/lib/services/help";
+import { deleteMessage, getChat, listChats, muteChat, peopleToSendTo, readChat, sendMessage, tasteMessage, unreadChats } from "@/lib/services/messages";
 import { listNotifications, markRead, unreadCount } from "@/lib/services/notifications";
 import { createRecipe, getRecipeBySlug, leftoverIdeas, listFeed, pickTonight, setLike, setSave, timeFilter } from "@/lib/services/recipes";
-import { getKitchen, getProfile, setBlock, setFollow, updateKitchen } from "@/lib/services/users";
+import { createReport, getKitchen, getProfile, setBlock, setFollow, updateKitchen } from "@/lib/services/users";
 import { fitsDiet, fitsKitchen } from "@/lib/kitchen";
 import { COVERS, dishColour } from "@/lib/covers";
 import { bigTime } from "@/lib/format";
@@ -386,5 +387,87 @@ describe("profile", () => {
     expect((await listQuestions({ viewerId: null, authorId: eater, limit: 5 })).items).toHaveLength(0);
     await setBlock("cook", eater, true);
     expect(await answersBy(eater, eater)).toHaveLength(0);
+  });
+});
+
+describe("messages", () => {
+  const bell = async (id: string) => (await listNotifications({ viewerId: id, group: "messages", limit: 10 })).items;
+
+  it("waits in Requests until the other cook answers, without ringing the bell", async () => {
+    await sendMessage(eater, "cook", { body: "Hello" });
+    expect(await listChats(cook)).toMatchObject([{ request: true, unread: 1, last: { text: "Hello", mine: false } }]);
+    expect(await bell(cook)).toHaveLength(0);
+    await readChat(cook, "eater");
+    expect(await getChat(eater, "cook")).toMatchObject({ waiting: true, seenAt: null });
+
+    await sendMessage(cook, "eater", { body: "Hi!" });
+    expect((await listChats(cook))[0].request).toBe(false);
+    const chat = await getChat(eater, "cook");
+    expect(chat.waiting).toBe(false);
+    expect(chat.seenAt).not.toBeNull();
+    expect(await bell(eater)).toHaveLength(1);
+  });
+
+  it("goes straight through to someone who follows you, as one line in the bell", async () => {
+    await setFollow("eater", cook, true);
+    await sendMessage(eater, "cook", { body: "One" });
+    await sendMessage(eater, "cook", { body: "Two" });
+    expect((await listChats(cook))[0]).toMatchObject({ request: false, unread: 2 });
+    expect(await bell(cook)).toHaveLength(1);
+    expect(await unreadChats(cook)).toBe(1);
+    await readChat(cook, "eater");
+    expect(await unreadChats(cook)).toBe(0);
+    expect((await bell(cook))[0].read).toBe(true);
+    await muteChat(cook, "eater", true);
+    await sendMessage(eater, "cook", { body: "Three" });
+    expect(await unreadChats(cook)).toBe(0);
+    expect((await bell(cook))[0].read).toBe(true);
+  });
+
+  it("stops both ways when either cook blocks the other", async () => {
+    await sendMessage(eater, "cook", { body: "Hello" });
+    const { messages } = await getChat(cook, "eater");
+    await setBlock("eater", cook, true);
+    await expect(sendMessage(eater, "cook", { body: "Hey" })).rejects.toThrow(ApiError);
+    await expect(sendMessage(cook, "eater", { body: "Hey" })).rejects.toThrow(ApiError);
+    await expect(tasteMessage(cook, messages[0].id, true)).rejects.toThrow(ApiError);
+    expect(await listChats(eater)).toHaveLength(0);
+    expect(await unreadChats(cook)).toBe(0);
+    expect(await peopleToSendTo(eater)).toHaveLength(0);
+  });
+
+  it("shares a recipe, quotes, tastes and deletes, and only tells members", async () => {
+    const { id: recipeId } = await createRecipe(cook, recipe({ title: "Dal", prepMinutes: 5, cookMinutes: 20 }));
+    const draft = await createRecipe(cook, recipe({ title: "Secret", status: "draft" }));
+    await expect(sendMessage(cook, "eater", { recipeId: draft.id })).rejects.toThrow(ApiError);
+    const { id } = await sendMessage(cook, "eater", { recipeId });
+    const { id: reply } = await sendMessage(eater, "cook", { body: "Nice", replyToId: id });
+    await expect(tasteMessage(cook, id, true)).rejects.toThrow(ApiError);
+    await tasteMessage(eater, id, true);
+    const before = await getChat(eater, "cook");
+    expect(before.messages[0]).toMatchObject({ mine: false, tasted: true, recipe: { title: "Dal", totalMinutes: 25 } });
+    expect(before.messages[1]).toMatchObject({ mine: true, replyTo: { id, mine: false } });
+
+    await expect(deleteMessage(cook, reply)).rejects.toThrow(ApiError);
+    await deleteMessage(eater, reply);
+    const changed = await getChat(cook, "eater", { since: before.now });
+    expect(changed.messages.find((m) => m.id === reply)).toMatchObject({ deleted: true, body: null });
+
+    const stranger = await makeUser("stranger");
+    expect((await getChat(stranger, "cook")).messages).toHaveLength(0);
+    await expect(tasteMessage(stranger, id, true)).rejects.toThrow(ApiError);
+    await expect(deleteMessage(stranger, id)).rejects.toThrow(ApiError);
+    await expect(createReport(stranger, { targetType: "conversation", targetId: before.id!, reason: "nosy" })).rejects.toThrow(ApiError);
+    await createReport(eater, { targetType: "conversation", targetId: before.id!, reason: "rude" });
+  });
+
+  it("pages back through a long chat", async () => {
+    for (let i = 0; i < 45; i++) await sendMessage(eater, "cook", { body: `n${i}` });
+    const latest = await getChat(cook, "eater");
+    expect(latest.messages).toHaveLength(40);
+    expect(latest.messages.at(-1)?.body).toBe("n44");
+    const older = await getChat(cook, "eater", { before: latest.earlier! });
+    expect(older.messages.map((m) => m.body)).toEqual(["n0", "n1", "n2", "n3", "n4"]);
+    expect(older.earlier).toBeNull();
   });
 });

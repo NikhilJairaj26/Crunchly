@@ -10,6 +10,7 @@ export type Limit = { name: string; max: number; windowSeconds: number };
 export const limits = {
   write: { name: "write", max: 60, windowSeconds: 60 },
   comment: { name: "comment", max: 10, windowSeconds: 60 },
+  message: { name: "message", max: 30, windowSeconds: 60 },
   reaction: { name: "reaction", max: 120, windowSeconds: 60 },
   upload: { name: "upload", max: 30, windowSeconds: 60 * 10 },
   report: { name: "report", max: 10, windowSeconds: 60 * 60 },

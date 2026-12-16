@@ -5,6 +5,7 @@ import { ArrowLeft, CheckCircle, ForkKnife } from "@phosphor-icons/react/dist/ss
 
 import { Answers } from "@/components/help/answers";
 import { StuckButton } from "@/components/help/stuck-button";
+import { ShareButton } from "@/components/recipe/share-button";
 import { Avatar } from "@/components/ui/avatar";
 import { ReportButton } from "@/components/user/report-button";
 import { whenInWords } from "@/lib/format";
@@ -69,6 +70,7 @@ export default async function QuestionPage({ params }: Props) {
             <span className="rounded-xl bg-wash">
               <StuckButton questionId={q.id} count={q.stuckCount} stuck={q.stuckByMe} mine={q.isMine} signedIn={Boolean(viewer)} />
             </span>
+            <ShareButton title={q.title} path={`/help/${q.id}`} compact send={viewer ? { questionId: q.id } : undefined} />
             {!q.isMine ? <ReportButton targetType="question" targetId={q.id} signedIn={Boolean(viewer)} label="" /> : null}
           </span>
         </div>

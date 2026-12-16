@@ -14,7 +14,7 @@ import { api } from "@/lib/api";
 import { useSession } from "@/lib/auth";
 import { fonts, useTheme } from "@/lib/theme";
 
-const LABEL = { like: "Tasted", save: "Saved", comment: "Note", reply: "Reply", follow: "New regular", made: "Cooked it", answer: "Answer", solved: "It worked" } as const;
+const LABEL = { like: "Tasted", save: "Saved", message: "Message", comment: "Note", reply: "Reply", follow: "New regular", made: "Cooked it", answer: "Answer", solved: "It worked" } as const;
 
 function describe(n: NotificationItem) {
   if (n.type === "follow") return "follows your kitchen now";
@@ -22,6 +22,7 @@ function describe(n: NotificationItem) {
   if (n.type === "reply") return `replied to you on ${n.recipe?.title ?? "a recipe"}`;
   if (n.type === "made") return `cooked your ${n.recipe?.title ?? "recipe"}`;
   if (n.type === "save") return `saved your ${n.recipe?.title ?? "recipe"}`;
+  if (n.type === "message") return "sent you a message";
   if (n.type === "answer") return `answered "${n.question?.title ?? "your question"}"`;
   if (n.type === "solved") return `marked your answer as what worked`;
   return `left a note on ${n.recipe?.title ?? "your recipe"}`;
