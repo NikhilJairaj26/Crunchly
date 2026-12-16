@@ -4,7 +4,7 @@ import { and, desc, eq, isNull, lt, not, or, sql, type SQL } from "drizzle-orm";
 import { db, rows } from "@/lib/db";
 import { answer, answerVote, notification, question, questionStuck, recipe, user } from "@/lib/db/schema";
 import { badRequest, forbidden, notFound } from "@/lib/api/errors";
-import type { Answer, Page, QuestionDetail, QuestionSummary } from "@/lib/types";
+import type { Answer, GivenAnswer, Page, QuestionDetail, QuestionSummary } from "@/lib/types";
 import { assertOwnImage, blockedBetween, decodeCursor, encodeCursor } from "./shared";
 
 const LIVE = isNull(question.deletedAt);
@@ -82,6 +82,7 @@ export async function listQuestions(opts: {
   filter?: HelpFilter;
   tag?: string;
   recipeId?: string;
+  authorId?: string;
   q?: string;
   cursor?: string;
   limit: number;
@@ -96,6 +97,7 @@ export async function listQuestions(opts: {
   if (opts.filter === "solved") where.push(sql`${question.solvedAnswerId} is not null`);
   if (opts.tag) where.push(sql`${opts.tag} = any(${question.tags})`);
   if (opts.recipeId) where.push(eq(question.recipeId, opts.recipeId));
+  if (opts.authorId) where.push(eq(question.authorId, opts.authorId));
   if (opts.q) {
     const like = `%${opts.q.replace(/[%_\\]/g, (m) => `\\${m}`)}%`;
     where.push(or(sql`${question.title} ilike ${like}`, sql`${question.body} ilike ${like}`));
@@ -116,6 +118,35 @@ export async function listQuestions(opts: {
     items: items.map(toSummary),
     nextCursor: rows.length > opts.limit && last ? encodeCursor(last.lastActivityAt, last.id) : null,
   };
+}
+
+/** What one cook has answered, newest first, for their profile. */
+export async function answersBy(userId: string, viewerId: string | null, limit = 20): Promise<GivenAnswer[]> {
+  const rows = await db
+    .select({
+      id: answer.id,
+      body: answer.body,
+      helpfulCount: answer.helpfulCount,
+      isSolution: sql<boolean>`coalesce(${question.solvedAnswerId} = ${answer.id}, false)`,
+      createdAt: answer.createdAt,
+      questionId: question.id,
+      title: question.title,
+      askedBy: user.name,
+    })
+    .from(answer)
+    .innerJoin(question, eq(question.id, answer.questionId))
+    .innerJoin(user, eq(user.id, question.authorId))
+    .where(and(eq(answer.authorId, userId), isNull(answer.deletedAt), LIVE, not(blockedBetween(viewerId, question.authorId))))
+    .orderBy(desc(answer.createdAt))
+    .limit(limit);
+  return rows.map((r) => ({
+    id: r.id,
+    body: r.body,
+    helpfulCount: r.helpfulCount,
+    isSolution: r.isSolution,
+    createdAt: r.createdAt.toISOString(),
+    question: { id: r.questionId, title: r.title, askedBy: r.askedBy },
+  }));
 }
 
 export async function getQuestion(id: string, viewerId: string | null): Promise<QuestionDetail | null> {

@@ -1,8 +1,8 @@
 import "server-only";
-import { and, count, desc, eq, exists, ilike, lt, not, or, sql } from "drizzle-orm";
+import { and, count, desc, eq, exists, ilike, isNull, lt, ne, not, or, sql } from "drizzle-orm";
 
 import { db, rows } from "@/lib/db";
-import { block, cookLog, follow, notification, recipe, report, user } from "@/lib/db/schema";
+import { answer, block, cookLog, follow, notification, question, recipe, report, user } from "@/lib/db/schema";
 import { badRequest, notFound } from "@/lib/api/errors";
 import type { Kitchen, Page, Profile, UserSummary } from "@/lib/types";
 import { assertOwnImage, blockedBetween, decodeCursor, encodeCursor } from "./shared";
@@ -24,7 +24,7 @@ export async function getProfile(username: string, viewerId: string | null): Pro
   const isMe = viewerId === u.id;
   const weekAgo = new Date(Date.now() - 6 * 24 * 3600 * 1000);
   weekAgo.setUTCHours(0, 0, 0, 0);
-  const [[recipes], [followers], [following], relation, [made], days] = await Promise.all([
+  const [[recipes], [followers], [following], relation, [made], [helped], days] = await Promise.all([
     db
       .select({ n: count() })
       .from(recipe)
@@ -40,6 +40,11 @@ export async function getProfile(username: string, viewerId: string | null): Pro
             exists(select 1 from ${block} where blocker_id = ${u.id} and blocked_id = ${viewerId}) as blocked_me`)
       : Promise.resolve([]),
     db.select({ n: count() }).from(cookLog).where(eq(cookLog.userId, u.id)),
+    db
+      .select({ n: count() })
+      .from(question)
+      .innerJoin(answer, eq(answer.id, question.solvedAnswerId))
+      .where(and(eq(answer.authorId, u.id), ne(question.authorId, u.id), isNull(answer.deletedAt), isNull(question.deletedAt))),
     rows<{ day: string }>(sql`
       select distinct to_char(${cookLog.createdAt} at time zone 'Asia/Kolkata', 'YYYY-MM-DD') as day
       from ${cookLog} where ${cookLog.userId} = ${u.id} and ${cookLog.createdAt} >= ${weekAgo.toISOString()}`),
@@ -63,6 +68,7 @@ export async function getProfile(username: string, viewerId: string | null): Pro
     followsMe: Boolean(rel?.follows_me),
     isBlocked: Boolean(rel?.i_blocked),
     madeCount: made.n,
+    helpedCount: helped.n,
     cookedDays: days.map((d) => d.day).sort(),
     kitchenGear: u.kitchenGear,
   };

@@ -106,7 +106,7 @@ export async function listCooksBy(userId: string, viewerId: string | null, limit
     .innerJoin(user, eq(user.id, cookLog.userId))
     .innerJoin(recipe, eq(recipe.id, cookLog.recipeId))
     .leftJoin(comment, eq(comment.cookLogId, cookLog.id))
-    .where(and(eq(cookLog.userId, userId), eq(recipe.status, "published")))
+    .where(and(eq(cookLog.userId, userId), eq(recipe.status, "published"), not(blockedBetween(viewerId, recipe.authorId))))
     .orderBy(desc(cookLog.createdAt))
     .limit(limit);
   return rows.map((r) => toLog(r as Row, viewerId));

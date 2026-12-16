@@ -9,7 +9,7 @@ import { draftSchema } from "@/lib/services/ai-recipe";
 import { addComment, deleteComment, listComments } from "@/lib/services/comments";
 import { latestMade, listCooksBy, listMadeBy, logCook } from "@/lib/services/cook-log";
 import { matchFridge, setFridge, getFridge } from "@/lib/services/fridge";
-import { answerQuestion, askQuestion, listQuestions, markSolved, setStuck } from "@/lib/services/help";
+import { answersBy, answerQuestion, askQuestion, listQuestions, markSolved, setStuck } from "@/lib/services/help";
 import { listNotifications, markRead, unreadCount } from "@/lib/services/notifications";
 import { createRecipe, getRecipeBySlug, leftoverIdeas, listFeed, pickTonight, setLike, setSave, timeFilter } from "@/lib/services/recipes";
 import { getKitchen, getProfile, setBlock, setFollow, updateKitchen } from "@/lib/services/users";
@@ -370,5 +370,21 @@ describe("the packets", () => {
     const titles = async (t: string) => (await listFeed({ viewerId: null, tab: "explore", limit: 9, filters: timeFilter(t) })).items.map((r) => r.title);
     expect(await titles("15")).toEqual(["Quick eggs"]);
     expect(await titles("slow")).toEqual(["Slow biryani"]);
+  });
+});
+
+describe("profile", () => {
+  it("counts help only when it worked for someone else", async () => {
+    const { id } = await askQuestion(cook, { title: "Rice keeps sticking, help?", tags: [] });
+    const { id: own } = await answerQuestion(cook, id, { body: "Worked it out myself." });
+    await markSolved(cook, id, own);
+    expect((await getProfile("cook", null))?.helpedCount).toBe(0);
+    const { id: theirs } = await answerQuestion(eater, id, { body: "Rest it ten minutes." });
+    await markSolved(cook, id, theirs);
+    expect((await getProfile("eater", null))?.helpedCount).toBe(1);
+    expect(await answersBy(eater, null)).toMatchObject([{ isSolution: true, question: { id, askedBy: "cook" } }]);
+    expect((await listQuestions({ viewerId: null, authorId: eater, limit: 5 })).items).toHaveLength(0);
+    await setBlock("cook", eater, true);
+    expect(await answersBy(eater, eater)).toHaveLength(0);
   });
 });

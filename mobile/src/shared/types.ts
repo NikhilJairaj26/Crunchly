@@ -94,6 +94,8 @@ export type Profile = UserSummary & {
   isBlocked: boolean;
   /** Recipes this cook has made from others ("I made this"). */
   madeCount: number;
+  /** Answers of theirs that worked for somebody else. */
+  helpedCount: number;
   /** ISO dates (YYYY-MM-DD) in the last 7 days on which this cook logged a cook. */
   cookedDays: string[];
   kitchenGear: string[];
@@ -179,4 +181,14 @@ export type Page<T> = { items: T[]; nextCursor: string | null };
 
 export type ApiErrorBody = {
   error: { code: string; message: string; fields?: Record<string, string> };
+};
+
+/** An answer as it shows on its author's profile. */
+export type GivenAnswer = {
+  id: string;
+  body: string;
+  helpfulCount: number;
+  isSolution: boolean;
+  createdAt: string;
+  question: { id: string; title: string; askedBy: string };
 };
