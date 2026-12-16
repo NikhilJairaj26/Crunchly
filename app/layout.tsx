@@ -11,6 +11,15 @@ const bricolage = localFont({
   display: "swap",
 });
 
+const kalam = localFont({
+  src: [
+    { path: "./fonts/kalam-400.woff2", weight: "400" },
+    { path: "./fonts/kalam-700.woff2", weight: "700" },
+  ],
+  variable: "--font-kalam",
+  display: "swap",
+});
+
 const appUrl = process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000";
 
 export const metadata: Metadata = {
@@ -31,7 +40,7 @@ export const viewport: Viewport = {
 
 export default function RootLayout({ children }: { children: React.ReactNode }) {
   return (
-    <html lang="en" className={bricolage.variable}>
+    <html lang="en" className={`${bricolage.variable} ${kalam.variable}`}>
       <body className="min-h-dvh">
         {children}
         <Toaster

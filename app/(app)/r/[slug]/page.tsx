@@ -10,7 +10,7 @@ import { buttonClass } from "@/components/ui/button";
 import { Skeleton } from "@/components/ui/skeleton";
 import { RecipeCover } from "@/components/recipe/cover";
 import { Ingredients } from "@/components/recipe/ingredients";
-import { LikeButton, SaveButton } from "@/components/recipe/reactions";
+import { CardStamp, LikeButton, LikeProvider, SaveButton } from "@/components/recipe/reactions";
 import { Comments } from "@/components/recipe/comments";
 import { OwnerActions } from "@/components/recipe/owner-actions";
 import { ShareButton } from "@/components/recipe/share-button";
@@ -80,24 +80,32 @@ async function Recipe({ params }: Props) {
   const cook = formatMinutes(recipe.cookMinutes);
 
   return (
+    <LikeProvider recipeId={recipe.id} liked={recipe.likedByMe} count={recipe.likeCount} signedIn={signedIn}>
     <article className="max-w-6xl">
       <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
         {/* Left: the dish */}
         <div className="lg:sticky lg:top-10 lg:self-start">
-          <RecipeCover
-            slug={recipe.slug}
-            title={recipe.title}
-            coverUrl={recipe.coverUrl}
-            cuisine={recipe.cuisine}
-            large
-            priority
-            sizes="(min-width: 1024px) 40vw, 100vw"
-            className="aspect-[3/2] rounded-[var(--radius-card)] sm:aspect-[5/4] lg:aspect-[4/5]"
-          />
+          <div className="index-card relative p-2.5" style={{ "--tilt": "-1deg" } as React.CSSProperties}>
+            {recipe.cuisine ? (
+              <span className="tape font-hand absolute -top-3.5 left-8 z-20 px-5 pt-1 pb-0.5 text-lg leading-none text-ink -rotate-2">
+                {recipe.cuisine}
+              </span>
+            ) : null}
+            <RecipeCover
+              slug={recipe.slug}
+              title={recipe.title}
+              coverUrl={recipe.coverUrl}
+              large
+              priority
+              sizes="(min-width: 1024px) 40vw, 100vw"
+              className="aspect-[3/2] rounded-[3px] sm:aspect-[5/4] lg:aspect-[4/5]"
+            />
+            <CardStamp className="right-6 bottom-8 w-36" />
+          </div>
           {recipe.status === "published" ? (
             <div className="mt-3 flex items-center justify-between">
               <div className="-ml-3 flex items-center">
-                <LikeButton recipeId={recipe.id} liked={recipe.likedByMe} count={recipe.likeCount} signedIn={signedIn} />
+                <LikeButton />
                 <SaveButton recipeId={recipe.id} saved={recipe.savedByMe} signedIn={signedIn} withLabel />
                 <ShareButton title={recipe.title} path={`/r/${recipe.slug}`} />
               </div>
@@ -195,5 +203,6 @@ async function Recipe({ params }: Props) {
         </div>
       </div>
     </article>
+    </LikeProvider>
   );
 }

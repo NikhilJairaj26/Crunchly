@@ -51,7 +51,7 @@ export function RecipeGrid({ initial, source, signedIn }: Props) {
 
   return (
     <>
-      <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-6 md:grid-cols-3 2xl:grid-cols-4">
+      <div className="grid grid-cols-2 gap-x-5 gap-y-10 sm:gap-x-7 md:grid-cols-3 2xl:grid-cols-4">
         {items.map((recipe, i) => (
           <RecipeCard key={recipe.id} recipe={recipe} signedIn={signedIn} priority={i < 3} />
         ))}
@@ -70,7 +70,7 @@ export function RecipeGrid({ initial, source, signedIn }: Props) {
 
 export function GridSkeleton({ count = 6 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-6 md:grid-cols-3 2xl:grid-cols-4" aria-label="Loading recipes">
+    <div className="grid grid-cols-2 gap-x-5 gap-y-10 sm:gap-x-7 md:grid-cols-3 2xl:grid-cols-4" aria-label="Loading recipes">
       {Array.from({ length: count }, (_, i) => (
         <div key={i}>
           <div className="aspect-[4/5] animate-pulse rounded-[var(--radius-card)] bg-wash" />

@@ -100,7 +100,7 @@ async function Results({ searchParams }: Props) {
       {recipes.length ? (
         <section>
           <h2 className="display mb-4 text-2xl">Recipes</h2>
-          <div className="grid grid-cols-2 gap-x-4 gap-y-9 sm:gap-x-6 md:grid-cols-3 2xl:grid-cols-4">
+          <div className="grid grid-cols-2 gap-x-5 gap-y-10 sm:gap-x-7 md:grid-cols-3 2xl:grid-cols-4">
             {recipes.map((r) => (
               <RecipeCard key={r.id} recipe={r} signedIn={signedIn} />
             ))}
