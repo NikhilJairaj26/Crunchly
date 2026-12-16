@@ -32,7 +32,7 @@ Positioning: **learn to cook with help from other home cooks**. People cooking o
 npm install
 npm run db:migrate      # apply drizzle/ migrations (also backfills ingredient.item)
 npm run db:seed         # demo cooks, recipes, fridges, Kitchen help questions, shelves
-npm run dev
+npm run dev             # or npm run dev:wasm where Windows blocks native SWC
 npx tsc --noEmit && npx eslint .
 npx vitest run          # tests/ — needs a Postgres DATABASE_URL or pglite
 npx drizzle-kit generate   # after editing lib/db/schema.ts
@@ -42,9 +42,9 @@ cd mobile && node scripts/sync-shared.mjs && npx tsc --noEmit
 Demo login (local, after seeding): `meera_cooks@demo.crunchly.app` / `crunchly-demo`.
 The live DB has NOT been seeded.
 
-Windows note: on Nikhil's home PC, Smart App Control / Application Control blocks Next's native SWC
-binary (`@next/swc-win32-x64-msvc`), so `npm run dev` fails there. Editing, typechecking and pushing still work;
-the live site builds on Cloudflare.
+Windows note: on Nikhil's home PC, Application Control blocks Next's native SWC binary, so `npm run dev` fails there.
+`npm run dev:wasm` (webpack + the WebAssembly compiler, see `scripts/dev-wasm.mjs`) works. Cloudflare builds with Turbopack as usual.
+Tests run on the embedded database with `TEST_DATABASE_URL="pglite:./.data/test" npx vitest run`.
 
 ## Layout
 

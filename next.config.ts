@@ -31,6 +31,11 @@ const nextConfig: NextConfig = {
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },
+  // Only for `npm run dev:wasm` (next dev --webpack), where native SWC is blocked. Builds use Turbopack.
+  webpack(config) {
+    config.module.rules.push({ test: /globals\.css$/, enforce: "pre", use: ["@tailwindcss/turbopack"] });
+    return config;
+  },
   turbopack: {
     rules: {
       "*.css": {
