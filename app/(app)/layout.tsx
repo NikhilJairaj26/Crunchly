@@ -1,0 +1,50 @@
+import { Suspense, cache } from "react";
+
+import { SideNav, TabBar, TopBar, type NavViewer } from "@/components/shell/nav";
+import { MadeBy } from "@/components/shell/made-by";
+import { currentViewer } from "@/lib/session";
+import { unreadCount } from "@/lib/services/notifications";
+import { db } from "@/lib/db";
+import { user } from "@/lib/db/schema";
+import { eq } from "drizzle-orm";
+
+const loadNavViewer = cache(async (): Promise<NavViewer> => {
+  const viewer = await currentViewer();
+  if (!viewer) return null;
+  const [row, unread] = await Promise.all([
+    db.query.user.findFirst({ where: eq(user.id, viewer.id), columns: { image: true, username: true, name: true } }),
+    unreadCount(viewer.id),
+  ]);
+  return { username: row?.username ?? "", name: row?.name ?? viewer.name, image: row?.image ?? null, unread };
+});
+
+async function Navs({ part }: { part: "side" | "top" | "tabs" }) {
+  const viewer = await loadNavViewer();
+  if (part === "side") return <SideNav viewer={viewer} />;
+  if (part === "top") return <TopBar viewer={viewer} />;
+  return <TabBar viewer={viewer} />;
+}
+
+export default function AppLayout({ children }: { children: React.ReactNode }) {
+  return (
+    <div className="mx-auto flex max-w-[1440px]">
+      <Suspense fallback={<div className="hidden w-60 shrink-0 border-r border-line lg:block" />}>
+        <Navs part="side" />
+      </Suspense>
+      <div className="min-w-0 flex-1">
+        <Suspense fallback={<div className="h-14 border-b border-line lg:hidden" />}>
+          <Navs part="top" />
+        </Suspense>
+        <main id="main" className="px-4 pt-6 pb-10 sm:px-6 lg:px-10 lg:pt-10 lg:pb-16">
+          {children}
+        </main>
+        <footer className="px-4 pb-28 sm:px-6 lg:hidden">
+          <MadeBy />
+        </footer>
+      </div>
+      <Suspense fallback={null}>
+        <Navs part="tabs" />
+      </Suspense>
+    </div>
+  );
+}

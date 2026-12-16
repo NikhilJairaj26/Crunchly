@@ -1,0 +1,169 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+:root {
+  --paper: #ffffff;
+  --wash: #f3f4ef;
+  --wash-2: #e8ebe3;
+  --ink: #17231a;
+  --ink-2: #4b5a4f;
+  --ink-3: #7b887e;
+  --line: #dde2d8;
+  --basil: #2e6a3f;
+  --basil-ink: #ffffff;
+  --saffron: #f4b73a;
+  --beet: #9b2f4f;
+  --focus: #2e6a3f;
+
+  color-scheme: light;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not(.light) {
+    --paper: #111611;
+    --wash: #1a211b;
+    --wash-2: #232c24;
+    --ink: #edf1eb;
+    --ink-2: #b6c0b7;
+    --ink-3: #829084;
+    --line: #2b352c;
+    --basil: #7cc28d;
+    --basil-ink: #0e1a11;
+    --saffron: #f6c457;
+    --beet: #e07a98;
+    --focus: #7cc28d;
+    color-scheme: dark;
+  }
+}
+
+@theme inline {
+  --color-paper: var(--paper);
+  --color-wash: var(--wash);
+  --color-wash-2: var(--wash-2);
+  --color-ink: var(--ink);
+  --color-ink-2: var(--ink-2);
+  --color-ink-3: var(--ink-3);
+  --color-line: var(--line);
+  --color-basil: var(--basil);
+  --color-basil-ink: var(--basil-ink);
+  --color-saffron: var(--saffron);
+  --color-beet: var(--beet);
+
+  --font-sans: var(--font-bricolage), ui-sans-serif, system-ui, sans-serif;
+
+  /* Type scale: modular, ratio ~1.25 */
+  --text-xs: 0.75rem;
+  --text-xs--line-height: 1.1rem;
+  --text-sm: 0.875rem;
+  --text-sm--line-height: 1.35rem;
+  --text-base: 1rem;
+  --text-base--line-height: 1.6rem;
+  --text-lg: 1.1875rem;
+  --text-lg--line-height: 1.75rem;
+  --text-xl: 1.5rem;
+  --text-xl--line-height: 1.9rem;
+  --text-2xl: 2rem;
+  --text-2xl--line-height: 2.2rem;
+  --text-3xl: 2.75rem;
+  --text-3xl--line-height: 2.85rem;
+  --text-4xl: 3.75rem;
+  --text-4xl--line-height: 3.6rem;
+
+  --radius-card: 1.375rem;
+  --radius-field: 0.75rem;
+}
+
+@layer base {
+  html {
+    -webkit-text-size-adjust: 100%;
+    text-rendering: optimizeLegibility;
+  }
+
+  body {
+    background: var(--paper);
+    color: var(--ink);
+    font-family: var(--font-sans);
+    font-optical-sizing: auto;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  /* Display type uses the narrow width axis for a denser, recipe-card voice. */
+  .display {
+    font-stretch: 82%;
+    font-weight: 700;
+    letter-spacing: -0.025em;
+    font-variation-settings: "opsz" 96;
+  }
+
+  :focus-visible {
+    outline: 2.5px solid var(--focus);
+    outline-offset: 2px;
+    border-radius: 6px;
+  }
+
+  ::selection {
+    background: var(--saffron);
+    color: #17231a;
+  }
+
+  input,
+  textarea,
+  select,
+  button {
+    font: inherit;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *,
+    *::before,
+    *::after {
+      animation-duration: 0.01ms !important;
+      animation-iteration-count: 1 !important;
+      transition-duration: 0.01ms !important;
+      scroll-behavior: auto !important;
+    }
+  }
+}
+
+@layer utilities {
+  .tabular {
+    font-variant-numeric: tabular-nums;
+  }
+  .scrollbar-none {
+    scrollbar-width: none;
+  }
+  .scrollbar-none::-webkit-scrollbar {
+    display: none;
+  }
+}
+
+/* The like stamp: a short press-and-settle when a recipe gets liked. */
+@keyframes stamp {
+  0% {
+    transform: scale(1);
+  }
+  35% {
+    transform: scale(1.35) rotate(-8deg);
+  }
+  70% {
+    transform: scale(0.92) rotate(2deg);
+  }
+  100% {
+    transform: scale(1) rotate(0);
+  }
+}
+.animate-stamp {
+  animation: stamp 420ms cubic-bezier(0.3, 1.4, 0.5, 1);
+}
+
+@keyframes rise {
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: none;
+  }
+}

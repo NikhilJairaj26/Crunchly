@@ -1,0 +1,199 @@
+import type { Metadata } from "next";
+import Image from "next/image";
+import Link from "next/link";
+import { notFound } from "next/navigation";
+import { Suspense } from "react";
+import { CookingPot, Clock, Timer, Users } from "@phosphor-icons/react/dist/ssr";
+
+import { Avatar } from "@/components/ui/avatar";
+import { buttonClass } from "@/components/ui/button";
+import { Skeleton } from "@/components/ui/skeleton";
+import { RecipeCover } from "@/components/recipe/cover";
+import { Ingredients } from "@/components/recipe/ingredients";
+import { LikeButton, SaveButton } from "@/components/recipe/reactions";
+import { Comments } from "@/components/recipe/comments";
+import { OwnerActions } from "@/components/recipe/owner-actions";
+import { ShareButton } from "@/components/recipe/share-button";
+import { ReportButton } from "@/components/user/report-button";
+import { formatMinutes } from "@/lib/format";
+import { currentViewer } from "@/lib/session";
+import { getRecipeBySlug } from "@/lib/services/recipes";
+import { listComments } from "@/lib/services/comments";
+import { getRecipeMeta } from "@/lib/services/meta";
+
+type Props = { params: Promise<{ slug: string }> };
+
+export async function generateMetadata({ params }: Props): Promise<Metadata> {
+  const { slug } = await params;
+  const meta = await getRecipeMeta(slug);
+  if (!meta) return { title: "Recipe" };
+  const description = meta.summary ?? `A recipe by ${meta.author} on CrunchLy.`;
+  return {
+    title: meta.title,
+    description,
+    openGraph: { title: meta.title, description, type: "article" },
+  };
+}
+
+export default function RecipePage({ params }: Props) {
+  return (
+    <Suspense fallback={<RecipeSkeleton />}>
+      <Recipe params={params} />
+    </Suspense>
+  );
+}
+
+function RecipeSkeleton() {
+  return (
+    <div className="grid max-w-6xl gap-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+      <Skeleton className="aspect-[4/5] rounded-[var(--radius-card)]" />
+      <div className="flex flex-col gap-4">
+        <Skeleton className="h-12 w-3/4" />
+        <Skeleton className="h-5 w-1/2" />
+        <Skeleton className="mt-6 h-64" />
+      </div>
+    </div>
+  );
+}
+
+function Fact({ icon: Icon, label, value }: { icon: typeof Clock; label: string; value: string }) {
+  return (
+    <div className="flex items-center gap-2.5">
+      <Icon size={22} className="text-ink-3" aria-hidden />
+      <div>
+        <dt className="text-xs text-ink-3">{label}</dt>
+        <dd className="font-semibold tabular">{value}</dd>
+      </div>
+    </div>
+  );
+}
+
+async function Recipe({ params }: Props) {
+  const { slug } = await params;
+  const viewer = await currentViewer();
+  const recipe = await getRecipeBySlug(slug, viewer?.id ?? null);
+  if (!recipe) notFound();
+  const comments = recipe.status === "published" ? await listComments(recipe.id, viewer?.id ?? null) : [];
+  const signedIn = Boolean(viewer);
+
+  const prep = formatMinutes(recipe.prepMinutes);
+  const cook = formatMinutes(recipe.cookMinutes);
+
+  return (
+    <article className="max-w-6xl">
+      <div className="grid gap-x-12 gap-y-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,6fr)]">
+        {/* Left: the dish */}
+        <div className="lg:sticky lg:top-10 lg:self-start">
+          <RecipeCover
+            slug={recipe.slug}
+            title={recipe.title}
+            coverUrl={recipe.coverUrl}
+            cuisine={recipe.cuisine}
+            large
+            priority
+            sizes="(min-width: 1024px) 40vw, 100vw"
+            className="aspect-[3/2] rounded-[var(--radius-card)] sm:aspect-[5/4] lg:aspect-[4/5]"
+          />
+          {recipe.status === "published" ? (
+            <div className="mt-3 flex items-center justify-between">
+              <div className="-ml-3 flex items-center">
+                <LikeButton recipeId={recipe.id} liked={recipe.likedByMe} count={recipe.likeCount} signedIn={signedIn} />
+                <SaveButton recipeId={recipe.id} saved={recipe.savedByMe} signedIn={signedIn} withLabel />
+                <ShareButton title={recipe.title} path={`/r/${recipe.slug}`} />
+              </div>
+              {!recipe.isOwner ? <ReportButton targetType="recipe" targetId={recipe.id} signedIn={signedIn} /> : null}
+            </div>
+          ) : null}
+        </div>
+
+        {/* Right: how to make it */}
+        <div className="min-w-0">
+          {recipe.status === "draft" ? (
+            <p className="mb-4 rounded-2xl bg-saffron/25 px-4 py-2.5 text-sm">
+              This is a draft. Only you can see it until you publish.
+            </p>
+          ) : null}
+          {recipe.tags.length ? (
+            <ul className="mb-4 flex flex-wrap gap-2" aria-label="Tags">
+              {recipe.tags.map((t) => (
+                <li key={t}>
+                  <Link href={`/?tag=${encodeURIComponent(t)}`} className="rounded-full bg-wash px-3 py-1 text-sm font-medium capitalize text-ink-2 hover:text-ink">
+                    {t}
+                  </Link>
+                </li>
+              ))}
+            </ul>
+          ) : null}
+
+          <h1 className="display text-[2.4rem] leading-[1] text-balance sm:text-[3.25rem]">{recipe.title}</h1>
+
+          <Link href={`/u/${recipe.author.username}`} className="mt-5 inline-flex items-center gap-3 rounded-full pr-3 hover:bg-wash">
+            <Avatar name={recipe.author.name} username={recipe.author.username} image={recipe.author.image} size={40} />
+            <span>
+              <span className="block font-semibold leading-tight">{recipe.author.name}</span>
+              <span className="block text-sm text-ink-3">@{recipe.author.username}</span>
+            </span>
+          </Link>
+
+          {recipe.summary ? <p className="mt-6 max-w-prose text-lg leading-relaxed text-ink-2">{recipe.summary}</p> : null}
+
+          <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-4 border-y border-line py-5">
+            {prep ? <Fact icon={Clock} label="Prep" value={prep} /> : null}
+            {cook ? <Fact icon={Timer} label="Cook" value={cook} /> : null}
+            <Fact icon={Users} label="Serves" value={String(recipe.servings)} />
+            <Fact icon={CookingPot} label="Effort" value={recipe.difficulty[0].toUpperCase() + recipe.difficulty.slice(1)} />
+          </dl>
+
+          <div className="mt-6 flex flex-wrap items-center gap-3">
+            {recipe.steps.length ? (
+              <Link href={`/r/${recipe.slug}/cook`} className={buttonClass("primary", "lg")}>
+                <CookingPot size={20} weight="fill" />
+                Start cooking
+              </Link>
+            ) : null}
+            {recipe.isOwner ? <OwnerActions recipeId={recipe.id} slug={recipe.slug} username={recipe.author.username} /> : null}
+          </div>
+
+          <div className="mt-12">
+            <Ingredients items={recipe.ingredients} servings={recipe.servings} />
+          </div>
+
+          <section aria-labelledby="method-heading" className="mt-14">
+            <h2 id="method-heading" className="display mb-6 text-2xl">
+              Method
+            </h2>
+            <ol className="flex flex-col gap-8">
+              {recipe.steps.map((s, i) => (
+                <li key={s.id} className="grid grid-cols-[2.5rem_1fr] gap-x-3">
+                  <span className="display text-3xl leading-none text-basil tabular" aria-hidden>
+                    {i + 1}
+                  </span>
+                  <div>
+                    <span className="sr-only">Step {i + 1}. </span>
+                    <p className="text-[1.0625rem] leading-relaxed whitespace-pre-line">{s.body}</p>
+                    {s.timerMinutes ? (
+                      <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-wash px-3 py-1 text-sm font-medium">
+                        <Timer size={16} aria-hidden /> {formatMinutes(s.timerMinutes)}
+                      </p>
+                    ) : null}
+                    {s.imageUrl ? (
+                      <div className="relative mt-4 aspect-[3/2] overflow-hidden rounded-2xl bg-wash">
+                        <Image src={s.imageUrl} alt={`Step ${i + 1}`} fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
+                      </div>
+                    ) : null}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </section>
+
+          {recipe.status === "published" ? (
+            <div className="mt-16 border-t border-line pt-10">
+              <Comments recipeId={recipe.id} initial={comments} signedIn={signedIn} nextPath={`/r/${recipe.slug}`} />
+            </div>
+          ) : null}
+        </div>
+      </div>
+    </article>
+  );
+}
