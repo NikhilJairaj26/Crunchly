@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { ChatCircle, Clock } from "@phosphor-icons/react/dist/ssr";
+import { Clock, NotePencil } from "@phosphor-icons/react/dist/ssr";
 
 import type { RecipeCard as Card } from "@/lib/types";
 import { Avatar } from "@/components/ui/avatar";
@@ -66,9 +66,9 @@ export function RecipeCard({ recipe, signedIn, priority }: { recipe: Card; signe
                 <Link
                   href={`/r/${recipe.slug}#comments`}
                   className="inline-flex h-8 items-center gap-1.5 rounded-full px-2 text-sm font-semibold text-ink-2 tabular hover:text-ink"
-                  aria-label={`${recipe.commentCount} comments`}
+                  aria-label={`${recipe.commentCount} notes`}
                 >
-                  <ChatCircle size={18} aria-hidden />
+                  <NotePencil size={18} aria-hidden />
                   {compactCount(recipe.commentCount)}
                 </Link>
                 <SaveButton recipeId={recipe.id} saved={recipe.savedByMe} signedIn={signedIn} size="sm" />

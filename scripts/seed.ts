@@ -91,8 +91,17 @@ async function main() {
     }
   }
 
-  for (const [author, title, body] of comments) {
-    await db.insert(comment).values({ authorId: ids.get(author)!, recipeId: recipeIds.get(title)!, body });
+  // A cook answering on their own recipe replies to the note before it.
+  const lastNote = new Map<string, string>();
+  for (const [i, [author, title, body]] of comments.entries()) {
+    const recipeId = recipeIds.get(title)!;
+    const isAuthor = recipes.find((r) => r.title === title)?.author === author;
+    const parentId = isAuthor ? (lastNote.get(recipeId) ?? null) : null;
+    const [row] = await db
+      .insert(comment)
+      .values({ authorId: ids.get(author)!, recipeId, body, parentId, createdAt: new Date(now - (comments.length - i) * 1000 * 60 * 47) })
+      .returning({ id: comment.id });
+    if (!parentId) lastNote.set(recipeId, row.id);
   }
 
   // Activity tickets, generated from the likes, follows and comments above.

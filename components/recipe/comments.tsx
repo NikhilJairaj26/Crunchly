@@ -25,17 +25,17 @@ export function Comments({ recipeId, initial, signedIn, nextPath }: Props) {
   return (
     <section id="comments" aria-labelledby="comments-heading" className="scroll-mt-20">
       <h2 id="comments-heading" className="display mb-5 text-2xl">
-        {total ? `${total} ${total === 1 ? "comment" : "comments"}` : "Comments"}
+        {total ? `${total} ${total === 1 ? "note" : "notes"} from cooks` : "Notes from cooks"}
       </h2>
 
       {signedIn ? (
-        <CommentForm recipeId={recipeId} onPosted={reload} placeholder="Made it? Changed something? Tell the cook." />
+        <CommentForm recipeId={recipeId} onPosted={reload} placeholder="Made it? Changed something? Leave the cook a note." />
       ) : (
         <p className="rounded-2xl bg-wash px-4 py-3 text-ink-2">
           <Link href={`/login?next=${encodeURIComponent(nextPath)}`} className="font-semibold text-ink underline underline-offset-4">
             Log in
           </Link>{" "}
-          to leave a comment.
+          to leave the cook a note.
         </p>
       )}
 
@@ -57,7 +57,7 @@ export function Comments({ recipeId, initial, signedIn, nextPath }: Props) {
           ))}
         </ul>
       ) : (
-        <p className="mt-6 text-ink-3">No comments yet.</p>
+        <p className="font-hand mt-6 text-lg text-ink-3">No notes yet. Be the first to say how it went.</p>
       )}
     </section>
   );
@@ -80,20 +80,20 @@ function CommentItem({
   const [busy, setBusy] = useState(false);
 
   async function remove() {
-    if (!confirm("Delete this comment?")) return;
+    if (!confirm("Take down this note?")) return;
     setBusy(true);
     try {
       await api(`/comments/${comment.id}`, { method: "DELETE" });
       await onChange();
     } catch (e) {
-      toast.error(e instanceof RequestError ? e.message : "Couldn't delete the comment.");
+      toast.error(e instanceof RequestError ? e.message : "Couldn't take down the note.");
     } finally {
       setBusy(false);
     }
   }
 
   if (comment.deleted) {
-    return <p className="text-sm text-ink-3 italic">This comment was deleted.</p>;
+    return <p className="text-sm text-ink-3 italic">This note was taken down.</p>;
   }
 
   return (
@@ -110,7 +110,7 @@ function CommentItem({
             {timeAgo(comment.createdAt)}
           </time>
         </p>
-        <p className="mt-1 leading-relaxed break-words whitespace-pre-line">{comment.body}</p>
+        <p className="font-hand mt-0.5 text-[1.2rem] leading-snug break-words whitespace-pre-line">{comment.body}</p>
         <div className="mt-1.5 flex gap-4 text-sm font-semibold text-ink-3">
           {!isReply && signedIn ? (
             <button type="button" onClick={() => setReplying((r) => !r)} className="hover:text-ink">
@@ -186,7 +186,7 @@ function CommentForm({
       />
       <div className="flex justify-end">
         <Button type="submit" size="sm" pending={pending} disabled={!body.trim()}>
-          {parentId ? "Reply" : "Post comment"}
+          {parentId ? "Reply" : "Pin note"}
         </Button>
       </div>
     </form>

@@ -143,7 +143,13 @@ async function Recipe({ params }: Props) {
             </span>
           </Link>
 
-          {recipe.summary ? <p className="mt-6 max-w-prose text-lg leading-relaxed text-ink-2">{recipe.summary}</p> : null}
+          {recipe.summary ? (
+            <figure className="relative mt-7 max-w-prose -rotate-[0.6deg] rounded-[4px] bg-saffron/15 px-5 pt-5 pb-4">
+              <span className="tape absolute -top-2.5 left-6 h-5 w-16 rotate-[-4deg]" aria-hidden />
+              <blockquote className="font-hand text-[1.3rem] leading-snug text-ink">{recipe.summary}</blockquote>
+              <figcaption className="font-hand mt-2 text-right text-lg text-ink-2">{recipe.author.name.split(" ")[0]}</figcaption>
+            </figure>
+          ) : null}
 
           <dl className="mt-8 flex flex-wrap gap-x-8 gap-y-4 border-y border-line py-5">
             {prep ? <Fact icon={Clock} label="Prep" value={prep} /> : null}
