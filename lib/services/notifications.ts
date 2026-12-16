@@ -3,7 +3,7 @@ import { and, count, desc, eq, inArray, lt, or } from "drizzle-orm";
 import { alias } from "drizzle-orm/pg-core";
 
 import { db } from "@/lib/db";
-import { comment, cookLog, notification, recipe, user } from "@/lib/db/schema";
+import { answer, comment, cookLog, notification, question, recipe, user } from "@/lib/db/schema";
 import type { NotificationItem, Page } from "@/lib/types";
 import { decodeCursor, encodeCursor } from "./shared";
 
@@ -30,12 +30,17 @@ export async function listNotifications(opts: {
       excerpt: comment.body,
       madeNote: cookLog.note,
       photoUrl: cookLog.photoUrl,
+      questionId: question.id,
+      questionTitle: question.title,
+      answerBody: answer.body,
     })
     .from(notification)
     .innerJoin(actor, eq(actor.id, notification.actorId))
     .leftJoin(recipe, eq(recipe.id, notification.recipeId))
     .leftJoin(comment, eq(comment.id, notification.commentId))
     .leftJoin(cookLog, eq(cookLog.id, notification.cookLogId))
+    .leftJoin(question, eq(question.id, notification.questionId))
+    .leftJoin(answer, eq(answer.id, notification.answerId))
     .where(
       and(
         eq(notification.userId, opts.viewerId),
@@ -57,8 +62,9 @@ export async function listNotifications(opts: {
       createdAt: r.createdAt.toISOString(),
       actor: { id: r.actorId, username: r.actorUsername ?? "", name: r.actorName, image: r.actorImage },
       recipe: r.recipeSlug && r.recipeTitle ? { slug: r.recipeSlug, title: r.recipeTitle } : null,
-      excerpt: (r.excerpt ?? r.madeNote)?.slice(0, 140) ?? null,
+      excerpt: (r.excerpt ?? r.madeNote ?? r.answerBody)?.slice(0, 140) ?? null,
       photoUrl: r.photoUrl,
+      question: r.questionId && r.questionTitle ? { id: r.questionId, title: r.questionTitle } : null,
     })),
     nextCursor: hasMore && last ? encodeCursor(last.createdAt, last.id) : null,
   };

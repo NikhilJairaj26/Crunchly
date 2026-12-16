@@ -11,7 +11,9 @@ import { account, comment, follow, fridgeItem, like, notification, recipe, save,
 import { createRecipe } from "../lib/services/recipes";
 import { logCook } from "../lib/services/cook-log";
 import type { GearKey } from "../lib/kitchen";
-import { comments, cooked, cooks, extras, fridges, photos, recipes } from "./seed-data";
+import { comments, cooked, cooks, extras, fridges, photos, questions, recipes, shelves } from "./seed-data";
+import { answerQuestion, askQuestion, markSolved, setHelpful } from "../lib/services/help";
+import { createCollection, setInCollection } from "../lib/services/collections";
 import { explainDbError } from "./db-errors";
 
 const DEMO_DOMAIN = "demo.crunchly.app";
@@ -121,6 +123,25 @@ async function main() {
 
   for (const [cook, items] of Object.entries(fridges)) {
     await db.insert(fridgeItem).values(items.map((item) => ({ userId: ids.get(cook)!, item })));
+  }
+
+  // Kitchen help: questions with answers, some marked as what worked.
+  for (const [i, [asker, title, body, about, tags, answers, solved]] of questions.entries()) {
+    const q = await askQuestion(ids.get(asker)!, { title, body, tags, recipeId: about ? recipeIds.get(about)! : null });
+    const when = new Date(now - (questions.length - i) * 1000 * 60 * 60 * 9);
+    await db.execute(sql`update question set created_at = ${when.toISOString()}, last_activity_at = ${when.toISOString()} where id = ${q.id}`);
+    const answerIds: string[] = [];
+    for (const [cook, text, helpers] of answers) {
+      const a = await answerQuestion(ids.get(cook)!, q.id, { body: text });
+      answerIds.push(a.id);
+      for (const h of helpers) if (h !== cook) await setHelpful(ids.get(h)!, a.id, true);
+    }
+    if (solved != null) await markSolved(ids.get(asker)!, q.id, answerIds[solved]);
+  }
+
+  for (const [cook, name, titles] of shelves) {
+    const shelf = await createCollection(ids.get(cook)!, name);
+    for (const t of titles) await setInCollection(ids.get(cook)!, shelf.id, recipeIds.get(t)!, true);
   }
 
   // Activity tickets, generated from the likes, follows and comments above.

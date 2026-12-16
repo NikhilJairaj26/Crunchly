@@ -20,6 +20,8 @@ import { UseTheRest } from "@/components/recipe/use-the-rest";
 import { env } from "@/lib/env";
 import { gearLabel, rupees } from "@/lib/kitchen";
 import { listCookLogs } from "@/lib/services/cook-log";
+import { listQuestions } from "@/lib/services/help";
+import { QuestionCard } from "@/components/help/question-card";
 import { getKitchen } from "@/lib/services/users";
 import { formatMinutes } from "@/lib/format";
 import { currentViewer } from "@/lib/session";
@@ -80,11 +82,12 @@ async function Recipe({ params }: Props) {
   const recipe = await getRecipeBySlug(slug, viewer?.id ?? null);
   if (!recipe) notFound();
   const published = recipe.status === "published";
-  const [comments, cooks, leftovers, kitchen] = await Promise.all([
+  const [comments, cooks, leftovers, kitchen, questions] = await Promise.all([
     published ? listComments(recipe.id, viewer?.id ?? null) : Promise.resolve([]),
     published ? listCookLogs(recipe.id, viewer?.id ?? null) : Promise.resolve([]),
     published ? leftoverIdeas(recipe, viewer?.id ?? null) : Promise.resolve([]),
     viewer ? getKitchen(viewer.id) : Promise.resolve(null),
+    published ? listQuestions({ viewerId: viewer?.id ?? null, recipeId: recipe.id, limit: 4 }) : Promise.resolve({ items: [], nextCursor: null }),
   ]);
   const signedIn = Boolean(viewer);
   // Gear this recipe needs that the viewer said they don't have (only once they've set up their kitchen).
@@ -253,6 +256,35 @@ async function Recipe({ params }: Props) {
                 uploadsEnabled={Boolean(env.cloudinary)}
               />
             </div>
+          ) : null}
+
+          {published ? (
+            <section aria-labelledby="questions-heading" className="mt-16 border-t border-line pt-10">
+              <div className="flex flex-wrap items-end justify-between gap-4">
+                <div>
+                  <h2 id="questions-heading" className="display text-2xl">
+                    Stuck on something?
+                  </h2>
+                  <p className="mt-1 text-ink-2">
+                    {questions.items.length
+                      ? "Questions people asked about this recipe."
+                      : "Ask about a step, a swap or what went wrong. Someone who's made it will help."}
+                  </p>
+                </div>
+                <Link href={`/help?recipe=${recipe.id}`} className={buttonClass("outline")}>
+                  Ask about this recipe
+                </Link>
+              </div>
+              {questions.items.length ? (
+                <ul className="mt-8 grid gap-x-6 gap-y-9 sm:grid-cols-2">
+                  {questions.items.map((q) => (
+                    <li key={q.id}>
+                      <QuestionCard q={q} />
+                    </li>
+                  ))}
+                </ul>
+              ) : null}
+            </section>
           ) : null}
 
           {leftovers.length ? (

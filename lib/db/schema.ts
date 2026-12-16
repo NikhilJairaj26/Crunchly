@@ -127,8 +127,10 @@ export const notificationType = pgEnum("notification_type", [
   "reply",
   "follow",
   "made",
+  "answer",
+  "solved",
 ]);
-export const reportTarget = pgEnum("report_target", ["recipe", "comment", "user"]);
+export const reportTarget = pgEnum("report_target", ["recipe", "comment", "user", "question", "answer"]);
 
 export const recipe = pgTable(
   "recipe",
@@ -285,6 +287,94 @@ export const cookLog = pgTable(
   (t) => [index("cook_log_recipe_idx").on(t.recipeId, t.createdAt), index("cook_log_user_idx").on(t.userId, t.createdAt)],
 );
 
+/** A cook's own private shelf in their Recipe box ("Exam week", "Sunday prep"). */
+export const collection = pgTable(
+  "collection",
+  {
+    id: id(),
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    name: text("name").notNull(),
+    createdAt: createdAt(),
+  },
+  (t) => [uniqueIndex("collection_user_name_idx").on(t.userId, t.name)],
+);
+
+export const collectionItem = pgTable(
+  "collection_item",
+  {
+    collectionId: text("collection_id")
+      .notNull()
+      .references(() => collection.id, { onDelete: "cascade" }),
+    recipeId: text("recipe_id")
+      .notNull()
+      .references(() => recipe.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.collectionId, t.recipeId] }), index("collection_item_recipe_idx").on(t.recipeId)],
+);
+
+/** Kitchen help: a cooking question anyone can answer. */
+export const question = pgTable(
+  "question",
+  {
+    id: id(),
+    authorId: text("author_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    title: text("title").notNull(),
+    body: text("body"),
+    photoUrl: text("photo_url"),
+    recipeId: text("recipe_id").references(() => recipe.id, { onDelete: "set null" }),
+    tags: text("tags")
+      .array()
+      .notNull()
+      .default(sql`'{}'::text[]`),
+    answerCount: integer("answer_count").notNull().default(0),
+    /** The answer the asker said worked. */
+    solvedAnswerId: text("solved_answer_id"),
+    lastActivityAt: timestamp("last_activity_at", { withTimezone: true }).notNull().defaultNow(),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("question_activity_idx").on(t.lastActivityAt, t.id), index("question_recipe_idx").on(t.recipeId)],
+);
+
+export const answer = pgTable(
+  "answer",
+  {
+    id: id(),
+    questionId: text("question_id")
+      .notNull()
+      .references(() => question.id, { onDelete: "cascade" }),
+    authorId: text("author_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    body: text("body").notNull(),
+    photoUrl: text("photo_url"),
+    helpfulCount: integer("helpful_count").notNull().default(0),
+    deletedAt: timestamp("deleted_at", { withTimezone: true }),
+    createdAt: createdAt(),
+  },
+  (t) => [index("answer_question_idx").on(t.questionId, t.createdAt)],
+);
+
+/** "This helped" on an answer. One per cook per answer. */
+export const answerVote = pgTable(
+  "answer_vote",
+  {
+    userId: text("user_id")
+      .notNull()
+      .references(() => user.id, { onDelete: "cascade" }),
+    answerId: text("answer_id")
+      .notNull()
+      .references(() => answer.id, { onDelete: "cascade" }),
+    createdAt: createdAt(),
+  },
+  (t) => [primaryKey({ columns: [t.userId, t.answerId] })],
+);
+
 export const follow = pgTable(
   "follow",
   {
@@ -341,6 +431,8 @@ export const notification = pgTable(
     recipeId: text("recipe_id").references(() => recipe.id, { onDelete: "cascade" }),
     commentId: text("comment_id").references(() => comment.id, { onDelete: "cascade" }),
     cookLogId: text("cook_log_id").references(() => cookLog.id, { onDelete: "cascade" }),
+    questionId: text("question_id").references(() => question.id, { onDelete: "cascade" }),
+    answerId: text("answer_id").references(() => answer.id, { onDelete: "cascade" }),
     /** Prevents duplicate like/follow notifications when users toggle repeatedly. */
     dedupeKey: text("dedupe_key"),
     read: boolean("read").notNull().default(false),

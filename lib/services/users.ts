@@ -238,7 +238,7 @@ export async function updateProfile(
 
 export async function createReport(
   reporterId: string,
-  input: { targetType: "recipe" | "comment" | "user"; targetId: string; reason: string },
+  input: { targetType: "recipe" | "comment" | "user" | "question" | "answer"; targetId: string; reason: string },
 ) {
   await db.insert(report).values({ reporterId, ...input });
 }

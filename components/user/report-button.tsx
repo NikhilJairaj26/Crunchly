@@ -8,7 +8,7 @@ import { ConfirmDialog } from "@/components/ui/confirm";
 import { Textarea } from "@/components/ui/field";
 import { api, RequestError } from "@/lib/client/api";
 
-type Props = { targetType: "recipe" | "comment" | "user"; targetId: string; signedIn: boolean; label?: string };
+type Props = { targetType: "recipe" | "comment" | "user" | "question" | "answer"; targetId: string; signedIn: boolean; label?: string };
 
 export function ReportButton({ targetType, targetId, signedIn, label = "Report" }: Props) {
   const [open, setOpen] = useState(false);
@@ -36,7 +36,12 @@ export function ReportButton({ targetType, targetId, signedIn, label = "Report" 
   if (!signedIn) return null;
   return (
     <>
-      <button type="button" onClick={() => setOpen(true)} className="inline-flex items-center gap-1.5 text-sm text-ink-3 hover:text-ink">
+      <button
+        type="button"
+        onClick={() => setOpen(true)}
+        aria-label={label ? undefined : "Report"}
+        className="inline-flex items-center gap-1.5 rounded-lg p-1.5 text-sm text-ink-3 hover:text-ink"
+      >
         <Flag size={16} />
         {label}
       </button>

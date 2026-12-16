@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ArrowLeft, CaretLeft, CaretRight, ListBullets, Pause, Play, X } from "@phosphor-icons/react";
+import { ArrowLeft, CaretLeft, CaretRight, ListBullets, Pause, Play, Question, X } from "@phosphor-icons/react";
 
 import type { RecipeDetail } from "@/lib/types";
 import { formatQuantity } from "@/lib/format";
@@ -109,14 +109,23 @@ export function CookMode({ recipe }: { recipe: RecipeDetail }) {
           <ArrowLeft size={20} />
           <span className="max-w-[40vw] truncate font-semibold">{recipe.title}</span>
         </Link>
-        <button
-          type="button"
-          onClick={() => setShowIngredients(true)}
-          className="inline-flex items-center gap-2 rounded-xl bg-wash px-4 py-2 font-semibold"
-        >
-          <ListBullets size={20} />
-          Ingredients
-        </button>
+        <div className="flex items-center gap-2">
+          <Link
+            href={`/help?recipe=${recipe.id}`}
+            className="hidden items-center gap-2 rounded-xl px-3 py-2 font-semibold text-ink-2 hover:bg-wash hover:text-ink sm:inline-flex"
+          >
+            <Question size={20} />
+            Stuck?
+          </Link>
+          <button
+            type="button"
+            onClick={() => setShowIngredients(true)}
+            className="inline-flex items-center gap-2 rounded-xl bg-wash px-4 py-2 font-semibold"
+          >
+            <ListBullets size={20} />
+            Ingredients
+          </button>
+        </div>
       </header>
 
       {/* Progress: one segment per step */}
@@ -138,6 +147,9 @@ export function CookMode({ recipe }: { recipe: RecipeDetail }) {
             <StepTimer key={step.id} minutes={step.timerMinutes} />
           </div>
         ) : null}
+        <Link href={`/help?recipe=${recipe.id}`} className="mt-10 inline-flex items-center gap-2 self-start text-ink-2 underline underline-offset-4 hover:text-ink sm:hidden">
+          <Question size={18} /> Stuck on this step? Ask the kitchen
+        </Link>
       </main>
 
       <footer className="sticky bottom-0 flex items-center justify-between gap-3 border-t border-line bg-paper px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8">

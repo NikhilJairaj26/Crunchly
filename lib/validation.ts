@@ -89,7 +89,7 @@ export const profileInput = z.object({
 });
 
 export const reportInput = z.object({
-  targetType: z.enum(["recipe", "comment", "user"]),
+  targetType: z.enum(["recipe", "comment", "user", "question", "answer"]),
   targetId: z.string().min(1).max(64),
   reason: z.string().trim().min(3).max(500),
 });
@@ -122,4 +122,23 @@ export const tonightQuery = z.object({
   effort: z.enum(["lazy", "some", "any"]).default("any"),
   budget: z.enum(["50", "100", "any"]).default("any"),
   shuffle: z.coerce.number().int().min(0).max(1000).default(0),
+});
+
+export const collectionInput = z.object({ name: z.string().trim().min(1, "Name it").max(40) });
+
+export const questionInput = z.object({
+  title: z.string().trim().min(8, "Ask it in a few more words").max(140),
+  body: optionalText(2000),
+  photoUrl: z.string().url().nullable().optional(),
+  recipeId: z.string().uuid().nullable().optional(),
+  tags: z
+    .array(z.string().trim().toLowerCase().min(2).max(24).regex(/^[a-z0-9 -]+$/))
+    .max(4)
+    .default([])
+    .transform((t) => [...new Set(t)]),
+});
+
+export const answerInput = z.object({
+  body: z.string().trim().min(2, "Write an answer").max(2000),
+  photoUrl: z.string().url().nullable().optional(),
 });

@@ -451,6 +451,68 @@ export const fridges: Record<string, string[]> = {
   priya_greens: ["paneer", "spinach", "onion", "tomato", "milk", "tea", "ginger", "atta"],
 };
 
+/** Kitchen help: [asker, title, details, recipe it's about or null, tags, answers: [cook, body, helped by][], index of answer that worked or null]. */
+export const questions: [string, string, string | null, string | null, string[], [string, string, string[]][], number | null][] = [
+  [
+    "kenji_t",
+    "What can I use instead of oregano?",
+    "Making a quick pasta sauce and I don't have any. I do have mixed spices from home.",
+    null,
+    ["substitutes", "herbs"],
+    [
+      ["luca_pasta", "Dried basil or thyme if you have them. If not, a pinch of ajwain gets surprisingly close, it's the same family of flavour. Use half as much.", ["kenji_t", "priya_greens"]],
+      ["priya_greens", "Kasuri methi crushed between your palms works too. Different, but it gives that dried-herb smell.", ["sofia_r"]],
+    ],
+    0,
+  ],
+  [
+    "sofia_r",
+    "Why does my dal always turn out watery?",
+    "Toor dal, 3 whistles, but it's thin like soup even after mashing.",
+    null,
+    ["dal", "pressure cooker"],
+    [
+      ["meera_cooks", "Use less water: about 2.5 cups for 1 cup dal. If it's already thin, simmer it open for 5–10 minutes and mash with the back of a ladle. It thickens as it cools too.", ["sofia_r", "kenji_t", "danny_bakes"]],
+    ],
+    0,
+  ],
+  [
+    "danny_bakes",
+    "How do I stop rice sticking to the bottom?",
+    null,
+    null,
+    ["rice"],
+    [
+      ["aisha_eats", "Wash it until the water runs clear, add a few drops of oil, and once it boils turn the heat to the lowest and don't stir. Leave the lid on for 5 minutes after you switch off.", ["danny_bakes"]],
+    ],
+    null,
+  ],
+  [
+    "priya_greens",
+    "Can I make the palak paneer without a mixie?",
+    "Hostel room, no blender. Is chopping fine enough?",
+    "Palak paneer, the quick version",
+    ["no mixie"],
+    [],
+    null,
+  ],
+  [
+    "meera_cooks",
+    "Best way to keep coriander fresh for more than two days?",
+    "I buy a bunch and half of it rots.",
+    null,
+    ["storage"],
+    [["kenji_t", "Wrap it in a damp paper towel and keep it in a box in the fridge. Lasts a week for me.", []]],
+    null,
+  ],
+];
+
+/** Demo Recipe box shelves: [cook, shelf name, recipe titles]. */
+export const shelves: [string, string, string[]][] = [
+  ["meera_cooks", "Exam week", ["Tamago kake gohan", "Masala chai", "Lemon rice with peanuts"]],
+  ["meera_cooks", "Sunday cooking", ["Hyderabadi chicken dum biryani", "Ragù the Bolognese way"]],
+];
+
 export const comments: [author: string, recipeTitle: string, body: string][] = [
   ["aisha_eats", "Kerala fish curry with kudampuli", "Made this with kingfish and you're right about the next day. Unreal."],
   ["priya_greens", "Kerala fish curry with kudampuli", "Is there a substitute for kudampuli if I can't find it here?"],

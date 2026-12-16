@@ -9,6 +9,7 @@ import { api, RequestError } from "@/lib/client/api";
 import { compactCount } from "@/lib/format";
 import { cn } from "@/lib/cn";
 import { StampIcon, TastedStamp } from "./stamp";
+import { SaveMenu } from "./save-menu";
 
 type LikeState = { liked: boolean; count: number; justLiked: boolean; toggle: () => void };
 
@@ -111,40 +112,60 @@ export function CardStamp({ className }: { className?: string }) {
 
 export function SaveButton({ recipeId, saved: initialSaved, signedIn, size = "md", withLabel, className }: { recipeId: string; saved: boolean; signedIn: boolean; size?: "sm" | "md"; withLabel?: boolean; className?: string }) {
   const [saved, setSaved] = useState(initialSaved);
+  const [open, setOpen] = useState(false);
   const [, start] = useTransition();
   const requireSignIn = useRequireSignIn(signedIn);
 
-  function toggle() {
+  function click() {
     if (!requireSignIn()) return;
-    const next = !saved;
-    setSaved(next);
+    if (saved) {
+      setOpen((o) => !o);
+      return;
+    }
+    // First tap saves straight away, then offers shelves.
+    setSaved(true);
+    setOpen(true);
     start(async () => {
       try {
-        await api(`/recipes/${recipeId}/save`, { method: next ? "PUT" : "DELETE" });
-        if (next) toast("Saved to your recipe box");
+        await api(`/recipes/${recipeId}/save`, { method: "PUT" });
       } catch (e) {
-        setSaved(!next);
-        toast.error(e instanceof RequestError ? e.message : "Couldn't update that.");
+        setSaved(false);
+        setOpen(false);
+        toast.error(e instanceof RequestError ? e.message : "Couldn't save that.");
       }
     });
   }
 
   const icon = size === "sm" ? 20 : 24;
   return (
-    <button
-      type="button"
-      onClick={toggle}
-      aria-pressed={saved}
-      aria-label={withLabel ? undefined : saved ? "Remove from your recipe box" : "Save to your recipe box"}
-      className={cn(
-        "inline-flex items-center gap-1.5 rounded-lg font-semibold transition-colors",
-        size === "sm" ? "h-8 px-2 text-sm" : "h-10 px-3",
-        saved ? "text-basil" : "text-ink-2 hover:text-ink",
-        className,
-      )}
-    >
-      <BookmarkSimple size={icon} weight={saved ? "fill" : "regular"} />
-      {withLabel ? <span>{saved ? "Saved" : "Save"}</span> : null}
-    </button>
+    <span className="relative inline-flex">
+      <button
+        type="button"
+        onClick={click}
+        aria-pressed={saved}
+        aria-expanded={open}
+        aria-haspopup="dialog"
+        aria-label={withLabel ? undefined : saved ? "Saved. Choose collections" : "Save to your recipe box"}
+        className={cn(
+          "inline-flex items-center gap-1.5 rounded-lg font-semibold transition-colors",
+          size === "sm" ? "h-8 px-2 text-sm" : "h-10 px-3",
+          saved ? "text-basil" : "text-ink-2 hover:text-ink",
+          className,
+        )}
+      >
+        <BookmarkSimple size={icon} weight={saved ? "fill" : "regular"} />
+        {withLabel ? <span>{saved ? "Saved" : "Save"}</span> : null}
+      </button>
+      {open ? (
+        <SaveMenu
+          recipeId={recipeId}
+          onClose={() => setOpen(false)}
+          onRemoved={() => {
+            setSaved(false);
+            setOpen(false);
+          }}
+        />
+      ) : null}
+    </span>
   );
 }

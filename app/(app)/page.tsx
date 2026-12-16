@@ -141,7 +141,7 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
         <aside className="sticky top-10 hidden h-fit w-72 shrink-0 xl:block" aria-label="Cooks to follow">
           <div className="post px-5 pt-4 pb-5" style={{ "--tilt": "0.8deg" } as React.CSSProperties}>
             <h2 className="display text-xl">Cooks to follow</h2>
-            <p className="font-hand mb-4 text-[1.02rem] leading-snug text-ink-2">People cooking for one or two, like you.</p>
+            <p className="font-hand mb-4 text-[1.02rem] leading-snug text-ink-2">Home cooks happy to show you how.</p>
             <ul className="flex flex-col gap-4">
               {cooks.map((c) => (
                 <li key={c.id}>
@@ -176,10 +176,10 @@ function Intro({ picks }: { picks: RecipeCardType[] }) {
   return (
     <section className="mx-auto mb-16 grid max-w-5xl items-center gap-12 pt-2 md:grid-cols-[1.15fr_1fr]">
       <div>
-        <h1 className="display text-[3rem] leading-[0.92] text-balance sm:text-[4.4rem]">Cooking for one is still cooking.</h1>
+        <h1 className="display text-[3rem] leading-[0.92] text-balance sm:text-[4.4rem]">Learn to cook with people who just did.</h1>
         <p className="mt-5 max-w-md text-lg text-ink-2">
-          CrunchLy is where students, bachelors and anyone eating alone tonight post what they made. Steal a dinner, stamp it
-          when you&apos;ve tasted it, leave a note for the next person.
+          Real recipes from home cooks, a fridge that tells you what you can make tonight, and a board where you can ask how
+          much water goes in rice without feeling silly. Made for anyone cooking on their own.
         </p>
         <div className="mt-7 flex flex-wrap items-center gap-3">
           <Link href="/signup" className={buttonClass("primary", "lg")}>
@@ -190,7 +190,7 @@ function Intro({ picks }: { picks: RecipeCardType[] }) {
           </a>
         </div>
         <p className="font-hand mt-6 text-[1.15rem] text-ink-2">
-          Most recipes here serve <span className="marker text-ink">one or two</span>. No halving, no leftovers for a week.
+          Stuck halfway? <Link href="/help" className="marker text-ink">Ask the kitchen</Link>. Someone&apos;s burnt it before you.
         </p>
       </div>
       {picks.length ? (

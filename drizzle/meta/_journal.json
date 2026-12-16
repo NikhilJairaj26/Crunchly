@@ -15,6 +15,13 @@
       "when": 1797418178193,
       "tag": "0001_kitchen_fridge_made",
       "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1797420620088,
+      "tag": "0002_recipe_box_kitchen_help",
+      "breakpoints": true
     }
   ]
 }

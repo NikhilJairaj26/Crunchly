@@ -7,6 +7,7 @@ import {
   BookmarkSimple,
   House,
   MagnifyingGlass,
+  ChatsCircle,
   Plus,
   UserCircle,
   SignIn,
@@ -29,13 +30,14 @@ function items(viewer: NavViewer): Item[] {
   const base: Item[] = [
     { href: "/", label: "Feed", icon: House as Icon, match: (p) => p === "/" },
     { href: "/fridge", label: "Fridge", icon: FridgeIcon },
+    { href: "/help", label: "Kitchen help", icon: ChatsCircle as Icon },
     { href: "/search", label: "Search", icon: MagnifyingGlass as Icon },
   ];
   if (!viewer) return base;
   return [
     ...base,
     { href: "/notifications", label: "Activity", icon: BellSimple as Icon, badge: viewer.unread },
-    { href: "/saved", label: "Saved", icon: BookmarkSimple as Icon },
+    { href: "/saved", label: "Recipe box", icon: BookmarkSimple as Icon },
     { href: `/u/${viewer.username}`, label: "Profile", icon: UserCircle as Icon },
   ];
 }
@@ -139,7 +141,7 @@ export function TabBar({ viewer }: { viewer: NavViewer }) {
   const pathname = usePathname();
   const list = items(viewer);
   const tabs = viewer
-    ? [list[0], list[1], { href: "/new", label: "New recipe", icon: Plus as Icon } as Item, list[3], list[5]]
+    ? [list[0], list[1], { href: "/new", label: "New recipe", icon: Plus as Icon } as Item, list[2], list[4]]
     : list;
   return (
     <nav

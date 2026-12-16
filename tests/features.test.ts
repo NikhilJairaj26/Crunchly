@@ -186,3 +186,48 @@ describe("AI drafts", () => {
     expect(d.ingredients[0].name).toBe("eggs");
   });
 });
+
+describe("recipe box", () => {
+  it("files recipes on private shelves and saves them on the way", async () => {
+    const { createCollection, setInCollection, listCollections, collectionsForRecipe, removeFromAllCollections, deleteCollection } = await import("@/lib/services/collections");
+    const r = await createRecipe(cook, recipe({ title: "Maggi", ingredients: [ing("noodles")] }));
+    const shelf = await createCollection(eater, "Exam week");
+    await setInCollection(eater, shelf.id, r.id, true);
+    expect((await getRecipeBySlug(r.slug, eater))!.savedByMe).toBe(true);
+    expect(await collectionsForRecipe(eater, r.id)).toEqual([shelf.id]);
+    expect((await listCollections(eater))[0]).toMatchObject({ name: "Exam week", count: 1 });
+    await expect(createCollection(eater, "Exam week")).rejects.toBeInstanceOf(ApiError);
+    await expect(setInCollection(cook, shelf.id, r.id, true)).rejects.toBeInstanceOf(ApiError);
+    await removeFromAllCollections(eater, r.id);
+    expect(await collectionsForRecipe(eater, r.id)).toEqual([]);
+    await deleteCollection(eater, shelf.id);
+    expect(await listCollections(eater)).toEqual([]);
+  });
+});
+
+describe("kitchen help", () => {
+  it("asks, answers, counts helpful votes and marks what worked", async () => {
+    const { askQuestion, answerQuestion, setHelpful, markSolved, getQuestion, listQuestions, deleteAnswer } = await import("@/lib/services/help");
+    const q = await askQuestion(eater, { title: "What can I use instead of oregano?", body: null, tags: ["substitutes"] });
+    expect((await listQuestions({ viewerId: null, filter: "unanswered", limit: 10 })).items).toHaveLength(1);
+
+    const a = await answerQuestion(cook, q.id, { body: "Ajwain, half as much." });
+    expect((await listNotifications({ viewerId: eater, limit: 10 })).items[0]).toMatchObject({ type: "answer", question: { id: q.id } });
+
+    await expect(setHelpful(cook, a.id, true)).rejects.toBeInstanceOf(ApiError);
+    await setHelpful(eater, a.id, true);
+    await setHelpful(eater, a.id, true);
+    await expect(markSolved(cook, q.id, a.id)).rejects.toBeInstanceOf(ApiError);
+    await markSolved(eater, q.id, a.id);
+
+    const detail = (await getQuestion(q.id, eater))!;
+    expect(detail.solved).toBe(true);
+    expect(detail.answers[0]).toMatchObject({ helpfulCount: 1, helpedByMe: true, isSolution: true });
+    expect((await listQuestions({ viewerId: null, filter: "solved", limit: 10 })).items).toHaveLength(1);
+    expect((await listQuestions({ viewerId: null, tag: "substitutes", limit: 10 })).items).toHaveLength(1);
+
+    await deleteAnswer(cook, a.id);
+    const after = (await getQuestion(q.id, eater))!;
+    expect(after).toMatchObject({ answerCount: 0, solved: false });
+  });
+});

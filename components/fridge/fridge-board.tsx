@@ -208,6 +208,13 @@ export function FridgeBoard({
           <div className="post max-w-md px-6 py-6" style={{ "--tilt": "-0.6deg" } as React.CSSProperties}>
             <p className="display text-xl">Nothing matches yet.</p>
             <p className="mt-1 text-ink-2">Add a base like rice, eggs, onions or bread. Most recipes start with one of those.</p>
+            <p className="mt-3 text-ink-2">
+              Or{" "}
+              <Link href="/help?ask=1" className="font-semibold text-ink underline underline-offset-4">
+                ask the kitchen
+              </Link>{" "}
+              what to make with what you&apos;ve got.
+            </p>
           </div>
         ) : (
           <div className={cn("flex flex-col gap-12 transition-opacity", loading && "opacity-60")}>

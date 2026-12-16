@@ -14,20 +14,17 @@ import { compactCount } from "@/lib/format";
 import { currentViewer } from "@/lib/session";
 import { listByAuthor } from "@/lib/services/recipes";
 import { getProfile } from "@/lib/services/users";
-import { listCooksBy } from "@/lib/services/cook-log";
 import { WeekStamps } from "@/components/user/week-stamps";
-import { CookLogWall } from "@/components/recipe/cook-log-wall";
 import { gearLabel } from "@/lib/kitchen";
-import { cn } from "@/lib/cn";
 
-type Props = { params: Promise<{ username: string }>; searchParams: Promise<{ tab?: string }> };
+type Props = { params: Promise<{ username: string }> };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { username } = await params;
   return { title: `@${username}` };
 }
 
-export default function ProfilePage({ params, searchParams }: Props) {
+export default function ProfilePage({ params }: Props) {
   return (
     <Suspense
       fallback={
@@ -37,7 +34,7 @@ export default function ProfilePage({ params, searchParams }: Props) {
         </div>
       }
     >
-      <ProfileView params={params} searchParams={searchParams} />
+      <ProfileView params={params} />
     </Suspense>
   );
 }
@@ -50,21 +47,17 @@ function hostOf(url: string) {
   }
 }
 
-async function ProfileView({ params, searchParams }: Props) {
+async function ProfileView({ params }: Props) {
   const { username } = await params;
-  const tab = (await searchParams).tab === "cooked" ? "cooked" : "recipes";
   const viewer = await currentViewer();
   const profile = await getProfile(username, viewer?.id ?? null);
   if (!profile) notFound();
 
-  const [recipes, cooks] = await Promise.all([
-    profile.isBlocked || tab !== "recipes" ? null : listByAuthor({ authorId: profile.id, viewerId: viewer?.id ?? null, limit: 18 }),
-    profile.isBlocked || tab !== "cooked" ? null : listCooksBy(profile.id, viewer?.id ?? null, 24),
-  ]);
+  const recipes = profile.isBlocked ? null : await listByAuthor({ authorId: profile.id, viewerId: viewer?.id ?? null, limit: 18 });
 
   return (
     <div className="max-w-6xl">
-      <header className="mb-10 flex flex-col gap-6 sm:flex-row sm:items-start">
+      <header className="mb-12 flex flex-col gap-6 sm:flex-row sm:items-start">
         <Avatar name={profile.name} username={profile.username} image={profile.image} size={112} className="text-4xl" />
         <div className="min-w-0 flex-1">
           <div className="flex flex-wrap items-start justify-between gap-4">
@@ -137,45 +130,9 @@ async function ProfileView({ params, searchParams }: Props) {
         </div>
       </header>
 
-      {!profile.isBlocked ? (
-        <div role="tablist" aria-label="Profile" className="mb-8 flex gap-6 border-b border-ink/10">
-          {(
-            [
-              ["recipes", "Recipes", `/u/${profile.username}`],
-              ["cooked", "Cooked", `/u/${profile.username}?tab=cooked`],
-            ] as const
-          ).map(([key, label, href]) => (
-            <Link
-              key={key}
-              role="tab"
-              aria-selected={tab === key}
-              href={href}
-              className={cn(
-                "display -mb-px border-b-[3px] pb-2 text-[1.35rem] leading-none",
-                tab === key ? "border-ink text-ink" : "border-transparent text-ink-3 hover:text-ink",
-              )}
-            >
-              {label}
-            </Link>
-          ))}
-        </div>
-      ) : null}
 
       {profile.isBlocked ? (
         <Empty title={`You blocked ${profile.name}`}>Unblock them from the menu to see their recipes.</Empty>
-      ) : tab === "cooked" ? (
-        cooks && cooks.length ? (
-          <CookLogWall logs={cooks} />
-        ) : (
-          <Empty
-            title={profile.isMe ? "Nothing cooked yet" : "Nothing cooked yet"}
-            action={profile.isMe ? <Link href="/fridge" className={buttonClass("primary")}>Find something to cook</Link> : undefined}
-          >
-            {profile.isMe
-              ? "When you cook someone's recipe, hit “I made this” on it. It shows up here."
-              : `When ${profile.name.split(" ")[0]} cooks someone's recipe, it shows up here.`}
-          </Empty>
-        )
       ) : recipes && recipes.items.length ? (
         <RecipeGrid key={profile.username} initial={recipes} source={`/users/${profile.username}/recipes`} signedIn={Boolean(viewer)} />
       ) : profile.isMe ? (

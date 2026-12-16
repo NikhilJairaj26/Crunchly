@@ -398,6 +398,26 @@
   animation: magnet-in 320ms cubic-bezier(0.2, 0.9, 0.3, 1.2) both;
 }
 
+/* ---------------------------------------------------------------- Kitchen help */
+
+/* A note pinned to the board: a glossy pushpin at the top. */
+.pinned {
+  position: relative;
+}
+.pinned::before {
+  content: "";
+  position: absolute;
+  top: -0.45rem;
+  left: 50%;
+  width: 1rem;
+  height: 1rem;
+  margin-left: -0.5rem;
+  border-radius: 999px;
+  background: radial-gradient(circle at 35% 30%, #f6a3a8, var(--pin, #c8323f) 45%, #7d1420);
+  box-shadow: 0 3px 4px -1px rgb(0 0 0 / 0.35);
+  z-index: 2;
+}
+
 /* ---------------------------------------------------------------- Index card */
 
 .index-card {

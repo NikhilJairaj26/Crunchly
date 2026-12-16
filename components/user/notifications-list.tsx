@@ -17,6 +17,8 @@ const ORDER: Record<NotificationItem["type"], string> = {
   reply: "Reply",
   follow: "New regular",
   made: "Cooked it",
+  answer: "Answer",
+  solved: "It worked",
 };
 
 function line(n: NotificationItem) {
@@ -31,6 +33,10 @@ function line(n: NotificationItem) {
       return <>follows your kitchen now</>;
     case "made":
       return <>cooked your <b className="font-semibold">{n.recipe?.title}</b></>;
+    case "answer":
+      return <>answered <b className="font-semibold">{n.question?.title}</b></>;
+    case "solved":
+      return <>said your answer worked on <b className="font-semibold">{n.question?.title}</b></>;
   }
 }
 
@@ -47,8 +53,9 @@ export function NotificationsList({ items, unread }: { items: NotificationItem[]
     <div className="relative">
       <ul className="flex flex-col gap-5">
         {items.map((n) => {
-          const href =
-            n.type === "follow" || !n.recipe
+          const href = n.question
+            ? `/help/${n.question.id}`
+            : n.type === "follow" || !n.recipe
               ? `/u/${n.actor.username}`
               : `/r/${n.recipe.slug}${n.type === "like" ? "" : n.type === "made" ? "#cooked" : "#comments"}`;
           return (

@@ -98,13 +98,14 @@ export type Profile = UserSummary & {
 
 export type NotificationItem = {
   id: string;
-  type: "like" | "comment" | "reply" | "follow" | "made";
+  type: "like" | "comment" | "reply" | "follow" | "made" | "answer" | "solved";
   read: boolean;
   createdAt: string;
   actor: UserSummary;
   recipe: { slug: string; title: string } | null;
   excerpt: string | null;
   photoUrl: string | null;
+  question: { id: string; title: string } | null;
 };
 
 export type CookLog = {
@@ -130,6 +131,41 @@ export type FridgeMatch = {
 export type LeftoverGroup = { item: string; label: string; recipes: RecipeCard[] };
 
 export type Kitchen = { gear: string[]; diet: string; onboarded: boolean };
+
+/** A private shelf in someone's Recipe box. */
+export type Collection = { id: string; name: string; count: number; covers: string[] };
+
+export type QuestionSummary = {
+  id: string;
+  title: string;
+  excerpt: string | null;
+  photoUrl: string | null;
+  tags: string[];
+  answerCount: number;
+  solved: boolean;
+  author: UserSummary;
+  recipe: { slug: string; title: string } | null;
+  createdAt: string;
+  lastActivityAt: string;
+};
+
+export type Answer = {
+  id: string;
+  body: string;
+  photoUrl: string | null;
+  helpfulCount: number;
+  helpedByMe: boolean;
+  isSolution: boolean;
+  canDelete: boolean;
+  author: UserSummary;
+  createdAt: string;
+};
+
+export type QuestionDetail = QuestionSummary & {
+  body: string | null;
+  answers: Answer[];
+  isMine: boolean;
+};
 
 export type Page<T> = { items: T[]; nextCursor: string | null };
 
