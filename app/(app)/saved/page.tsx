@@ -21,7 +21,7 @@ export default function RecipeBoxPage({ searchParams }: Props) {
   return (
     <div className="max-w-6xl">
       <h1 className="display text-[2.5rem] leading-none">Recipe box</h1>
-      <p className="mt-2 mb-8 text-ink-2">Everything you&apos;ve saved and cooked, sorted the way you like. Only you can see this.</p>
+      <p className="mt-2 mb-8 text-ink-2">The ones you keep meaning to make, and the ones you already did. Your shelves are private.</p>
       <Suspense fallback={<GridSkeleton />}>
         <Box searchParams={searchParams} />
       </Suspense>
@@ -77,8 +77,8 @@ async function Shelf({ viewerId, active, isCustom }: { viewerId: string; active:
     return logs.length ? (
       <CookLogWall logs={logs} />
     ) : (
-      <Empty title="Nothing cooked yet" action={<Link href="/fridge" className={buttonClass("primary")}>Find something to cook</Link>}>
-        When you make someone&apos;s recipe, tap “I made this” on it. Your cooks collect here.
+      <Empty title="No cooks in here yet" action={<Link href="/fridge" className={buttonClass("primary")}>Find something to cook</Link>}>
+        Made something from here? Tap “I made this” on the recipe and it goes in the box, splashes and all.
       </Empty>
     );
   }
@@ -87,14 +87,14 @@ async function Shelf({ viewerId, active, isCustom }: { viewerId: string; active:
     return items.length ? (
       <RecipeGrid initial={{ items, nextCursor: null }} source={`/me/collections/${active}`} signedIn />
     ) : (
-      <Empty title="This shelf is empty">Tap the bookmark on any recipe and tick this shelf to add it here.</Empty>
+      <Empty title="An empty shelf">Tap the bookmark on a recipe, then tick this shelf.</Empty>
     );
   }
   const page = await listSaved({ viewerId, limit: 18 });
   return page.items.length ? (
     <RecipeGrid initial={page} source="/me/saved" signedIn />
   ) : (
-    <Empty title="Nothing saved yet" action={<Link href="/" className={buttonClass("primary")}>Browse recipes</Link>}>
+    <Empty title="Nothing put by" action={<Link href="/" className={buttonClass("primary")}>Browse recipes</Link>}>
       Tap the bookmark on any recipe to keep it here. You can sort them onto your own shelves too.
     </Empty>
   );

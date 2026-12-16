@@ -46,7 +46,7 @@ async function List({ params }: Props) {
           ))}
         </ul>
       ) : (
-        <Empty title="No one here yet" />
+        <Empty title="Nobody yet">They&apos;ll turn up once something smells good.</Empty>
       )}
     </>
   );

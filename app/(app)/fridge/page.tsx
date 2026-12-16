@@ -8,7 +8,7 @@ import { getKitchen } from "@/lib/services/users";
 
 export const metadata: Metadata = {
   title: "Your fridge",
-  description: "Put what you have on the fridge and see what you can cook tonight.",
+  description: "Half an onion, two eggs, last night's rice. See what it makes.",
 };
 
 export default async function FridgePage() {

@@ -1,5 +1,5 @@
 import "server-only";
-import { and, desc, eq, sql } from "drizzle-orm";
+import { and, desc, eq, isNull, sql } from "drizzle-orm";
 
 import { db } from "@/lib/db";
 import { comment, cookLog, notification, recipe, user } from "@/lib/db/schema";
@@ -51,6 +51,8 @@ const cols = {
   recipeId: recipe.id,
   slug: recipe.slug,
   title: recipe.title,
+  coverUrl: recipe.coverUrl,
+  hidden: sql<boolean>`${comment.deletedAt} is not null`,
 };
 
 type Row = { [K in keyof typeof cols]: unknown } & {
@@ -65,16 +67,20 @@ type Row = { [K in keyof typeof cols]: unknown } & {
   recipeId: string;
   slug: string;
   title: string;
+  coverUrl: string | null;
+  hidden: boolean;
 };
 
 function toLog(r: Row, viewerId: string | null): CookLog {
+  // A note that was taken down stays visible to the cook who wrote it, nobody else.
+  const hide = r.hidden && viewerId !== r.userId;
   return {
     id: r.id,
-    photoUrl: r.photoUrl,
-    note: r.note,
+    photoUrl: hide ? null : r.photoUrl,
+    note: hide ? null : r.note,
     createdAt: r.createdAt.toISOString(),
     cook: { id: r.userId, username: r.username ?? "", name: r.name, image: r.image },
-    recipe: { id: r.recipeId, slug: r.slug, title: r.title },
+    recipe: { id: r.recipeId, slug: r.slug, title: r.title, coverUrl: r.coverUrl },
     canDelete: viewerId === r.userId,
   };
 }
@@ -99,8 +105,29 @@ export async function listCooksBy(userId: string, viewerId: string | null, limit
     .from(cookLog)
     .innerJoin(user, eq(user.id, cookLog.userId))
     .innerJoin(recipe, eq(recipe.id, cookLog.recipeId))
+    .leftJoin(comment, eq(comment.cookLogId, cookLog.id))
     .where(and(eq(cookLog.userId, userId), eq(recipe.status, "published")))
     .orderBy(desc(cookLog.createdAt))
     .limit(limit);
   return rows.map((r) => toLog(r as Row, viewerId));
+}
+
+/** The last few things people made, one per cook and per dish, for the front page. */
+export async function latestMade(limit = 3): Promise<CookLog[]> {
+  const rows = await db
+    .select(cols)
+    .from(cookLog)
+    .innerJoin(user, eq(user.id, cookLog.userId))
+    .innerJoin(recipe, eq(recipe.id, cookLog.recipeId))
+    .innerJoin(comment, and(eq(comment.cookLogId, cookLog.id), isNull(comment.deletedAt)))
+    .where(eq(recipe.status, "published"))
+    .orderBy(desc(cookLog.createdAt))
+    .limit(30);
+  const seen = new Set<string>();
+  const fresh = (rows as Row[]).filter((r) => {
+    if (seen.has(r.userId) || seen.has(r.recipeId)) return false;
+    seen.add(r.userId).add(r.recipeId);
+    return true;
+  });
+  return fresh.slice(0, limit).map((r) => toLog(r, null));
 }

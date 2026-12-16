@@ -117,7 +117,7 @@ export type CookLog = {
   note: string | null;
   createdAt: string;
   cook: UserSummary;
-  recipe: { id: string; slug: string; title: string };
+  recipe: { id: string; slug: string; title: string; coverUrl: string | null };
   canDelete: boolean;
 };
 

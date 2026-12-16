@@ -57,7 +57,7 @@ export function Tonight() {
           <span id="tonight-heading" className="display block text-[1.45rem] leading-tight">
             What&apos;s for dinner?
           </span>
-          <span className="font-hand block text-[1.05rem] text-ink-2">Answer three things, get three ideas.</span>
+          <span className="font-hand block text-[1.05rem] text-ink-2">Three questions, three ideas.</span>
         </span>
         <CaretDown size={20} className={cn("shrink-0 text-ink-2 transition-transform", open && "rotate-180")} aria-hidden />
       </button>

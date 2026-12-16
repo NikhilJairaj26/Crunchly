@@ -7,7 +7,7 @@ import { user } from "@/lib/db/schema";
 import { ApiError } from "@/lib/api/errors";
 import { draftSchema } from "@/lib/services/ai-recipe";
 import { addComment, deleteComment, listComments } from "@/lib/services/comments";
-import { listCooksBy, listMadeBy, logCook } from "@/lib/services/cook-log";
+import { latestMade, listCooksBy, listMadeBy, logCook } from "@/lib/services/cook-log";
 import { matchFridge, setFridge, getFridge } from "@/lib/services/fridge";
 import { listNotifications } from "@/lib/services/notifications";
 import { createRecipe, getRecipeBySlug, leftoverIdeas, listFeed, pickTonight } from "@/lib/services/recipes";
@@ -180,7 +180,10 @@ describe("I made this", () => {
     const made = await logCook(eater, r.id, { note: "Meh." });
     await deleteComment(made.id, cook);
     expect(await listComments(r.id, null)).toEqual([]);
-    expect(await listCooksBy(eater, eater)).toHaveLength(1);
+    // The cook stays on their profile, but only they still see what they wrote.
+    expect((await listCooksBy(eater, eater))[0].note).toBe("Meh.");
+    expect((await listCooksBy(eater, cook))[0].note).toBeNull();
+    expect(await latestMade()).toEqual([]);
     expect((await getRecipeBySlug(r.slug, eater))!.madeCount).toBe(1);
   });
 

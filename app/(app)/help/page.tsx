@@ -14,7 +14,7 @@ import { getRecipeById } from "@/lib/services/recipes";
 
 export const metadata: Metadata = {
   title: "Kitchen help",
-  description: "Ask anything about cooking and get answers from people who've burnt it before.",
+  description: "Watery dal, sticky rice, coriander that dies in a day. Pin up a question and somebody will know.",
 };
 
 type Props = { searchParams: Promise<{ filter?: string; tag?: string; recipe?: string; ask?: string }> };
@@ -25,7 +25,7 @@ export default function HelpPage({ searchParams }: Props) {
       <header className="mb-8 max-w-2xl">
         <h1 className="display text-[2.6rem] leading-none">Kitchen help</h1>
         <p className="mt-3 text-lg text-ink-2">
-          Nobody&apos;s born knowing how much water goes in rice. Ask anything, or help someone who&apos;s stuck where you once were.
+          Watery dal, sticky rice, a lid that won&apos;t come off the cooker. Pin it up and somebody will know.
         </p>
       </header>
       <Suspense fallback={<Skeleton className="h-96" />}>
@@ -114,8 +114,8 @@ async function Board({ searchParams }: Props) {
           ))}
         </ul>
       ) : (
-        <Empty title={filter === "unanswered" ? "Every question has an answer" : "The board's empty"}>
-          {filter === "unanswered" ? "Nice work, everyone. Check back later." : "Be the first to pin a question up."}
+        <Empty title={filter === "unanswered" ? "All answered" : "Nothing on the board"}>
+          {filter === "unanswered" ? "Nobody's stuck right now. Somebody will be by dinner." : "What went wrong last time you cooked? Start there."}
         </Empty>
       )}
     </>

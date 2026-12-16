@@ -77,7 +77,7 @@ export function Welcome({ name, kitchen, cooks, next }: { name: string; kitchen:
         ) : (
           <>
             <h1 className="display text-[2.1rem] leading-[1.05] text-balance">Follow a few cooks</h1>
-            <p className="mt-2 mb-7 text-ink-2">Their recipes show up in your Following tab. These are people cooking for one or two.</p>
+            <p className="mt-2 mb-7 text-ink-2">What they cook turns up in your Following tab.</p>
             {cooks.length ? (
               <ul className="flex flex-col gap-4">
                 {cooks.map((c) => (
@@ -87,7 +87,7 @@ export function Welcome({ name, kitchen, cooks, next }: { name: string; kitchen:
                 ))}
               </ul>
             ) : (
-              <p className="font-hand text-[1.15rem] text-ink-2">You&apos;re early. Once people post, they&apos;ll show up here.</p>
+              <p className="font-hand text-[1.15rem] text-ink-2">You&apos;re early. The first cooks will show up here.</p>
             )}
           </>
         )}

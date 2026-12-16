@@ -151,7 +151,7 @@ export function Answers({
             <label htmlFor="answer-body" className="display block text-xl">
               {question.isMine ? "Add more detail or an update" : "Know the answer?"}
             </label>
-            <p className="mt-1 text-sm text-ink-2">Say what worked for you. Simple is good. Everyone started somewhere.</p>
+            <p className="mt-1 text-sm text-ink-2">Say what worked for you. Two lines is plenty.</p>
             <Textarea id="answer-body" value={body} onChange={(e) => setBody(e.target.value)} maxLength={2000} rows={4} className="mt-3" placeholder="Try this…" />
             <div className="mt-3 flex flex-wrap items-end justify-between gap-3">
               {uploadsEnabled ? <ImagePicker value={photoUrl} onChange={setPhotoUrl} kind="step" label="Add a photo" className="aspect-[4/3] w-32 rounded-lg bg-wash" /> : <span />}
@@ -162,7 +162,7 @@ export function Answers({
           </form>
         ) : (
           <div className="post flex flex-wrap items-center justify-between gap-4 px-5 py-5" style={{ "--tilt": "0deg" } as React.CSSProperties}>
-            <p className="text-ink-2">Know the answer? Join to help out.</p>
+            <p className="text-ink-2">Know this one? Join and tell them.</p>
             <Link href={`/signup?next=/help/${question.id}`} className={buttonClass("primary")}>
               Join and answer
             </Link>

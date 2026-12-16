@@ -80,7 +80,7 @@ async function Results({ searchParams }: Props) {
   ]);
 
   if (!recipes.length && !users.length) {
-    return <Empty title={`Nothing for “${q}”`}>Try an ingredient you have, like &quot;paneer&quot; or &quot;coconut&quot;.</Empty>;
+    return <Empty title={`No “${q}” here`}>Try one ingredient instead: paneer, coconut, eggs.</Empty>;
   }
 
   return (

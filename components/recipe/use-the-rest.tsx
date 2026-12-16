@@ -16,7 +16,7 @@ export function UseTheRest({ groups }: { groups: LeftoverGroup[] }) {
       <h2 id="rest-heading" className="display text-2xl">
         Use the rest
       </h2>
-      <p className="mt-1 text-ink-2">Bought a whole pack for this? Here&apos;s what to make with what&apos;s left.</p>
+      <p className="mt-1 text-ink-2">There&apos;s always half a packet left. Here&apos;s where it can go.</p>
       <div className="mt-7 flex flex-col gap-9">
         {groups.map((g) => (
           <div key={g.item}>

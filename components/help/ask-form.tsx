@@ -46,7 +46,7 @@ export function AskForm({
       <div className="post flex flex-wrap items-center justify-between gap-4 px-5 py-5 sm:px-6" style={{ "--tilt": "0deg" } as React.CSSProperties}>
         <p>
           <span className="display block text-xl">Stuck on something?</span>
-          <span className="text-ink-2">Join to ask a question or help someone else out.</span>
+          <span className="text-ink-2">Join and pin your question up.</span>
         </p>
         <Link href="/signup?next=/help" className={buttonClass("primary")}>
           Join and ask

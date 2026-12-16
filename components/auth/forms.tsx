@@ -127,9 +127,9 @@ export function SignupForm({ next, google }: { next: string; google: boolean }) 
 
   return (
     <>
-      <h1 className="display text-4xl">Join CrunchLy</h1>
+      <h1 className="display text-4xl">Pull up a stool</h1>
       <p className="mt-2 text-ink-2">
-        Already cooking with us?{" "}
+        Been here before?{" "}
         <Link href="/login" className="font-semibold text-ink underline underline-offset-4">
           Log in
         </Link>

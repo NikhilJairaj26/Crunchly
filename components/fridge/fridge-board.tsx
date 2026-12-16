@@ -149,7 +149,7 @@ export function FridgeBoard({
           </ul>
         ) : (
           <p className="font-hand mt-5 text-[1.1rem] leading-snug text-ink-2">
-            Nothing on here yet. Add what&apos;s in your fridge and on your shelf, even half an onion counts.
+            Go and look. Half an onion counts.
           </p>
         )}
 
@@ -206,8 +206,8 @@ export function FridgeBoard({
           <EmptyResults />
         ) : !shown.length && !loading ? (
           <div className="post max-w-md px-6 py-6" style={{ "--tilt": "-0.6deg" } as React.CSSProperties}>
-            <p className="display text-xl">Nothing matches yet.</p>
-            <p className="mt-1 text-ink-2">Add a base like rice, eggs, onions or bread. Most recipes start with one of those.</p>
+            <p className="display text-xl">Not enough for a meal yet.</p>
+            <p className="mt-1 text-ink-2">Is there rice? Eggs, onions, bread? Most dinners start with one of those.</p>
             <p className="mt-3 text-ink-2">
               Or{" "}
               <Link href="/help?ask=1" className="font-semibold text-ink underline underline-offset-4">
@@ -251,9 +251,9 @@ function EmptyResults() {
   return (
     <ol className="grid max-w-2xl gap-5 sm:grid-cols-3">
       {[
-        ["Stick it on", "Add what you've got, or scan a photo of your fridge."],
-        ["See what fits", "Recipes you can make right now come first."],
-        ["Cook, then stamp it", "Mark it tasted and tell the cook you made it."],
+        ["Stick it on", "Type what's in there, or take a photo of the shelf."],
+        ["See what fits", "What you can make without leaving the house comes first."],
+        ["Cook, then stamp it", "Tell whoever wrote it how yours came out."],
       ].map(([t, d], i) => (
         <li key={t} className="post px-5 py-5" style={{ "--tilt": `${[-1, 0.8, -0.4][i]}deg` } as React.CSSProperties}>
           <span className="font-hand text-[1.4rem] leading-none text-beet">{i + 1}.</span>

@@ -46,7 +46,7 @@ async function List({ params }: Props) {
           ))}
         </ul>
       ) : (
-        <Empty title="No one here yet" />
+        <Empty title="Not following anyone yet" />
       )}
     </>
   );
