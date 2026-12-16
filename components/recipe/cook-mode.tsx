@@ -59,7 +59,7 @@ function StepTimer({ minutes }: { minutes: number }) {
       onClick={() => (left === 0 ? setLeft(minutes * 60) : setRunning((r) => !r))}
       className={cn(
         "inline-flex items-center gap-3 rounded-xl px-5 py-3 text-xl font-semibold tabular transition-colors",
-        left === 0 ? "bg-saffron text-[#3a1d10]" : running ? "bg-basil text-basil-ink" : "bg-wash text-ink",
+        left === 0 ? "bg-beet text-paper" : running ? "bg-accent text-accent-ink" : "bg-wash text-ink",
       )}
       aria-label={running ? "Pause timer" : left === 0 ? "Reset timer" : "Start timer"}
     >
@@ -95,7 +95,7 @@ export function CookMode({ recipe }: { recipe: RecipeDetail }) {
 
   return (
     <div
-      className="flex min-h-dvh flex-col bg-paper"
+      className="flex min-h-dvh flex-col"
       onTouchStart={(e) => (touchX.current = e.touches[0].clientX)}
       onTouchEnd={(e) => {
         if (touchX.current == null) return;
@@ -131,12 +131,12 @@ export function CookMode({ recipe }: { recipe: RecipeDetail }) {
       {/* Progress: one segment per step */}
       <div className="flex gap-1 px-4 sm:px-8" aria-hidden>
         {recipe.steps.map((s, i) => (
-          <span key={s.id} className={cn("h-1.5 flex-1 rounded-full transition-colors", i <= index ? "bg-basil" : "bg-wash-2")} />
+          <span key={s.id} className={cn("h-1.5 flex-1 rounded-full transition-colors", i <= index ? "bg-accent" : "bg-wash-2")} />
         ))}
       </div>
 
       <main className="mx-auto flex w-full max-w-3xl flex-1 flex-col justify-center px-6 py-10 sm:px-10">
-        <p className="text-lg font-semibold text-basil" aria-live="polite">
+        <p className="text-lg font-semibold text-accent-text" aria-live="polite">
           Step {index + 1} of {total}
         </p>
         <p key={step.id} className="mt-4 text-[1.85rem] leading-[1.25] font-semibold tracking-[-0.01em] text-pretty sm:text-[2.4rem] [animation:rise_280ms_ease-out]">
@@ -152,7 +152,7 @@ export function CookMode({ recipe }: { recipe: RecipeDetail }) {
         </Link>
       </main>
 
-      <footer className="sticky bottom-0 flex items-center justify-between gap-3 border-t border-line bg-paper px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8">
+      <footer className="sticky bottom-0 flex items-center justify-between gap-3 border-t border-line bg-counter px-4 py-4 pb-[max(1rem,env(safe-area-inset-bottom))] sm:px-8">
         <button
           type="button"
           onClick={() => go(-1)}
@@ -163,11 +163,11 @@ export function CookMode({ recipe }: { recipe: RecipeDetail }) {
           Back
         </button>
         {isLast ? (
-          <Link href={`/r/${recipe.slug}#comments`} className="inline-flex h-14 items-center rounded-xl bg-basil px-7 text-lg font-semibold text-basil-ink">
+          <Link href={`/r/${recipe.slug}#comments`} className="inline-flex h-14 items-center rounded-xl bg-accent px-7 text-lg font-semibold text-accent-ink">
             Done. Leave a note
           </Link>
         ) : (
-          <button type="button" onClick={() => go(1)} className="inline-flex h-14 items-center gap-2 rounded-xl bg-basil px-7 text-lg font-semibold text-basil-ink">
+          <button type="button" onClick={() => go(1)} className="inline-flex h-14 items-center gap-2 rounded-xl bg-accent px-7 text-lg font-semibold text-accent-ink">
             Next step
             <CaretRight size={22} weight="bold" />
           </button>

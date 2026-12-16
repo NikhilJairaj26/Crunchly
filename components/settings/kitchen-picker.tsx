@@ -17,8 +17,8 @@ export function GearPicker({ value, onChange }: { value: string[]; onChange: (ne
             <label
               key={g.key}
               className={cn(
-                "relative flex cursor-pointer flex-col gap-0.5 rounded-xl px-3.5 py-3 transition-[background-color,box-shadow,transform] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-basil",
-                on ? "bg-paper shadow-[0_0_0_2px_var(--basil),0_10px_18px_-14px_var(--paper-shadow)]" : "bg-paper/60 shadow-[0_0_0_1px_var(--paper-edge)] hover:bg-paper",
+                "relative flex cursor-pointer flex-col gap-0.5 rounded-xl px-3.5 py-3 transition-[background-color,box-shadow,transform] has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text",
+                on ? "bg-paper shadow-[0_0_0_2px_var(--accent),0_10px_18px_-14px_var(--paper-shadow)]" : "bg-paper/60 shadow-[0_0_0_1px_var(--paper-edge)] hover:bg-paper",
               )}
             >
               <input
@@ -32,7 +32,7 @@ export function GearPicker({ value, onChange }: { value: string[]; onChange: (ne
                 <span
                   className={cn(
                     "flex size-5 shrink-0 items-center justify-center rounded-md transition-colors",
-                    on ? "bg-basil text-basil-ink" : "shadow-[inset_0_0_0_1.5px_var(--line)]",
+                    on ? "bg-accent text-accent-ink" : "shadow-[inset_0_0_0_1.5px_var(--line)]",
                   )}
                   aria-hidden
                 >
@@ -59,7 +59,7 @@ export function DietPicker({ value, onChange }: { value: string; onChange: (next
             <label
               key={d.key}
               className={cn(
-                "font-hand cursor-pointer px-4 pt-2 pb-1.5 text-[1.1rem] leading-none transition-transform odd:-rotate-1 even:rotate-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-basil",
+                "font-hand cursor-pointer px-4 pt-2 pb-1.5 text-[1.1rem] leading-none transition-transform odd:-rotate-1 even:rotate-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text",
                 on ? "tape text-ink" : "paper-label hover:-translate-y-px",
               )}
             >

@@ -62,7 +62,7 @@ export function Ingredients({ items, servings: baseServings }: { items: Ingredie
                   type="checkbox"
                   checked={done}
                   onChange={() => toggle(item.id)}
-                  className="mt-[0.3rem] size-[1rem] shrink-0 cursor-pointer accent-[var(--basil)]"
+                  className="mt-[0.3rem] size-[1rem] shrink-0 cursor-pointer accent-[var(--accent)]"
                 />
                 <span className={cn("transition-opacity", done && "line-through decoration-stamp decoration-2 opacity-50")}>
                   {qty || item.unit ? (

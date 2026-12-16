@@ -59,7 +59,7 @@ export function NotificationsList({ items, unread }: { items: NotificationItem[]
               ? `/u/${n.actor.username}`
               : `/r/${n.recipe.slug}${n.type === "like" ? "" : "#comments"}`;
           return (
-            <li key={n.id} className="drop-shadow-[0_6px_10px_rgb(23_35_26/0.12)]" style={{ transform: `rotate(${tiltFor(n.id)})` }}>
+            <li key={n.id} className="drop-shadow-[0_6px_10px_var(--paper-edge)]" style={{ transform: `rotate(${tiltFor(n.id)})` }}>
               <Link href={href} className="ticket block px-5 transition-transform hover:-translate-y-0.5">
                 <div className="flex items-center justify-between border-b border-dashed border-line pb-2 text-sm">
                   <span className={cn("font-hand text-lg leading-none", n.read ? "text-ink-2" : "text-stamp")}>{ORDER[n.type]}</span>

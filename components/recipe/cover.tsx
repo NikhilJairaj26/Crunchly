@@ -38,7 +38,7 @@ export function RecipeCover({ slug, title, coverUrl, cuisine, className, sizes, 
   }
   const c = coverFor(slug);
   return (
-    <div className={cn("@container relative overflow-hidden", className)} style={{ background: c.bg, color: c.fg }} aria-hidden>
+    <div className={cn("cover-type @container relative overflow-hidden", className)} style={{ background: c.bg, color: c.fg }} aria-hidden>
       {/* Plate rim: a quiet circle that makes the colour block read as food, not a button. */}
       <span
         className="pointer-events-none absolute -right-[16cqi] -bottom-[16cqi] size-[62cqi] rounded-full border-[4cqi] opacity-15"

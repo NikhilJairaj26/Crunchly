@@ -21,7 +21,7 @@ export default function AuthLayout({
         <MadeBy />
       </div>
       <aside
-        className="relative hidden items-center justify-center overflow-hidden bg-basil p-14 lg:flex"
+        className="relative hidden items-center justify-center overflow-hidden cloth p-14 lg:flex"
         aria-hidden
       >
         {/* A family recipe card, the thing CrunchLy is for. */}
@@ -51,10 +51,8 @@ export default function AuthLayout({
               <TastedStamp className="absolute -right-6 -bottom-8 w-40 -rotate-12" />
             </div>
           </div>
-          <p className="display mt-16 text-[3.2rem] leading-[0.95] text-[#f4f1c9]">
-            Somebody wants
-            <br />
-            your recipe.
+          <p className="paper-label mt-14 ml-6 inline-block rotate-1 px-5 pt-3 pb-2 text-[1.35rem] leading-snug text-ink">
+            Three whistles. Not four. Trust me on this.
           </p>
         </div>
       </aside>

@@ -38,7 +38,7 @@ export function AskForm({
   const [tags, setTags] = useState("");
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
-  const [example] = useState(() => EXAMPLES[Math.floor(Math.random() * EXAMPLES.length)]);
+  const [example] = useState(() => EXAMPLES[new Date().getUTCHours() % EXAMPLES.length]);
   const router = useRouter();
 
   if (!signedIn) {

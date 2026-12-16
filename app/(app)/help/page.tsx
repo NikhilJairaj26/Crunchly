@@ -82,7 +82,7 @@ async function Board({ searchParams }: Props) {
               aria-current={filter === f.key ? "page" : undefined}
               className={cn(
                 "inline-flex h-9 items-center rounded-lg px-3.5 text-[0.875rem] font-semibold",
-                filter === f.key ? "bg-ink text-counter" : "bg-paper text-ink-2 shadow-[0_0_0_1px_var(--paper-edge)] hover:text-ink",
+                filter === f.key ? "bg-chosen text-chosen-ink" : "bg-paper text-ink-2 shadow-[0_0_0_1px_var(--paper-edge)] hover:text-ink",
               )}
             >
               {f.label}

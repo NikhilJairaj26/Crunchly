@@ -61,7 +61,7 @@ export function FeedFilters({ state, tags }: { state: FeedFilterState; tags: str
               scroll={false}
               className={cn(
                 "inline-flex h-9 items-center gap-1.5 rounded-lg px-3 text-[0.875rem] font-semibold transition-colors",
-                t.on ? "bg-ink text-counter" : "bg-paper text-ink-2 shadow-[0_0_0_1px_var(--paper-edge)] hover:text-ink",
+                t.on ? "bg-chosen text-chosen-ink" : "bg-paper text-ink-2 shadow-[0_0_0_1px_var(--paper-edge)] hover:text-ink",
               )}
             >
               {t.on ? <Check size={15} weight="bold" aria-hidden /> : <Icon size={16} aria-hidden />}

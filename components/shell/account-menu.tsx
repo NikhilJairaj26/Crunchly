@@ -64,7 +64,7 @@ export function AccountMenu({ viewer, compact }: { viewer: NonNullable<NavViewer
         <div
           role="menu"
           className={cn(
-            "absolute z-40 w-60 rounded-xl bg-paper p-1.5 shadow-[0_0_0_1px_rgb(23_35_26/0.08),0_20px_40px_-18px_rgb(23_35_26/0.45)]",
+            "absolute z-40 w-60 rounded-xl bg-paper p-1.5 shadow-[0_0_0_1px_var(--paper-edge),0_20px_40px_-18px_var(--paper-shadow)]",
             compact ? "top-[calc(100%+0.5rem)] right-0" : "bottom-[calc(100%+0.5rem)] left-0",
           )}
         >

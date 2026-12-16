@@ -445,7 +445,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
 
         <Field label="Tags" hint="Up to 8. Press Enter after each." error={errors.tags}>
           {(p) => (
-            <div className="flex flex-wrap items-center gap-2 rounded-[var(--radius-field)] border border-line px-2 py-2 focus-within:border-basil">
+            <div className="flex flex-wrap items-center gap-2 rounded-[var(--radius-field)] border border-line px-2 py-2 focus-within:border-accent-text">
               {state.tags.map((t) => (
                 <span key={t} className="inline-flex items-center gap-1 rounded-lg bg-wash py-1 pr-1.5 pl-3 text-sm font-medium capitalize">
                   {t}
@@ -480,7 +480,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
           <p className="mb-4 text-sm text-ink-3">Type or paste a list. &quot;1 1/2 cups flour, sifted&quot; splits into amount, unit and name.</p>
           {errors.ingredients ? <p className="mb-3 text-sm text-beet">{errors.ingredients}</p> : null}
 
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd("ingredients")}>
+          <DndContext id="ingredients" sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd("ingredients")}>
             <SortableContext items={ingredientIds} strategy={verticalListSortingStrategy}>
               <ul className="flex flex-col gap-2">
                 {state.ingredients.map((i, idx) => (
@@ -533,7 +533,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
             Method
           </h2>
           {errors.steps ? <p className="mb-3 text-sm text-beet">{errors.steps}</p> : null}
-          <DndContext sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd("steps")}>
+          <DndContext id="steps" sensors={sensors} collisionDetection={closestCenter} onDragEnd={onDragEnd("steps")}>
             <SortableContext items={stepIds} strategy={verticalListSortingStrategy}>
               <ol className="flex flex-col gap-5">
                 {state.steps.map((s, idx) => (
@@ -541,7 +541,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
                     {(handle) => (
                       <div className="flex items-start gap-1.5">
                         {handle}
-                        <span className="display mt-1.5 w-7 shrink-0 text-2xl text-basil tabular">{idx + 1}</span>
+                        <span className="display mt-1.5 w-7 shrink-0 text-2xl text-accent-text tabular">{idx + 1}</span>
                         <div className="flex min-w-0 flex-1 flex-col gap-2">
                           <Textarea aria-label={`Step ${idx + 1}`} className={cn(unsure(`steps.${idx}`) && "border-saffron ring-2 ring-saffron/30")} value={s.body} onChange={(e) => updateStep(s.key, { body: e.target.value })} placeholder={idx === 0 ? "Heat the oil until it shimmers…" : "Then…"} rows={3} maxLength={1500} />
                           <div className="flex flex-wrap items-center gap-2">

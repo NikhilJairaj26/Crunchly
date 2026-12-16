@@ -79,7 +79,7 @@ export function AiHelper({ getDraft, onApply }: { getDraft: () => AiDraft; onApp
       <button
         type="button"
         onClick={() => setOpen(true)}
-        className="fixed right-4 bottom-24 z-30 inline-flex items-center gap-2 rounded-full bg-ink px-5 py-3.5 font-semibold text-counter shadow-[0_14px_30px_-12px_rgb(0_0_0/0.5)] hover:brightness-110 lg:right-8 lg:bottom-8"
+        className="fixed right-4 bottom-24 z-30 inline-flex items-center gap-2 rounded-full bg-chosen px-5 py-3.5 font-semibold text-chosen-ink shadow-[0_14px_30px_-12px_var(--paper-shadow)] hover:brightness-110 lg:right-8 lg:bottom-8"
       >
         <ChatCircleDots size={22} weight="fill" />
         Recipe helper
@@ -91,7 +91,7 @@ export function AiHelper({ getDraft, onApply }: { getDraft: () => AiDraft; onApp
   return (
     <aside
       aria-label="Recipe helper"
-      className="fixed inset-x-2 bottom-20 z-40 flex max-h-[70dvh] flex-col rounded-2xl bg-paper shadow-[0_0_0_1px_var(--paper-edge),0_30px_60px_-20px_rgb(0_0_0/0.45)] sm:inset-x-auto sm:right-6 sm:w-[24rem] lg:bottom-6"
+      className="fixed inset-x-2 bottom-20 z-40 flex max-h-[70dvh] flex-col rounded-2xl bg-paper shadow-[0_0_0_1px_var(--paper-edge),0_30px_60px_-20px_var(--paper-shadow)] sm:inset-x-auto sm:right-6 sm:w-[24rem] lg:bottom-6"
     >
       <header className="flex items-center justify-between border-b border-line px-4 py-3">
         <div>
@@ -107,7 +107,7 @@ export function AiHelper({ getDraft, onApply }: { getDraft: () => AiDraft; onApp
         <ul className="flex flex-col gap-3">
           {msgs.map((m, i) => (
             <li key={i} className={cn("max-w-[88%]", m.from === "you" ? "self-end" : "self-start")}>
-              <div className={cn("rounded-2xl px-3.5 py-2.5 text-[0.95rem] leading-snug", m.from === "you" ? "rounded-br-md bg-basil text-basil-ink" : "rounded-bl-md bg-wash")}>
+              <div className={cn("rounded-2xl px-3.5 py-2.5 text-[0.95rem] leading-snug", m.from === "you" ? "rounded-br-md bg-accent text-accent-ink" : "rounded-bl-md bg-wash")}>
                 {m.text}
               </div>
               {m.from === "helper" && m.proposal ? (
@@ -163,7 +163,7 @@ export function AiHelper({ getDraft, onApply }: { getDraft: () => AiDraft; onApp
           type="button"
           onClick={recording ? recorder.stop : recorder.start}
           disabled={pending}
-          className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", recording ? "bg-beet text-white" : "bg-wash text-ink hover:bg-wash-2")}
+          className={cn("flex size-10 shrink-0 items-center justify-center rounded-xl", recording ? "bg-beet text-paper" : "bg-wash text-ink hover:bg-wash-2")}
           aria-label={recording ? "Stop recording" : "Say it instead"}
         >
           {recording ? <Stop size={18} weight="fill" /> : <Microphone size={18} weight="fill" />}
@@ -181,9 +181,9 @@ export function AiHelper({ getDraft, onApply }: { getDraft: () => AiDraft; onApp
           maxLength={600}
           placeholder={recording ? "Listening…" : "e.g. make it for one person"}
           aria-label="Ask the helper"
-          className="max-h-28 min-h-10 flex-1 resize-none rounded-xl border border-line bg-paper px-3 py-2 text-[0.95rem] outline-none focus:border-basil"
+          className="max-h-28 min-h-10 flex-1 resize-none rounded-xl border border-line bg-paper px-3 py-2 text-[0.95rem] outline-none focus:border-accent-text"
         />
-        <button type="submit" disabled={pending || !input.trim()} className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-basil text-basil-ink disabled:opacity-40" aria-label="Send">
+        <button type="submit" disabled={pending || !input.trim()} className="flex size-10 shrink-0 items-center justify-center rounded-xl bg-accent text-accent-ink disabled:opacity-40" aria-label="Send">
           <PaperPlaneRight size={18} weight="fill" />
         </button>
       </form>

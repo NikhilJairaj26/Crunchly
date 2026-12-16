@@ -77,7 +77,7 @@ export function Tonight() {
                           <label
                             key={value}
                             className={cn(
-                              "font-hand cursor-pointer px-3.5 pt-1.5 pb-1 text-[1.05rem] leading-none transition-transform odd:-rotate-1 even:rotate-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-basil",
+                              "font-hand cursor-pointer px-3.5 pt-1.5 pb-1 text-[1.05rem] leading-none transition-transform odd:-rotate-1 even:rotate-1 has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text",
                               on ? "tape text-ink" : "paper-label hover:-translate-y-px",
                             )}
                           >

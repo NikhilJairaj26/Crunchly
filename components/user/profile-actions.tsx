@@ -43,7 +43,7 @@ export function ProfileActions({ username, userId, name, isFollowing, isBlocked,
             <DotsThree size={22} weight="bold" />
           </button>
           {menu ? (
-            <div className="absolute right-0 z-20 mt-2 flex w-48 flex-col gap-1 rounded-2xl border border-line bg-paper p-2 shadow-[0_12px_32px_-12px_rgb(23_35_26/0.25)]" onMouseLeave={() => setMenu(false)}>
+            <div className="absolute right-0 z-20 mt-2 flex w-48 flex-col gap-1 rounded-2xl border border-line bg-paper p-2 shadow-[0_12px_32px_-12px_var(--paper-shadow)]" onMouseLeave={() => setMenu(false)}>
               <button type="button" onClick={() => { setMenu(false); setConfirm(true); }} className="flex items-center gap-2 rounded-xl px-3 py-2 text-left text-sm hover:bg-wash">
                 <Prohibit size={16} />
                 {isBlocked ? "Unblock" : "Block"}

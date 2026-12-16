@@ -49,7 +49,7 @@ export function Welcome({ name, kitchen, cooks, next }: { name: string; kitchen:
             <span
               className={cn(
                 "font-hand flex size-8 items-center justify-center rounded-full text-[1.05rem] leading-none transition-colors",
-                i < step ? "bg-basil text-basil-ink" : i === step ? "bg-ink text-counter" : "bg-wash text-ink-3",
+                i < step ? "bg-accent text-accent-ink" : i === step ? "bg-chosen text-chosen-ink" : "bg-wash text-ink-3",
               )}
             >
               {i + 1}

@@ -3,7 +3,7 @@ import { useId } from "react";
 import { cn } from "@/lib/cn";
 
 const control =
-  "w-full rounded-[var(--radius-field)] border border-line bg-paper px-3.5 text-[0.9375rem] text-ink placeholder:text-ink-3 transition-colors outline-none focus:border-basil focus:ring-2 focus:ring-basil/20 aria-invalid:border-beet disabled:opacity-60";
+  "w-full rounded-[var(--radius-field)] border border-line bg-paper px-3.5 text-[0.9375rem] text-ink placeholder:text-ink-3 transition-colors outline-none focus:border-accent-text focus:ring-2 focus:ring-accent/35 aria-invalid:border-beet disabled:opacity-60";
 
 export function Input({ className, ...props }: React.InputHTMLAttributes<HTMLInputElement>) {
   return <input className={cn(control, "h-11", className)} {...props} />;

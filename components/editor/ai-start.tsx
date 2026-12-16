@@ -67,7 +67,7 @@ export function AiStart({ onDraft, onSkip }: { onDraft: (d: AiDraft) => void; on
               aria-pressed={recording}
               className={cn(
                 "relative flex size-16 shrink-0 items-center justify-center rounded-full transition-colors disabled:opacity-50",
-                recording ? "bg-beet text-white" : "bg-basil text-basil-ink hover:brightness-110",
+                recording ? "bg-beet text-paper" : "bg-accent text-accent-ink hover:brightness-110",
               )}
               aria-label={recording ? "Stop recording" : "Record the recipe"}
             >

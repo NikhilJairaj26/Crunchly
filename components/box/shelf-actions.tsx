@@ -84,7 +84,7 @@ export function ShelfActions({ id, name }: { id: string; name: string }) {
             onChange={(e) => setValue(e.target.value)}
             maxLength={40}
             aria-label="Shelf name"
-            className="font-hand h-10 rounded-lg border border-line bg-paper px-3 text-[1.2rem] outline-none focus:border-basil"
+            className="font-hand h-10 rounded-lg border border-line bg-paper px-3 text-[1.2rem] outline-none focus:border-accent-text"
           />
           <Button size="sm" type="submit" disabled={!value.trim()}>
             Save

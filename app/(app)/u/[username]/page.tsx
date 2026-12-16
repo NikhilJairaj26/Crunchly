@@ -92,7 +92,7 @@ async function ProfileView({ params }: Props) {
                 </span>
               ) : null}
               {profile.website ? (
-                <a href={profile.website} target="_blank" rel="noopener nofollow ugc" className="inline-flex items-center gap-1.5 font-semibold text-basil hover:underline">
+                <a href={profile.website} target="_blank" rel="noopener nofollow ugc" className="inline-flex items-center gap-1.5 font-semibold text-accent-text hover:underline">
                   <LinkSimple size={16} aria-hidden /> {hostOf(profile.website)}
                 </a>
               ) : null}

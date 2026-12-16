@@ -96,7 +96,7 @@ export function Answers({
         {answers.map((a) => (
           <li key={a.id} className={cn("post ruled relative pt-4 pr-5 pb-3 pl-10", a.isSolution && "shadow-[0_0_0_2px_var(--basil),0_18px_30px_-24px_var(--paper-shadow)]")} style={{ "--tilt": tiltFor(a.id, 0.5) } as React.CSSProperties}>
             {a.isSolution ? (
-              <span className="absolute -top-3 right-5 inline-flex rotate-2 items-center gap-1 rounded-md bg-basil px-2 py-1 text-xs font-bold text-basil-ink">
+              <span className="absolute -top-3 right-5 inline-flex rotate-2 items-center gap-1 rounded-md bg-accent px-2 py-1 text-xs font-bold text-accent-ink">
                 <CheckCircle size={14} weight="fill" /> This worked for {question.author.name.split(" ")[0]}
               </span>
             ) : null}

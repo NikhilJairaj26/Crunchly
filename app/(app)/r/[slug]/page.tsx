@@ -221,7 +221,7 @@ async function Recipe({ params }: Props) {
             <ol className="flex flex-col gap-8">
               {recipe.steps.map((s, i) => (
                 <li key={s.id} className="grid grid-cols-[2.5rem_1fr] gap-x-3">
-                  <span className="display text-3xl leading-none text-basil tabular" aria-hidden>
+                  <span className="display text-3xl leading-none text-accent-text tabular" aria-hidden>
                     {i + 1}
                   </span>
                   <div>

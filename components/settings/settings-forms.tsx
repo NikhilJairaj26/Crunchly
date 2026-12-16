@@ -186,9 +186,11 @@ function Appearance() {
   );
 
   useEffect(() => {
-    const root = document.documentElement;
-    root.classList.remove("light", "dark");
-    if (theme === "light" || theme === "dark") root.classList.add(theme);
+    const night = matchMedia("(prefers-color-scheme: dark)");
+    const apply = () => document.documentElement.classList.toggle("dark", theme === "dark" || (theme === "system" && night.matches));
+    apply();
+    night.addEventListener("change", apply);
+    return () => night.removeEventListener("change", apply);
   }, [theme]);
 
   function pick(next: string) {
@@ -219,18 +221,18 @@ function Appearance() {
             onClick={() => pick(key)}
             className={cn(
               "flex flex-col items-start gap-2 rounded-xl p-2.5 text-left text-sm font-semibold transition-shadow",
-              theme === key ? "shadow-[0_0_0_2px_var(--basil)]" : "shadow-[0_0_0_1px_var(--paper-edge)] hover:shadow-[0_0_0_1px_var(--ink-3)]",
+              theme === key ? "shadow-[0_0_0_2px_var(--accent)]" : "shadow-[0_0_0_1px_var(--paper-edge)] hover:shadow-[0_0_0_1px_var(--ink-3)]",
             )}
           >
             <span
               aria-hidden
               className={cn(
                 "flex h-14 w-full items-end gap-1 rounded-lg p-1.5",
-                key === "dark" ? "bg-[#0b0f0c]" : key === "light" ? "bg-[#eef0e8]" : "bg-[linear-gradient(110deg,#eef0e8_50%,#0b0f0c_50%)]",
+                key === "dark" ? "bg-[#241a14]" : key === "light" ? "bg-[#e7d9c3]" : "bg-[linear-gradient(110deg,#e7d9c3_50%,#241a14_50%)]",
               )}
             >
-              <span className={cn("h-8 w-6 rounded-[3px]", key === "dark" ? "bg-[#1d241e]" : "bg-white")} />
-              <span className={cn("h-6 w-6 rounded-[3px]", key === "light" ? "bg-white" : "bg-[#1d241e]")} />
+              <span className={cn("h-8 w-6 rounded-[3px]", key === "dark" ? "bg-[#443429]" : "bg-[#fffcf5]")} />
+              <span className={cn("h-6 w-6 rounded-[3px]", key === "light" ? "bg-[#fffcf5]" : "bg-[#443429]")} />
             </span>
             {label}
           </button>

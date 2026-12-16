@@ -310,10 +310,10 @@ function AddItem({ onAdd, exclude }: { onAdd: (key: string) => void; exclude: st
         aria-expanded={open}
         aria-controls="fridge-suggestions"
         aria-activedescendant={open && results[active] ? `fridge-opt-${results[active].key}` : undefined}
-        className="h-12 w-full rounded-xl border border-ink/10 bg-paper pr-3 pl-10 text-[0.98rem] shadow-[inset_0_1px_2px_rgb(23_35_26/0.06)] outline-none placeholder:text-ink-3 focus:border-basil"
+        className="h-12 w-full rounded-xl border border-ink/10 bg-paper pr-3 pl-10 text-[0.98rem] shadow-[inset_0_1px_2px_var(--paper-edge)] outline-none placeholder:text-ink-3 focus:border-accent-text"
       />
       {open ? (
-        <ul id="fridge-suggestions" role="listbox" className="absolute inset-x-0 top-[calc(100%+0.4rem)] z-20 overflow-hidden rounded-xl bg-paper py-1 shadow-[0_0_0_1px_rgb(23_35_26/0.08),0_18px_30px_-16px_rgb(23_35_26/0.4)]">
+        <ul id="fridge-suggestions" role="listbox" className="absolute inset-x-0 top-[calc(100%+0.4rem)] z-20 overflow-hidden rounded-xl bg-paper py-1 shadow-[0_0_0_1px_var(--paper-edge),0_18px_30px_-16px_var(--paper-shadow)]">
           {results.length ? (
             results.map((p, i) => (
               <li
@@ -394,7 +394,7 @@ function Scan({ signedIn, onFound }: { signedIn: boolean; onFound: (keys: string
       )}
 
       {found ? (
-        <div className="mt-4 rounded-xl bg-paper/70 p-4 shadow-[inset_0_0_0_1px_rgb(23_35_26/0.08)]">
+        <div className="mt-4 rounded-xl bg-paper/70 p-4 shadow-[inset_0_0_0_1px_var(--paper-edge)]">
           <p className="font-hand text-[1.1rem] leading-none text-ink">Spotted in your photo</p>
           <div className="mt-3 flex flex-wrap gap-2">
             {found.items.map((k) => (

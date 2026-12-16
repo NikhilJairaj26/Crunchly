@@ -149,7 +149,7 @@ export function SaveButton({ recipeId, saved: initialSaved, signedIn, size = "md
         className={cn(
           "inline-flex items-center gap-1.5 rounded-lg font-semibold transition-colors",
           size === "sm" ? "h-8 px-2 text-sm" : "h-10 px-3",
-          saved ? "text-basil" : "text-ink-2 hover:text-ink",
+          saved ? "text-accent-text" : "text-ink-2 hover:text-ink",
           className,
         )}
       >

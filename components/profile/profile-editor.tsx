@@ -130,7 +130,7 @@ export function ProfileEditor({ me, uploadsEnabled }: { me: Me; uploadsEnabled: 
 
           <Field label="Username" hint="Your profile link. Old links stop working if you change it." error={errors.username}>
             {(p) => (
-              <div className="flex items-center rounded-[var(--radius-field)] border border-line bg-paper focus-within:border-basil focus-within:ring-2 focus-within:ring-basil/20">
+              <div className="flex items-center rounded-[var(--radius-field)] border border-line bg-paper focus-within:border-accent-text focus-within:ring-2 focus-within:ring-accent/35">
                 <span className="pl-3.5 text-[0.9375rem] text-ink-3">crunchly…/u/</span>
                 <input
                   {...p}

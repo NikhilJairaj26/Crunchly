@@ -34,8 +34,8 @@ export const metadata: Metadata = {
 
 export const viewport: Viewport = {
   themeColor: [
-    { media: "(prefers-color-scheme: light)", color: "#eef0e8" },
-    { media: "(prefers-color-scheme: dark)", color: "#0e130f" },
+    { media: "(prefers-color-scheme: light)", color: "#e7d9c3" },
+    { media: "(prefers-color-scheme: dark)", color: "#241a14" },
   ],
 };
 
@@ -47,7 +47,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {/* Apply a theme picked in Settings before first paint, so there's no flash. */}
         <script
           dangerouslySetInnerHTML={{
-            __html: `try{var t=localStorage.getItem("crunchly.theme");if(t==="dark"||t==="light")document.documentElement.classList.add(t)}catch(e){}`,
+            __html: `try{var m=matchMedia("(prefers-color-scheme: dark)"),f=function(){var t=localStorage.getItem("crunchly.theme");document.documentElement.classList.toggle("dark",t?t==="dark":m.matches)};f();m.addEventListener("change",f)}catch(e){}`,
           }}
         />
       </head>
@@ -56,7 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         <Toaster
           position="bottom-center"
           toastOptions={{
-            className: "!rounded-2xl !border-line !bg-ink !text-paper !font-sans",
+            className: "!rounded-2xl !border-line !bg-chosen !text-chosen-ink !font-sans",
           }}
         />
       </body>

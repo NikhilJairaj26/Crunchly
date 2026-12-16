@@ -83,7 +83,7 @@ export function SaveMenu({ recipeId, onClose, onRemoved }: { recipeId: string; o
       ref={root}
       role="dialog"
       aria-label="Save to"
-      className="absolute right-0 bottom-[calc(100%+0.5rem)] z-40 w-64 rounded-xl bg-paper p-2 text-left shadow-[0_0_0_1px_var(--paper-edge),0_20px_40px_-18px_rgb(0_0_0/0.45)]"
+      className="absolute right-0 bottom-[calc(100%+0.5rem)] z-40 w-64 rounded-xl bg-paper p-2 text-left shadow-[0_0_0_1px_var(--paper-edge),0_20px_40px_-18px_var(--paper-shadow)]"
     >
       <p className="flex items-center gap-1.5 px-2 pt-1.5 pb-2 text-sm font-semibold text-basil">
         <Check size={15} weight="bold" /> Saved to your Recipe box
@@ -100,7 +100,7 @@ export function SaveMenu({ recipeId, onClose, onRemoved }: { recipeId: string; o
             return (
               <li key={c.id}>
                 <button type="button" onClick={() => toggle(c.id)} aria-pressed={checked} className="flex w-full items-center gap-2.5 rounded-lg px-2 py-2 text-[0.95rem] hover:bg-wash">
-                  <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-md", checked ? "bg-basil text-basil-ink" : "shadow-[inset_0_0_0_1.5px_var(--line)]")}>
+                  <span className={cn("flex size-5 shrink-0 items-center justify-center rounded-md", checked ? "bg-accent text-accent-ink" : "shadow-[inset_0_0_0_1.5px_var(--line)]")}>
                     {checked ? <Check size={13} weight="bold" /> : null}
                   </span>
                   <span className="min-w-0 flex-1 truncate">{c.name}</span>
@@ -121,7 +121,7 @@ export function SaveMenu({ recipeId, onClose, onRemoved }: { recipeId: string; o
           className="h-9 min-w-0 flex-1 bg-transparent text-[0.95rem] outline-none placeholder:text-ink-3"
         />
         {name.trim() ? (
-          <button type="submit" disabled={busy} className="rounded-lg bg-basil px-2.5 py-1 text-sm font-semibold text-basil-ink">
+          <button type="submit" disabled={busy} className="rounded-lg bg-accent px-2.5 py-1 text-sm font-semibold text-accent-ink">
             Add
           </button>
         ) : null}

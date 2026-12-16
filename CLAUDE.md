@@ -71,12 +71,19 @@ profiles, onboarding, account menu + separate Settings and Edit profile pages, d
 30 min or less, Serves 1–2), Recipe box (Saved, Cooked, private user shelves), Kitchen help Q&A board
 (answers, "This helped", asker marks "This worked", linked from recipes, cook mode and the fridge).
 
-## Design system: "paper on a counter"
+## Design system: the counter, the cloth and the lamp
 
-Hand-made kitchen paper look, not a generic SaaS UI. Keep new screens in this language.
-- Colours are CSS variables in `app/globals.css`: `--counter`, `--wash`, `--wash-2`, `--paper`, `--card-stock`,
-  `--paper-edge`, `--paper-shadow`, plus ink/line tokens. Dark mode is `:root.dark` (stored in
-  `localStorage "crunchly.theme"`, set by an inline script in `app/layout.tsx`).
+Hand-made paper lying on a kitchen counter, not a generic SaaS UI. Keep new screens in this language.
+- Light is a worn wooden board by a window; dark is the same kitchen at night under one warm lamp. Never near-black, never
+  pure white. Text meets WCAG AA in both.
+- Colours are CSS variables in `app/globals.css`, defined once in `:root` and once in `:root.dark`: `--counter`, `--wash`,
+  `--paper`, `--card-stock`, `--paper-edge`, `--paper-light`, `--paper-shadow`, plus ink/line tokens.
+- Colour has jobs. Turmeric (`accent`, `accent-ink` on it, `accent-text` for links and numbers) is for doing things. Curry leaf
+  (`basil`) only means good: you have it, it worked. Chilli (`stamp`, `beet`) is ink: stamps, badges, errors. `chosen` is a
+  picked filter. Never hard-code a hex in a component.
+- `.cloth` (+ `.cloth-fringe`) is the red-checked gamcha: the one memorable element. At most one per page.
+- `.dark` is always set on `<html>` by the inline script in `app/layout.tsx` (Settings choice in `localStorage
+  "crunchly.theme"`, else the device). Photos dim slightly in dark.
 - Utility classes: `.post` (tilted paper card), `.perforated`, `.marker` (highlighter), `.paper-label`, `.tape`,
   `.ruled` (lined index card), `.ticket`, `.fridge-door`, `.magnet[data-cat]`, `.pinned` (pushpin, `--pin`).
 - Fonts: Bricolage Grotesque for headings (`.display`), Kalam for handwritten bits (`.font-hand`).

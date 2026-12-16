@@ -162,7 +162,7 @@ export function TabBar({ viewer }: { viewer: NavViewer }) {
                 className="relative flex h-14 w-14 items-center justify-center"
               >
                 {isCreate ? (
-                  <span className="group flex size-11 items-center justify-center rounded-xl bg-basil text-basil-ink">
+                  <span className="group flex size-11 items-center justify-center rounded-xl bg-accent text-accent-ink">
                     <PotIcon className="text-[1.45rem]" />
                   </span>
                 ) : (
