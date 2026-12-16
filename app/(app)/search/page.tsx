@@ -18,7 +18,7 @@ type Props = { searchParams: Promise<{ q?: string }> };
 export default function SearchPage({ searchParams }: Props) {
   return (
     <div className="max-w-6xl">
-      <Suspense fallback={<div className="h-14 rounded-full bg-wash" />}>
+      <Suspense fallback={<div className="h-14 rounded-xl bg-wash" />}>
         <Box searchParams={searchParams} />
       </Suspense>
       <div className="mt-10">
@@ -50,7 +50,7 @@ async function Results({ searchParams }: Props) {
             <ul className="flex flex-wrap gap-2">
               {tags.map((t) => (
                 <li key={t}>
-                  <Link href={`/?tag=${encodeURIComponent(t)}`} className="block rounded-full border border-line px-4 py-2 font-medium capitalize hover:border-ink">
+                  <Link href={`/?tag=${encodeURIComponent(t)}`} className="paper-label block px-4 pt-2 pb-1.5 text-[1.1rem] capitalize">
                     {t}
                   </Link>
                 </li>

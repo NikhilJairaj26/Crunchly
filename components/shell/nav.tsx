@@ -55,7 +55,7 @@ function Badge({ count }: { count?: number }) {
 export function SideNav({ viewer }: { viewer: NavViewer }) {
   const pathname = usePathname();
   return (
-    <nav aria-label="Main" className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col border-r border-line px-4 py-6 lg:flex">
+    <nav aria-label="Main" className="sticky top-0 hidden h-dvh w-60 shrink-0 flex-col px-4 py-6 lg:flex">
       <Link href="/" className="mb-8 px-3" aria-label="CrunchLy home">
         <Logo />
       </Link>
@@ -69,15 +69,15 @@ export function SideNav({ viewer }: { viewer: NavViewer }) {
                 href={item.href}
                 aria-current={active ? "page" : undefined}
                 className={cn(
-                  "relative flex items-center gap-3.5 rounded-full px-3 py-2.5 text-[1.05rem] transition-colors",
-                  active ? "bg-wash font-semibold text-ink" : "text-ink-2 hover:bg-wash hover:text-ink",
+                  "relative flex items-center gap-3.5 rounded-lg px-3 py-2.5 text-[1.05rem] transition-colors",
+                  active ? "font-semibold text-ink" : "text-ink-2 hover:text-ink",
                 )}
               >
                 <span className="relative">
                   <Icon size={24} weight={active ? "fill" : "regular"} />
                   <Badge count={item.badge} />
                 </span>
-                {item.label}
+                <span className={active ? "marker" : undefined}>{item.label}</span>
               </Link>
             </li>
           );
@@ -104,7 +104,7 @@ export function SideNav({ viewer }: { viewer: NavViewer }) {
 
       <div className="mt-auto flex flex-col gap-4 px-3">
         {viewer ? (
-          <Link href="/settings" className="flex items-center gap-3 rounded-full py-1 text-sm text-ink-2 hover:text-ink">
+          <Link href="/settings" className="flex items-center gap-3 rounded-lg py-1 text-sm text-ink-2 hover:text-ink">
             <Avatar name={viewer.name} username={viewer.username} image={viewer.image} size={32} />
             <span className="min-w-0 flex-1 truncate">
               <span className="block truncate font-semibold text-ink">{viewer.name}</span>
@@ -121,12 +121,12 @@ export function SideNav({ viewer }: { viewer: NavViewer }) {
 
 export function TopBar({ viewer }: { viewer: NavViewer }) {
   return (
-    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-line bg-paper/90 px-4 backdrop-blur lg:hidden">
+    <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-ink/10 bg-counter/90 px-4 backdrop-blur lg:hidden">
       <Link href="/" aria-label="CrunchLy home">
         <Logo className="[&_svg]:size-7 [&_span]:text-[1.35rem]" />
       </Link>
       {viewer ? (
-        <Link href="/settings" aria-label="Settings" className="rounded-full p-1 text-ink-2 hover:bg-wash">
+        <Link href="/settings" aria-label="Settings" className="rounded-lg p-1 text-ink-2 hover:bg-wash">
           <GearSix size={24} />
         </Link>
       ) : (
@@ -148,7 +148,7 @@ export function TabBar({ viewer }: { viewer: NavViewer }) {
   return (
     <nav
       aria-label="Main"
-      className="fixed inset-x-0 bottom-0 z-30 border-t border-line bg-paper/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
+      className="fixed inset-x-0 bottom-0 z-30 border-t border-ink/10 bg-counter/95 pb-[env(safe-area-inset-bottom)] backdrop-blur lg:hidden"
     >
       <ul className="mx-auto flex max-w-md items-center justify-around">
         {tabs.map((item) => {
@@ -164,7 +164,7 @@ export function TabBar({ viewer }: { viewer: NavViewer }) {
                 className="relative flex h-14 w-14 items-center justify-center"
               >
                 {isCreate ? (
-                  <span className="group flex size-11 items-center justify-center rounded-full bg-basil text-basil-ink">
+                  <span className="group flex size-11 items-center justify-center rounded-xl bg-basil text-basil-ink">
                     <PotIcon className="text-[1.45rem]" />
                   </span>
                 ) : (

@@ -28,7 +28,7 @@ async function Navs({ part }: { part: "side" | "top" | "tabs" }) {
 export default function AppLayout({ children }: { children: React.ReactNode }) {
   return (
     <div className="mx-auto flex max-w-[1440px]">
-      <Suspense fallback={<div className="hidden w-60 shrink-0 border-r border-line lg:block" />}>
+      <Suspense fallback={<div className="hidden w-60 shrink-0 lg:block" />}>
         <Navs part="side" />
       </Suspense>
       <div className="min-w-0 flex-1">

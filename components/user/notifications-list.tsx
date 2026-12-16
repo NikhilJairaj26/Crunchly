@@ -41,9 +41,7 @@ export function NotificationsList({ items, unread }: { items: NotificationItem[]
   }, [unread, router]);
 
   return (
-    <div className="relative rounded-[var(--radius-card)] bg-wash px-4 pt-0 pb-6 sm:px-7">
-      {/* The ticket rail */}
-      <div className="-mx-4 mb-6 h-3.5 rounded-t-[var(--radius-card)] bg-gradient-to-b from-ink-3/70 to-ink-3/40 sm:-mx-7" aria-hidden />
+    <div className="relative">
       <ul className="flex flex-col gap-5">
         {items.map((n) => {
           const href = n.type === "follow" || !n.recipe ? `/u/${n.actor.username}` : `/r/${n.recipe.slug}${n.type === "like" ? "" : "#comments"}`;

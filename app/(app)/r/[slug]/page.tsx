@@ -125,7 +125,7 @@ async function Recipe({ params }: Props) {
             <ul className="mb-4 flex flex-wrap gap-2" aria-label="Tags">
               {recipe.tags.map((t) => (
                 <li key={t}>
-                  <Link href={`/?tag=${encodeURIComponent(t)}`} className="rounded-full bg-wash px-3 py-1 text-sm font-medium capitalize text-ink-2 hover:text-ink">
+                  <Link href={`/?tag=${encodeURIComponent(t)}`} className="paper-label inline-block px-3 pt-1.5 pb-1 text-[1rem] capitalize odd:-rotate-1 even:rotate-1">
                     {t}
                   </Link>
                 </li>
@@ -135,7 +135,7 @@ async function Recipe({ params }: Props) {
 
           <h1 className="display text-[2.4rem] leading-[1] text-balance sm:text-[3.25rem]">{recipe.title}</h1>
 
-          <Link href={`/u/${recipe.author.username}`} className="mt-5 inline-flex items-center gap-3 rounded-full pr-3 hover:bg-wash">
+          <Link href={`/u/${recipe.author.username}`} className="mt-5 inline-flex items-center gap-3 rounded-lg pr-3 hover:bg-wash">
             <Avatar name={recipe.author.name} username={recipe.author.username} image={recipe.author.image} size={40} />
             <span>
               <span className="block font-semibold leading-tight">{recipe.author.name}</span>
@@ -186,7 +186,7 @@ async function Recipe({ params }: Props) {
                     <span className="sr-only">Step {i + 1}. </span>
                     <p className="text-[1.0625rem] leading-relaxed whitespace-pre-line">{s.body}</p>
                     {s.timerMinutes ? (
-                      <p className="mt-2 inline-flex items-center gap-1.5 rounded-full bg-wash px-3 py-1 text-sm font-medium">
+                      <p className="mt-2 inline-flex items-center gap-1.5 rounded-lg bg-wash px-3 py-1 text-sm font-medium">
                         <Timer size={16} aria-hidden /> {formatMinutes(s.timerMinutes)}
                       </p>
                     ) : null}

@@ -8,7 +8,7 @@ const variants: Record<Variant, string> = {
   primary: "bg-basil text-basil-ink hover:brightness-110 active:brightness-95",
   secondary: "bg-wash text-ink hover:bg-wash-2",
   ghost: "text-ink-2 hover:bg-wash hover:text-ink",
-  outline: "border border-line text-ink hover:bg-wash",
+  outline: "border border-ink/15 bg-paper text-ink hover:border-ink/30",
   danger: "bg-beet text-white hover:brightness-110",
 };
 
@@ -28,7 +28,7 @@ export type ButtonProps = React.ButtonHTMLAttributes<HTMLButtonElement> & {
 
 export function buttonClass(variant: Variant = "primary", size: Size = "md", className?: string) {
   return cn(
-    "inline-flex shrink-0 items-center rounded-full font-semibold whitespace-nowrap transition-[background-color,filter,color,transform] duration-150 select-none disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]",
+    "inline-flex shrink-0 items-center rounded-[10px] font-semibold whitespace-nowrap transition-[background-color,filter,color,transform] duration-150 select-none disabled:pointer-events-none disabled:opacity-50 active:scale-[0.98]",
     variants[variant],
     sizes[size],
     className,

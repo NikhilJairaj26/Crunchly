@@ -307,9 +307,9 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
 
         <fieldset>
           <legend className="mb-1.5 text-sm font-semibold">Effort</legend>
-          <div className="inline-flex rounded-full bg-wash p-1">
+          <div className="inline-flex rounded-lg bg-wash p-1">
             {(["easy", "medium", "hard"] as const).map((d) => (
-              <label key={d} className={cn("cursor-pointer rounded-full px-4 py-1.5 text-sm font-semibold capitalize", state.difficulty === d ? "bg-paper text-ink shadow-[0_1px_0_var(--line)]" : "text-ink-2")}>
+              <label key={d} className={cn("cursor-pointer rounded-lg px-4 py-1.5 text-sm font-semibold capitalize", state.difficulty === d ? "bg-paper text-ink shadow-[0_1px_0_var(--line)]" : "text-ink-2")}>
                 <input type="radio" name="difficulty" value={d} checked={state.difficulty === d} onChange={() => set("difficulty", d)} className="sr-only" />
                 {d}
               </label>
@@ -321,9 +321,9 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
           {(p) => (
             <div className="flex flex-wrap items-center gap-2 rounded-[var(--radius-field)] border border-line px-2 py-2 focus-within:border-basil">
               {state.tags.map((t) => (
-                <span key={t} className="inline-flex items-center gap-1 rounded-full bg-wash py-1 pr-1.5 pl-3 text-sm font-medium capitalize">
+                <span key={t} className="inline-flex items-center gap-1 rounded-lg bg-wash py-1 pr-1.5 pl-3 text-sm font-medium capitalize">
                   {t}
-                  <button type="button" onClick={() => set("tags", state.tags.filter((x) => x !== t))} aria-label={`Remove ${t}`} className="rounded-full p-0.5 hover:bg-wash-2">
+                  <button type="button" onClick={() => set("tags", state.tags.filter((x) => x !== t))} aria-label={`Remove ${t}`} className="rounded-lg p-0.5 hover:bg-wash-2">
                     <X size={14} />
                   </button>
                 </span>
@@ -368,7 +368,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
                           <Input aria-label={`Ingredient ${idx + 1}`} value={i.name} onChange={(e) => updateIngredient(i.key, { name: e.target.value })} placeholder="Ingredient" className="h-10" maxLength={120} aria-invalid={errors[`ingredients.${idx}.name`] ? true : undefined} />
                           <Input aria-label={`Note ${idx + 1}`} value={i.note} onChange={(e) => updateIngredient(i.key, { note: e.target.value })} placeholder="Note" className="col-span-3 h-10 sm:col-span-1" maxLength={120} />
                         </div>
-                        <button type="button" onClick={() => set("ingredients", state.ingredients.filter((x) => x.key !== i.key))} className="mt-2 rounded-full p-1.5 text-ink-3 hover:bg-wash hover:text-beet" aria-label={`Remove ${i.name || "ingredient"}`}>
+                        <button type="button" onClick={() => set("ingredients", state.ingredients.filter((x) => x.key !== i.key))} className="mt-2 rounded-lg p-1.5 text-ink-3 hover:bg-wash hover:text-beet" aria-label={`Remove ${i.name || "ingredient"}`}>
                           <X size={18} />
                         </button>
                       </div>
@@ -419,7 +419,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
                         <div className="flex min-w-0 flex-1 flex-col gap-2">
                           <Textarea aria-label={`Step ${idx + 1}`} value={s.body} onChange={(e) => updateStep(s.key, { body: e.target.value })} placeholder={idx === 0 ? "Heat the oil until it shimmers…" : "Then…"} rows={3} maxLength={1500} />
                           <div className="flex flex-wrap items-center gap-2">
-                            <label className="inline-flex h-9 items-center gap-1.5 rounded-full bg-wash pr-1 pl-3 text-sm text-ink-2">
+                            <label className="inline-flex h-9 items-center gap-1.5 rounded-lg bg-wash pr-1 pl-3 text-sm text-ink-2">
                               <Timer size={16} aria-hidden />
                               <span className="sr-only">Timer minutes for step {idx + 1}</span>
                               <input inputMode="numeric" value={s.timerMinutes} onChange={(e) => updateStep(s.key, { timerMinutes: e.target.value.replace(/\D/g, "") })} placeholder="Timer" className="w-14 bg-transparent outline-none" />
@@ -428,7 +428,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
                             {s.imageUrl ? (
                               <ImagePicker value={s.imageUrl} onChange={(v) => updateStep(s.key, { imageUrl: v })} kind="step" label="Step photo" className="aspect-[3/2] w-40 rounded-xl" />
                             ) : (
-                              <ImagePicker value={null} onChange={(v) => updateStep(s.key, { imageUrl: v })} kind="step" label="Add photo" className="h-9 rounded-full bg-wash">
+                              <ImagePicker value={null} onChange={(v) => updateStep(s.key, { imageUrl: v })} kind="step" label="Add photo" className="h-9 rounded-lg bg-wash">
                                 <span className="inline-flex items-center gap-1.5 px-3 text-sm">
                                   <ImageSquare size={16} /> Photo
                                 </span>
@@ -436,7 +436,7 @@ export function RecipeEditor({ recipe }: { recipe?: RecipeDetail }) {
                             )}
                           </div>
                         </div>
-                        <button type="button" onClick={() => set("steps", state.steps.filter((x) => x.key !== s.key))} className="mt-2 rounded-full p-1.5 text-ink-3 hover:bg-wash hover:text-beet" aria-label={`Remove step ${idx + 1}`} disabled={state.steps.length === 1}>
+                        <button type="button" onClick={() => set("steps", state.steps.filter((x) => x.key !== s.key))} className="mt-2 rounded-lg p-1.5 text-ink-3 hover:bg-wash hover:text-beet" aria-label={`Remove step ${idx + 1}`} disabled={state.steps.length === 1}>
                           <X size={18} />
                         </button>
                       </div>

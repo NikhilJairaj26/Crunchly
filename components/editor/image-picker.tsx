@@ -40,10 +40,10 @@ export function ImagePicker({ value, onChange, kind, label, className, children 
         <>
           <Image src={value} alt="" fill sizes="(min-width: 1024px) 40vw, 100vw" className="object-cover" />
           <div className="absolute right-3 bottom-3 flex gap-2">
-            <button type="button" onClick={() => input.current?.click()} className="rounded-full bg-paper/90 px-3 py-1.5 text-sm font-semibold backdrop-blur">
+            <button type="button" onClick={() => input.current?.click()} className="rounded-lg bg-paper/90 px-3 py-1.5 text-sm font-semibold backdrop-blur">
               Replace
             </button>
-            <button type="button" onClick={() => onChange(null)} className="rounded-full bg-paper/90 p-2 backdrop-blur" aria-label="Remove image">
+            <button type="button" onClick={() => onChange(null)} className="rounded-lg bg-paper/90 p-2 backdrop-blur" aria-label="Remove image">
               <Trash size={16} />
             </button>
           </div>

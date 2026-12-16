@@ -19,6 +19,7 @@ export type RecipeCard = {
   summary: string | null;
   coverUrl: string | null;
   totalMinutes: number | null;
+  servings: number;
   difficulty: Difficulty;
   cuisine: string | null;
   tags: string[];

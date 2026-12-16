@@ -27,12 +27,12 @@ export function Ingredients({ items, servings: baseServings }: { items: Ingredie
         <h2 id="ingredients-heading" className="display text-2xl">
           Ingredients
         </h2>
-        <div className="flex items-center gap-1 rounded-full bg-wash p-1" role="group" aria-label="Servings">
+        <div className="flex items-center gap-1 rounded-lg bg-wash p-1" role="group" aria-label="Servings">
           <button
             type="button"
             onClick={() => setServings((s) => Math.max(1, s - 1))}
             disabled={servings <= 1}
-            className="flex size-8 items-center justify-center rounded-full hover:bg-paper disabled:opacity-40"
+            className="flex size-8 items-center justify-center rounded-lg hover:bg-paper disabled:opacity-40"
             aria-label="Fewer servings"
           >
             <Minus size={16} weight="bold" />
@@ -43,7 +43,7 @@ export function Ingredients({ items, servings: baseServings }: { items: Ingredie
           <button
             type="button"
             onClick={() => setServings((s) => Math.min(99, s + 1))}
-            className="flex size-8 items-center justify-center rounded-full hover:bg-paper"
+            className="flex size-8 items-center justify-center rounded-lg hover:bg-paper"
             aria-label="More servings"
           >
             <Plus size={16} weight="bold" />

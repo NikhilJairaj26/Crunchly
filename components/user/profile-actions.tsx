@@ -39,7 +39,7 @@ export function ProfileActions({ username, userId, name, isFollowing, isBlocked,
       ) : null}
       {signedIn ? (
         <div className="relative">
-          <button type="button" onClick={() => setMenu((m) => !m)} className="flex size-10 items-center justify-center rounded-full border border-line hover:bg-wash" aria-label="More options" aria-expanded={menu}>
+          <button type="button" onClick={() => setMenu((m) => !m)} className="flex size-10 items-center justify-center rounded-lg border border-line hover:bg-wash" aria-label="More options" aria-expanded={menu}>
             <DotsThree size={22} weight="bold" />
           </button>
           {menu ? (

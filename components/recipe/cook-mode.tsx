@@ -58,7 +58,7 @@ function StepTimer({ minutes }: { minutes: number }) {
       type="button"
       onClick={() => (left === 0 ? setLeft(minutes * 60) : setRunning((r) => !r))}
       className={cn(
-        "inline-flex items-center gap-3 rounded-full px-5 py-3 text-xl font-semibold tabular transition-colors",
+        "inline-flex items-center gap-3 rounded-xl px-5 py-3 text-xl font-semibold tabular transition-colors",
         left === 0 ? "bg-saffron text-[#3a1d10]" : running ? "bg-basil text-basil-ink" : "bg-wash text-ink",
       )}
       aria-label={running ? "Pause timer" : left === 0 ? "Reset timer" : "Start timer"}
@@ -105,14 +105,14 @@ export function CookMode({ recipe }: { recipe: RecipeDetail }) {
       }}
     >
       <header className="flex items-center justify-between gap-4 px-4 py-3 sm:px-8">
-        <Link href={`/r/${recipe.slug}`} className="inline-flex items-center gap-2 rounded-full px-2 py-1.5 text-ink-2 hover:bg-wash hover:text-ink">
+        <Link href={`/r/${recipe.slug}`} className="inline-flex items-center gap-2 rounded-xl px-2 py-1.5 text-ink-2 hover:bg-wash hover:text-ink">
           <ArrowLeft size={20} />
           <span className="max-w-[40vw] truncate font-semibold">{recipe.title}</span>
         </Link>
         <button
           type="button"
           onClick={() => setShowIngredients(true)}
-          className="inline-flex items-center gap-2 rounded-full bg-wash px-4 py-2 font-semibold"
+          className="inline-flex items-center gap-2 rounded-xl bg-wash px-4 py-2 font-semibold"
         >
           <ListBullets size={20} />
           Ingredients
@@ -145,17 +145,17 @@ export function CookMode({ recipe }: { recipe: RecipeDetail }) {
           type="button"
           onClick={() => go(-1)}
           disabled={index === 0}
-          className="inline-flex h-14 items-center gap-2 rounded-full px-5 text-lg font-semibold text-ink-2 hover:bg-wash disabled:opacity-30"
+          className="inline-flex h-14 items-center gap-2 rounded-xl px-5 text-lg font-semibold text-ink-2 hover:bg-wash disabled:opacity-30"
         >
           <CaretLeft size={22} weight="bold" />
           Back
         </button>
         {isLast ? (
-          <Link href={`/r/${recipe.slug}#comments`} className="inline-flex h-14 items-center rounded-full bg-basil px-7 text-lg font-semibold text-basil-ink">
+          <Link href={`/r/${recipe.slug}#comments`} className="inline-flex h-14 items-center rounded-xl bg-basil px-7 text-lg font-semibold text-basil-ink">
             Done. Leave a note
           </Link>
         ) : (
-          <button type="button" onClick={() => go(1)} className="inline-flex h-14 items-center gap-2 rounded-full bg-basil px-7 text-lg font-semibold text-basil-ink">
+          <button type="button" onClick={() => go(1)} className="inline-flex h-14 items-center gap-2 rounded-xl bg-basil px-7 text-lg font-semibold text-basil-ink">
             Next step
             <CaretRight size={22} weight="bold" />
           </button>
@@ -172,7 +172,7 @@ export function CookMode({ recipe }: { recipe: RecipeDetail }) {
           >
             <div className="mb-4 flex items-center justify-between">
               <h2 className="display text-2xl">Ingredients</h2>
-              <button type="button" onClick={() => setShowIngredients(false)} className="rounded-full p-2 hover:bg-wash" aria-label="Close" autoFocus>
+              <button type="button" onClick={() => setShowIngredients(false)} className="rounded-xl p-2 hover:bg-wash" aria-label="Close" autoFocus>
                 <X size={22} />
               </button>
             </div>

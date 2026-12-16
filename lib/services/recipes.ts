@@ -19,6 +19,7 @@ function cardSelect(viewerId: string | null) {
     coverUrl: recipe.coverUrl,
     prepMinutes: recipe.prepMinutes,
     cookMinutes: recipe.cookMinutes,
+    servings: recipe.servings,
     difficulty: recipe.difficulty,
     cuisine: recipe.cuisine,
     tags: recipe.tags,
@@ -49,6 +50,7 @@ type CardRow = {
   coverUrl: string | null;
   prepMinutes: number | null;
   cookMinutes: number | null;
+  servings: number;
   difficulty: "easy" | "medium" | "hard";
   cuisine: string | null;
   tags: string[];
@@ -75,6 +77,7 @@ function toCard(row: CardRow): RecipeCard {
     summary: row.summary,
     coverUrl: row.coverUrl,
     totalMinutes: total > 0 ? total : null,
+    servings: row.servings,
     difficulty: row.difficulty,
     cuisine: row.cuisine,
     tags: row.tags,

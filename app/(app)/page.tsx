@@ -1,8 +1,10 @@
 import Link from "next/link";
 import { Suspense } from "react";
 
-import { GridSkeleton, RecipeGrid } from "@/components/recipe/grid";
+import { FeedSkeleton as PostsSkeleton, RecipeGrid } from "@/components/recipe/grid";
 import { UserRow } from "@/components/user/user-row";
+import { RecipeCover } from "@/components/recipe/cover";
+import type { RecipeCard as RecipeCardType } from "@/lib/types";
 import { Empty } from "@/components/ui/empty";
 import { buttonClass } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
@@ -22,9 +24,9 @@ export default function FeedPage({ searchParams }: { searchParams: Promise<Searc
 
 function FeedSkeleton() {
   return (
-    <div className="max-w-6xl">
-      <div className="mb-8 h-10 w-64 animate-pulse rounded-full bg-wash" />
-      <GridSkeleton />
+    <div className="mx-auto max-w-[34rem]">
+      <div className="mb-8 h-10 w-64 animate-pulse rounded-lg bg-wash" />
+      <PostsSkeleton />
     </div>
   );
 }
@@ -44,13 +46,13 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
   const source = `/feed?tab=${tab}${tag ? `&tag=${encodeURIComponent(tag)}` : ""}`;
 
   return (
-    <div className="flex gap-10">
-      <div className="min-w-0 flex-1">
-        {!viewer ? <Intro /> : null}
-
-        <div className="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+    <div>
+      {!viewer ? <Intro picks={page.items.filter((r) => r.coverUrl).slice(0, 3)} /> : null}
+      <div className="flex justify-center gap-12">
+      <div className="w-full max-w-[34rem] min-w-0">
+        <div className="mb-8 flex flex-col gap-4">
           {viewer ? (
-            <div role="tablist" aria-label="Feed" className="flex rounded-full bg-wash p-1">
+            <div role="tablist" aria-label="Feed" className="flex gap-6 border-b border-ink/10">
               {(["explore", "following"] as const).map((t) => (
                 <Link
                   key={t}
@@ -58,8 +60,8 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
                   aria-selected={tab === t}
                   href={t === "explore" ? "/" : "/?tab=following"}
                   className={cn(
-                    "rounded-full px-4 py-1.5 text-[0.9375rem] font-semibold capitalize transition-colors",
-                    tab === t ? "bg-paper text-ink shadow-[0_1px_0_var(--line)]" : "text-ink-2 hover:text-ink",
+                    "display -mb-px border-b-[3px] pb-2 text-[1.45rem] leading-none transition-colors",
+                    tab === t ? "border-ink text-ink" : "border-transparent text-ink-3 hover:text-ink",
                   )}
                 >
                   {t === "explore" ? "Explore" : "Following"}
@@ -67,13 +69,13 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
               ))}
             </div>
           ) : (
-            <h2 id="recipes" className="display text-2xl">
-              Fresh from the kitchen
+            <h2 id="recipes" className="display text-[1.75rem] leading-none">
+              Cooked tonight
             </h2>
           )}
 
           {tab === "explore" && tags.length ? (
-            <nav aria-label="Filter by tag" className="scrollbar-none -mx-4 flex gap-2 overflow-x-auto px-4 sm:mx-0 sm:px-0">
+            <nav aria-label="Filter by tag" className="scrollbar-none -mx-4 flex gap-2.5 overflow-x-auto px-4 pt-1 pb-2 sm:mx-0 sm:px-0">
               <TagChip href="/" active={!tag}>
                 All
               </TagChip>
@@ -87,7 +89,7 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
         </div>
 
         {page.items.length ? (
-          <RecipeGrid key={source} initial={page} source={source} signedIn={Boolean(viewer)} />
+          <RecipeGrid key={source} initial={page} source={source} signedIn={Boolean(viewer)} layout="feed" />
         ) : tab === "following" ? (
           <Empty
             title="Nothing here yet"
@@ -113,16 +115,20 @@ async function Feed({ searchParams }: { searchParams: Promise<Search> }) {
 
       {cooks.length ? (
         <aside className="sticky top-10 hidden h-fit w-72 shrink-0 xl:block" aria-label="Cooks to follow">
-          <h2 className="display mb-4 text-xl">Cooks to follow</h2>
-          <ul className="flex flex-col gap-4">
-            {cooks.map((c) => (
-              <li key={c.id}>
-                <UserRow user={c} signedIn={Boolean(viewer)} />
-              </li>
-            ))}
-          </ul>
+          <div className="post px-5 pt-4 pb-5" style={{ "--tilt": "0.8deg" } as React.CSSProperties}>
+            <h2 className="display text-xl">Cooks to follow</h2>
+            <p className="font-hand mb-4 text-[1.02rem] leading-snug text-ink-2">People cooking for one or two, like you.</p>
+            <ul className="flex flex-col gap-4">
+              {cooks.map((c) => (
+                <li key={c.id}>
+                  <UserRow user={c} signedIn={Boolean(viewer)} />
+                </li>
+              ))}
+            </ul>
+          </div>
         </aside>
       ) : null}
+      </div>
     </div>
   );
 }
@@ -133,8 +139,8 @@ function TagChip({ href, active, children }: { href: string; active: boolean; ch
       href={href}
       aria-current={active ? "page" : undefined}
       className={cn(
-        "shrink-0 rounded-full border px-3.5 py-1.5 text-sm font-medium capitalize transition-colors",
-        active ? "border-ink bg-ink text-paper" : "border-line text-ink-2 hover:border-ink-3 hover:text-ink",
+        "font-hand shrink-0 px-3.5 pt-1.5 pb-1 text-[1.05rem] leading-none capitalize transition-[color,transform] odd:-rotate-1 even:rotate-1",
+        active ? "tape text-ink" : "rounded-[3px] bg-paper text-ink-2 shadow-[0_0_0_1px_rgb(23_35_26/0.08)] hover:-translate-y-px hover:text-ink",
       )}
     >
       {children}
@@ -142,25 +148,46 @@ function TagChip({ href, active, children }: { href: string; active: boolean; ch
   );
 }
 
-function Intro() {
+function Intro({ picks }: { picks: RecipeCardType[] }) {
   return (
-    <section className="mb-12 grid items-end gap-8 border-b border-line pb-10 md:grid-cols-[1.4fr_1fr]">
-      <h1 className="display text-[2.9rem] leading-[0.95] text-balance sm:text-[4.2rem]">
-        Recipes from people who actually cook them.
-      </h1>
+    <section className="mx-auto mb-16 grid max-w-5xl items-center gap-12 pt-2 md:grid-cols-[1.15fr_1fr]">
       <div>
-        <p className="max-w-sm text-lg text-ink-2">
-          Follow home cooks, save what you want to make tonight, and cook along one step at a time.
+        <h1 className="display text-[3rem] leading-[0.92] text-balance sm:text-[4.4rem]">Cooking for one is still cooking.</h1>
+        <p className="mt-5 max-w-md text-lg text-ink-2">
+          CrunchLy is where students, bachelors and anyone eating alone tonight post what they made. Steal a dinner, stamp it
+          when you&apos;ve tasted it, leave a note for the next person.
         </p>
-        <div className="mt-6 flex flex-wrap gap-3">
+        <div className="mt-7 flex flex-wrap items-center gap-3">
           <Link href="/signup" className={buttonClass("primary", "lg")}>
             Join CrunchLy
           </Link>
           <a href="#recipes" className={buttonClass("outline", "lg")}>
-            Browse recipes
+            See what people cooked
           </a>
         </div>
+        <p className="font-hand mt-6 text-[1.15rem] text-ink-2">
+          Most recipes here serve <span className="marker text-ink">one or two</span>. No halving, no leftovers for a week.
+        </p>
       </div>
+      {picks.length ? (
+        <div className="relative mx-auto hidden h-[25rem] w-[22rem] md:block" aria-hidden>
+          {picks.map((r, i) => (
+            <div
+              key={r.id}
+              className="post absolute w-56 p-2 pb-9"
+              style={{
+                left: ["0rem", "8rem", "3.5rem"][i],
+                top: ["1.5rem", "0rem", "8.5rem"][i],
+                "--tilt": ["-7deg", "6deg", "-1.5deg"][i],
+                zIndex: i,
+              } as React.CSSProperties}
+            >
+              <RecipeCover slug={r.slug} title={r.title} coverUrl={r.coverUrl} sizes="14rem" className="aspect-square rounded-[2px]" />
+              <span className="font-hand absolute right-3 bottom-2 left-3 truncate text-center text-[1.05rem] text-ink">{r.title}</span>
+            </div>
+          ))}
+        </div>
+      ) : null}
     </section>
   );
 }

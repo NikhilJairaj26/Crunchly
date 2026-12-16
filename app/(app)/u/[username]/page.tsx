@@ -63,7 +63,7 @@ async function ProfileView({ params }: Props) {
               <h1 className="display text-[2.5rem] leading-none">{profile.name}</h1>
               <p className="mt-1.5 text-ink-3">
                 @{profile.username}
-                {profile.followsMe ? <span className="ml-2 rounded-full bg-wash px-2 py-0.5 text-xs font-semibold text-ink-2">Follows you</span> : null}
+                {profile.followsMe ? <span className="ml-2 rounded-md bg-wash px-2 py-0.5 text-xs font-semibold text-ink-2">Follows you</span> : null}
               </p>
             </div>
             {profile.isMe ? (

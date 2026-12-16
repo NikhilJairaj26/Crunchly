@@ -26,7 +26,7 @@ export function SearchBox({ initial }: { initial: string }) {
         aria-label="Search"
         autoFocus
         maxLength={80}
-        className="h-14 w-full rounded-full border border-line bg-wash pr-5 pl-12 text-lg outline-none placeholder:text-ink-3 focus:border-basil focus:bg-paper [&::-webkit-search-cancel-button]:appearance-none"
+        className="h-14 w-full rounded-xl border border-ink/10 bg-paper pr-5 pl-12 text-lg outline-none placeholder:text-ink-3 focus:border-basil focus:bg-paper [&::-webkit-search-cancel-button]:appearance-none"
       />
     </form>
   );

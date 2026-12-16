@@ -84,7 +84,7 @@ export function LikeButton({ size = "md", className }: { size?: "sm" | "md"; cla
       aria-label={liked ? `Tasted. ${count} cooks tasted this. Undo` : `Mark as tasted. ${count} cooks tasted this`}
       title={liked ? "You tasted this" : "Tasted it? Stamp it"}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full font-semibold tabular transition-colors",
+        "inline-flex items-center gap-1.5 rounded-lg font-semibold tabular transition-colors",
         size === "sm" ? "h-8 px-2 text-sm" : "h-10 px-3",
         liked ? "text-stamp" : "text-ink-2 hover:text-ink",
         className,
@@ -137,7 +137,7 @@ export function SaveButton({ recipeId, saved: initialSaved, signedIn, size = "md
       aria-pressed={saved}
       aria-label={withLabel ? undefined : saved ? "Remove from your recipe box" : "Save to your recipe box"}
       className={cn(
-        "inline-flex items-center gap-1.5 rounded-full font-semibold transition-colors",
+        "inline-flex items-center gap-1.5 rounded-lg font-semibold transition-colors",
         size === "sm" ? "h-8 px-2 text-sm" : "h-10 px-3",
         saved ? "text-basil" : "text-ink-2 hover:text-ink",
         className,
