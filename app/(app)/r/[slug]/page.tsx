@@ -150,7 +150,7 @@ async function Recipe({ params }: Props) {
 
       {recipe.summary ? <p className="mt-8 max-w-2xl text-[1.35rem] leading-snug font-medium text-pretty">{recipe.summary}</p> : null}
 
-      <div className="mt-10 grid gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
+      <div className="mt-10 grid grid-cols-1 gap-x-14 gap-y-12 lg:grid-cols-[minmax(0,20rem)_minmax(0,1fr)]">
         <div className="lg:sticky lg:top-8 lg:self-start">
           <Ingredients items={recipe.ingredients} servings={recipe.servings} />
           <div className="mt-6">

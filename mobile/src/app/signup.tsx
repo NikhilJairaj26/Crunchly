@@ -50,7 +50,7 @@ export default function Signup() {
   return (
     <FormScreen>
       <T variant="display" size={46}>
-        Pull up a chair
+        Pull up a stool
       </T>
       <Field label="Name" error={errors.name}>
         <Input value={f.name} onChangeText={set("name")} autoComplete="name" maxLength={50} accessibilityLabel="Name" invalid={Boolean(errors.name)} />

@@ -4,7 +4,7 @@ appId: app.crunchly.mobile
     clearState: true
 - extendedWaitUntil: { visible: "On the stove|Join CrunchLy", timeout: 60000 }
 - openLink: crunchly:///signup
-- extendedWaitUntil: { visible: "Pull up a chair", timeout: 30000 }
+- extendedWaitUntil: { visible: "Pull up a stool", timeout: 30000 }
 - takeScreenshot: n01-signup
 - tapOn: "Name"
 - inputText: Test Cook

@@ -29,8 +29,10 @@ appId: app.crunchly.mobile
 - hideKeyboard
 - takeScreenshot: c06-search
 - tapOn: "Lemon rice with peanuts.*"
-- extendedWaitUntil: { visible: "Start cooking", timeout: 30000 }
+- extendedWaitUntil: { visible: "Priya Shah", timeout: 30000 }
 - takeScreenshot: c07-recipe
+- scrollUntilVisible: { element: "Start cooking", timeout: 40000 }
+- takeScreenshot: c07-recipe-down
 - scrollUntilVisible: { element: "Method", timeout: 40000 }
 - takeScreenshot: c08-method
 - scrollUntilVisible: { element: "Stuck on something.*", timeout: 40000 }

@@ -23,7 +23,7 @@ export function Ingredients({ items, servings: baseServings }: { items: Ingredie
 
   return (
     <section aria-labelledby="ingredients-heading">
-      <div className="mb-4 flex items-center justify-between gap-4">
+      <div className="mb-4 flex items-center justify-between gap-2">
         <h2 id="ingredients-heading" className="display text-2xl">
           Ingredients
         </h2>

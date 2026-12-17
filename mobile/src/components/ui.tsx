@@ -52,10 +52,10 @@ type ButtonProps = Omit<PressableProps, "style" | "children"> & {
 export function Button({ label, variant = "primary", size = "md", pending, icon, style, colors, disabled, ...props }: ButtonProps) {
   const c = useTheme();
   const look = {
-    primary: { bg: c.accent, fg: c.accentInk, line: c.accent },
+    primary: { bg: c.accent, fg: c.accentInk, line: "transparent" },
     outline: { bg: "transparent", fg: c.ink, line: c.line },
     ghost: { bg: "transparent", fg: c.ink, line: "transparent" },
-    wash: { bg: c.wash, fg: c.ink, line: c.wash },
+    wash: { bg: c.wash, fg: c.ink, line: "transparent" },
     danger: { bg: "transparent", fg: c.beet, line: c.line },
   }[variant];
   const fg = colors?.fg ?? look.fg;
@@ -73,7 +73,7 @@ export function Button({ label, variant = "primary", size = "md", pending, icon,
           paddingVertical: 6,
           borderRadius: 12,
           borderWidth: 1.5,
-          borderColor: colors?.bg ?? look.line,
+          borderColor: look.line,
           backgroundColor: colors?.bg ?? look.bg,
           flexDirection: "row",
           alignItems: "center",
