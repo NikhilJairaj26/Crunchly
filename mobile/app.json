@@ -69,10 +69,16 @@
       "typedRoutes": true
     },
     "extra": {
-      "eas": {}
+      "eas": {
+        "projectId": "9f2727e5-8d12-4044-9c36-4c01f964f975"
+      }
     },
     "runtimeVersion": {
       "policy": "appVersion"
+    },
+    "owner": "blume_social",
+    "updates": {
+      "url": "https://u.expo.dev/9f2727e5-8d12-4044-9c36-4c01f964f975"
     }
   }
 }
