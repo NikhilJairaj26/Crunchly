@@ -56,7 +56,9 @@ jobs:
           npx expo prebuild --platform android --no-install
           # Only this test build may talk to a plain http server.
           sed -i 's/<application /<application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
-          cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64
+          cd android
+          # Gradle's plugin server sometimes doesn't answer, so a failed download gets two more tries.
+          for try in 1 2 3; do ./gradlew assembleRelease -PreactNativeArchitectures=x86_64 && break; [ $try = 3 ] && exit 1; sleep 45; done
           ./gradlew --stop
       - name: Get Maestro
         run: |
