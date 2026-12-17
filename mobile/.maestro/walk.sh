@@ -13,7 +13,7 @@ adb install -r mobile/android/app/build/outputs/apk/release/app-release.apk
 adb logcat -c
 failed=0
 cd "$OUT"
-for flow in visitor cook newcomer dark; do
+for flow in visitor cook social newcomer dark; do
   if [ "$flow" = dark ]; then adb shell cmd uimode night yes; fi
   maestro test --debug-output "$OUT/debug-$flow" --flatten-debug-output "../$flow.yaml" || failed=1
 done

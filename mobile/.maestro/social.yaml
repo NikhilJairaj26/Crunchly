@@ -1,0 +1,38 @@
+# Carries on with the account cook.yaml logged in.
+appId: app.crunchly.mobile
+---
+- launchApp
+- extendedWaitUntil: { visible: "Feed", timeout: 60000 }
+- openLink: crunchly:///notifications
+- extendedWaitUntil: { visible: "All", timeout: 30000 }
+- takeScreenshot: c14-notifications
+- openLink: crunchly:///messages
+- extendedWaitUntil: { visible: "Write to a cook", timeout: 30000 }
+- takeScreenshot: c15-messages
+- openLink: crunchly:///messages/kenji_t
+- extendedWaitUntil: { visible: "Message Kenji", timeout: 30000 }
+- takeScreenshot: c16-chat
+- tapOn: "Message Kenji"
+- inputText: Rice is on
+- takeScreenshot: c17-chat-keyboard
+- tapOn: "Send"
+- extendedWaitUntil: { visible: "Rice is on", timeout: 30000 }
+- hideKeyboard
+- openLink: crunchly:///box
+- extendedWaitUntil: { visible: "New shelf", timeout: 30000 }
+- takeScreenshot: c18-box
+- openLink: crunchly:///user/aisha_eats
+- extendedWaitUntil: { visible: "This week", timeout: 30000 }
+- takeScreenshot: c19-profile
+- openLink: crunchly:///user/aisha_eats/followers
+- extendedWaitUntil: { visible: "Followers", timeout: 30000 }
+- takeScreenshot: c20-followers
+- openLink: crunchly:///settings
+- extendedWaitUntil: { visible: "Blocked cooks", timeout: 30000 }
+- takeScreenshot: c21-settings
+- openLink: crunchly:///kitchen
+- extendedWaitUntil: { visible: "Save kitchen", timeout: 30000 }
+- takeScreenshot: c22-kitchen
+- openLink: crunchly:///edit-profile
+- extendedWaitUntil: { visible: "Save profile", timeout: 30000 }
+- takeScreenshot: c23-edit-profile

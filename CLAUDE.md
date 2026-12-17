@@ -24,7 +24,8 @@ Positioning: **learn to cook with help from other home cooks**. People cooking o
   - recipe drafting: `@cf/meta/llama-3.3-70b-instruct-fp8-fast` with a JSON schema response
 - Cloudinary photo uploads are not configured in production yet; the UI hides uploads when `env.cloudinary` is missing.
 - Mobile: Expo SDK 58 in `mobile/`. Shared code is copied in by `mobile/scripts/sync-shared.mjs`
-  (types, format, covers, parse-ingredient, brand, pantry, kitchen). Run it after changing those files in `lib/`.
+  (the list of files is at the top of that script). Run it after changing one of them in `lib/`; CI fails if you forget.
+  The only version number is `version` in `mobile/app.json`. Releases and over-the-air updates: `mobile/README.md`.
 
 ## Commands
 
@@ -41,7 +42,9 @@ cd mobile && node scripts/sync-shared.mjs && npx tsc --noEmit
 ```
 
 Demo login (local, after seeding): `meera_cooks@demo.crunchly.app` / `crunchly-demo`.
-The live DB has NOT been seeded.
+The live DB WAS seeded with the demo cooks and recipes (16 Dec 2026), and this repo is public, so anyone can log in to
+those accounts with that password. Never make a demo account an admin on the live site. Don't run `db:seed` against it again:
+it deletes the demo cooks and everything attached to them first.
 
 Windows note: on Nikhil's home PC, Application Control blocks Next's native SWC binary, so `npm run dev` fails there.
 `npm run dev:wasm` (webpack + the WebAssembly compiler, see `scripts/dev-wasm.mjs`) works. Cloudflare builds with Turbopack as usual.
@@ -65,7 +68,12 @@ Tests run on the embedded database with `TEST_DATABASE_URL="pglite:./.data/test"
 - `lib/db/schema.ts` tables; migrations in `drizzle/`
 - `components/`: `recipe/`, `editor/` (AI writer: ai-start, ai-helper, draft, use-recorder), `fridge/`, `help/`,
   `box/`, `profile/`, `shell/` (nav, account menu), `ui/`
-- `scripts/seed.ts` + `scripts/seed-data.ts`
+- `scripts/seed.ts` + `scripts/seed-data.ts`, `scripts/make-admin.ts`, `scripts/site-check.mjs`
+- `mobile/src/app/` screens: `(tabs)/` (feed, fridge, new, help, me), `recipe/[slug]/` (recipe, cook, edit), `question/[id]`,
+  `messages/`, `user/[username]/`, `ask`, `box`, `search`, `notifications`, `settings`, `kitchen`, `edit-profile`, `welcome`.
+  `components/sheets.tsx` + `lib/sheets.ts` hold every bottom sheet (`openSheet`), `lib/mutations.ts` Tasted, Save and Stuck,
+  `lib/updates.ts` + `components/update-gate.tsx` the version check
+- API made for the app: `GET /api/v1/app` (oldest working version, notice, switches), `/home`, `/recipes/[id]/around`
 
 ## Features (all on `rework`)
 
@@ -75,7 +83,10 @@ a `comment` with `cookLogId`) with week stamps on
 profiles, onboarding, account menu + separate Settings and Edit profile pages, dark mode, AI recipe writer
 (speak or paste a recipe → editable draft, plus a chat helper), feed quick filters (Fits my kitchen, Under ₹50,
 15 min, 30 min, Slow Sunday, Serves 1–2), Recipe box (Saved, Cooked, private user shelves), Kitchen help Q&A board
-(answers, "Stuck on this too", "This helped", asker marks "This worked", linked from recipes, cook mode and the fridge).
+(answers, "Stuck on this too", "This helped", asker marks "This worked", linked from recipes, cook mode and the fridge),
+Messages (requests, replies, Tasted, mute, block, "Send to..." on recipes, questions and notes), notifications in groups,
+admin panel (reports, bans, hide and feature, notice, sign-up and AI switches, oldest app version, backup file).
+The Android app has all of it except the admin panel.
 
 ## Design system: packets
 
@@ -103,12 +114,16 @@ tape, stamps or handwriting.
 - Never type or commit secrets (DB URL, auth secret, API keys). `.env` is git-ignored; Nikhil pastes secrets himself.
 - Ask before adding paid services, new accounts, or plugins.
 - Run typecheck, lint and tests before pushing. Add a test in `tests/` for new services.
+- GitHub then runs "Site check" (the site in Chrome as a visitor, a new cook and an admin, desktop and 360px phone) and
+  "App check" (the real Android app on a 360x640 phone). Both use a seeded copy, never the live site, and attach
+  screenshots to the run. If you rename a button they tap, update `scripts/site-check.mjs` or `mobile/.maestro/`.
 - After schema changes: `npx drizzle-kit generate`, commit the migration; the deploy applies it.
 
 ## What's next
 
-1. Admin panel: dashboard (users, posts, activity), moderation queue for reports (recipes, comments, users,
-   questions, answers), user management (ban/unban), content management, site settings, backups/export.
-2. Mobile app parity with everything above, in the same paper design.
-3. Design pass on search, login/sign-up and cook mode.
-4. Optional for Nikhil: seed the live DB; add Cloudinary keys as Worker secrets so photo uploads work.
+1. Release the app: link the Expo project, add the `EXPO_TOKEN` secret, tag `v1.0.0` (steps in `mobile/README.md`).
+2. Remove the demo accounts from the live site, or give them new passwords.
+3. Cloudinary keys as Worker secrets, so photo uploads work. Chat photos, note photos and avatars have only been tested
+   with uploads switched off.
+4. A domain, then Resend, so password resets and email verification work.
+5. Push notifications in the app. Replace `main` with `rework` (needs Nikhil's OK).

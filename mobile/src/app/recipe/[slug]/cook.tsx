@@ -2,7 +2,7 @@ import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { useKeepAwake } from "expo-keep-awake";
 import { router, useLocalSearchParams } from "expo-router";
-import { CaretLeft, CaretRight, ListBullets, Pause, Play, Question, X } from "phosphor-react-native";
+import { CaretLeft, ListBullets, Pause, Play, Question, X } from "phosphor-react-native";
 import { useEffect, useRef, useState } from "react";
 import { AppState, Pressable, ScrollView, View } from "react-native";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
@@ -140,7 +140,7 @@ function Cook({ r }: { r: RecipeDetail }) {
         {last ? (
           <Button size="lg" style={{ flex: 1 }} label="Done. Say how it went" onPress={() => signedIn(() => router.dismissTo({ pathname: "/recipe/[slug]", params: { slug: r.slug, note: "1" } }))} />
         ) : (
-          <Button size="lg" style={{ flex: 1 }} label="Next step" icon={(f) => <CaretRight size={20} color={f} weight="bold" />} onPress={() => go(1)} />
+          <Button size="lg" style={{ flex: 1 }} label="Next step" onPress={() => go(1)} />
         )}
       </View>
       {list ? (

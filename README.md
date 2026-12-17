@@ -5,39 +5,82 @@
 <h1 align="center">CrunchLy</h1>
 
 <p align="center">
-  A recipe-sharing social app for home cooks: web and Android/iOS.<br/>
-  Follow cooks, save what you want to make, and cook along one step at a time.
+  Learn to cook with help from other home cooks.<br/>
+  A recipe social app for the web and Android.
 </p>
 
 <p align="center">
-  <a href="https://github.com/NikhilJairaj26/crunchly/actions/workflows/ci.yml"><img src="https://github.com/NikhilJairaj26/crunchly/actions/workflows/ci.yml/badge.svg" alt="CI status" /></a>
+  <a href="https://github.com/NikhilJairaj26/Crunchly/actions/workflows/ci.yml"><img src="https://github.com/NikhilJairaj26/Crunchly/actions/workflows/ci.yml/badge.svg?branch=rework" alt="CI status" /></a>
   <img src="https://img.shields.io/badge/Next.js-16-000000?logo=nextdotjs&logoColor=white" alt="Next.js 16" />
   <img src="https://img.shields.io/badge/Expo-SDK%2058-000020?logo=expo&logoColor=white" alt="Expo SDK 58" />
   <img src="https://img.shields.io/badge/license-MIT-2e6a3f" alt="MIT license" />
 </p>
 
 <p align="center">
-  <b>Live demo:</b> <i>add your Vercel URL</i> &nbsp;|&nbsp; <b>Android app:</b> <i>add the APK link from Releases</i>
+  <a href="https://crunchly.app-crunchly.workers.dev"><b>Open CrunchLy</b></a> &nbsp;|&nbsp; <a href="#get-the-android-app"><b>Get the Android app</b></a>
 </p>
 
 ![The CrunchLy feed](docs/feed.png)
 
 ## What it does
 
-- **Structured recipes.** Ingredients with amounts and units, ordered steps with optional photos and timers, prep and cook times, servings, effort, cuisine and tags.
-- **Servings scaler and checklist.** Change the servings and every amount rescales, shown as kitchen fractions (1½, ⅓). Tick ingredients off as you go.
-- **Cook mode.** One step at a time in large type, with built-in timers, swipe or arrow-key navigation, and the screen kept awake.
-- **Fast recipe editor.** Type or paste `1 1/2 cups flour, sifted` and it splits into amount, unit, name and note. Drag to reorder ingredients and steps. Drafts autosave locally.
-- **Social.** Explore and Following feeds, likes, saves, threaded comments, follows, notifications, search across titles, tags and ingredients.
-- **Safety.** Block and report users, recipes and comments. Blocking hides both people from each other everywhere.
-- **A kitchen-drawer identity.** Recipes are index cards with ruled stock and taped cuisine labels, liking a dish stamps it "Tasted", comments are handwritten notes, and activity arrives as order tickets. A recipe with no photo still gets a cover: its title set big on a colour from a produce palette.
-- **Mobile app.** Native tabs, pull to refresh, infinite scroll, haptics, camera upload, cook mode, and cached recipes that open without signal.
+**Find something to cook**
 
-| Recipe page | Cook mode | Phone browser |
+- A feed of recipes from everyone, or only the cooks you follow. Filter by time, cost per plate, servings, dish, and whether it fits your kitchen.
+- Fridge: type in what you have, or scan a photo, and see what you can make and what you're missing.
+- Tonight: answer three questions and get three ideas.
+- Your kitchen: say which gear you own and what you eat, and recipes that need an oven you don't have stay out of the way.
+
+**Cook it**
+
+- Recipes with a servings scaler, ingredients to tick off, the gear you need, and the cost per plate.
+- Cook mode shows one step at a time in large type, with timers, and keeps the screen awake.
+- "Use the rest" suggests dishes for the half packet you have left.
+
+**Get help and give it**
+
+- Kitchen help is a board for questions. Others can say they're stuck on it too, answer, or mark an answer as helpful, and whoever asked marks what worked.
+- "I made this" leaves a note on the recipe about how it went, with a photo if you like.
+- Messages between cooks, with requests kept apart from people you know. Send a recipe, a question or a note to anyone.
+
+**Share your own**
+
+- Say a recipe out loud or paste it from your notes, and it's written up for you to check and edit. A helper can change it while you chat.
+- Or type it yourself: `1 1/2 cups flour, sifted` is split into amount, unit, name and note.
+- A Recipe box for what you saved and cooked, with your own private shelves.
+- A profile with your recipes, the week you cooked, and the questions you helped with.
+
+**Look after it**
+
+- Block and report people, recipes, notes, questions, answers and chats.
+- An admin panel for reports, accounts, content, site settings and backups.
+
+Light and dark, on every screen.
+
+| Recipe | Fridge | Kitchen help |
 |---|---|---|
-| ![Recipe page](docs/recipe.png) | ![Cook mode](docs/cook.png) | ![Feed on a phone](docs/mobile-web.png) |
+| ![A recipe](docs/recipe.png) | ![The fridge](docs/fridge.png) | ![Kitchen help](docs/help.png) |
 
-![Activity as kitchen order tickets](docs/activity.png)
+## Get the Android app
+
+| Feed | Recipe | Cook mode |
+|---|---|---|
+| <img src="docs/app-feed.png" width="240" alt="The feed in the app" /> | <img src="docs/app-recipe.png" width="240" alt="A recipe in the app" /> | <img src="docs/app-cook.png" width="240" alt="Cook mode in the app" /> |
+
+**[Download crunchly.apk](https://github.com/NikhilJairaj26/Crunchly/releases/latest/download/crunchly.apk)** (Android 7 or newer)
+
+The link works once the first version is on the [Releases page](https://github.com/NikhilJairaj26/Crunchly/releases).
+
+How to install it:
+
+1. Open the link on your phone and let the download finish.
+2. Open `crunchly.apk` from the notification or your Files app.
+3. Android asks whether your browser may install apps. Tap Settings, allow it, and go back.
+4. Tap Install. If Play Protect says it doesn't know the developer, that's because the app isn't from the Play Store. Choose to install anyway.
+
+Small updates arrive by themselves. For bigger ones the app shows you a download button.
+
+There is no iPhone app yet. The code runs on iOS, but releasing it needs a paid Apple developer account. Until then the website works well on an iPhone.
 
 ## How it's built
 
@@ -56,84 +99,62 @@ flowchart LR
 
 | | |
 |---|---|
-| Web | Next.js 16 (App Router, Cache Components, Partial Prerendering), React 19, Tailwind CSS 4 |
-| Mobile | Expo SDK 58, Expo Router with native tabs, TanStack Query with offline persistence |
-| Data | PostgreSQL (Neon in production, embedded PGlite for local dev), Drizzle ORM and migrations |
-| Auth | Better Auth: email and password with verification, Google, Expo secure storage |
-| Media | Cloudinary signed direct uploads |
-| Email | Resend (logs to the console when no key is set) |
-| Quality | Vitest unit and integration tests against a real Postgres, GitHub Actions CI |
+| Web | Next.js 16 (App Router), React 19, Tailwind CSS 4, on Cloudflare Workers through OpenNext |
+| App | Expo SDK 58, Expo Router, TanStack Query with an offline cache, EAS builds and updates |
+| Data | PostgreSQL (Neon in production, embedded PGlite on your PC), Drizzle ORM |
+| Accounts | Better Auth |
+| AI | Cloudflare Workers AI for the photo scan, speech to text and recipe writing |
+| Photos | Cloudinary, with signed uploads straight from the browser or phone |
+| Checks | Vitest against a real Postgres, plus walk-throughs of the site and the Android app on GitHub Actions |
 
-The web app reads data in Server Components through the same service layer the API uses, so both clients share one set of rules. The mobile app talks to `/api/v1` and stores its session in the device keychain.
+The website reads data through the same services the API uses, so the site and the app follow one set of rules. The app talks to `/api/v1` and keeps its session in the phone's secure storage.
 
 ## Security
 
-- Email verification required before login. Reset and verification tokens are stored hashed and expire (30 minutes for resets).
-- Resetting or changing a password logs out every other session.
-- Login, signup and reset requests are rate limited in Postgres, so limits hold across serverless instances. Likes, comments, uploads and reports have per-user limits too.
-- Every input is validated with zod. Profile links accept `http(s)` only, which blocks `javascript:` links.
-- Images must come from the uploader's own Cloudinary folder; the server rejects any other URL.
-- Ownership is checked on every edit and delete. Drafts are visible only to their author.
-- Login redirects only go to pages on this site (no open redirects).
-- API errors never expose internals. Security headers are set on every response (frame denial, no sniffing, HSTS, strict referrer).
+- Every input is checked with zod. Links accept `http(s)` only, and images must come from the uploader's own folder.
+- Ownership is checked on every edit and delete. Drafts and shelves are private to their owner.
+- Logins, sign-ups, posts, messages and AI features are rate limited in Postgres, so the limits hold across servers.
+- Changing or resetting a password logs out every other session. Deleting an account needs the password.
+- The admin panel answers 404 to everyone who isn't an admin, and records what admins do.
+- Errors never show internals, and login only redirects to pages on this site.
 
-## Run it locally
+## Run it on your PC
 
-Requires Node 22+. Nothing else: by default the app uses an embedded Postgres ([PGlite](https://pglite.dev)) stored in `.data/`. To use a real server instead, set `DATABASE_URL` to a `postgres://` URL (Neon, Docker or a local install).
+You need Node 22 or newer. There is no database to install: by default an embedded Postgres keeps its data in `.data/`.
 
 ```bash
-git clone https://github.com/NikhilJairaj26/crunchly.git
-cd crunchly
+git clone https://github.com/NikhilJairaj26/Crunchly.git
+cd Crunchly
 npm install
 cp .env.example .env          # then fill in BETTER_AUTH_SECRET (openssl rand -base64 32)
-                              # stop `npm run dev` before migrating or seeding the embedded DB
 npm run db:migrate
-npm run db:seed               # 7 demo cooks and 15 recipes
+npm run db:seed               # demo cooks, recipes, questions and chats. Never run it on the live database
 npm run dev
 ```
 
-Open http://localhost:3000. Log in as `meera_cooks@demo.crunchly.app` with password `crunchly-demo`. Until Resend is configured, verification and reset links are printed in the terminal.
+Open http://localhost:3000 and log in as `meera_cooks@demo.crunchly.app` with the password `crunchly-demo`.
+
+Stop `npm run dev` before migrating or seeding the embedded database. If Windows blocks Next's compiler, use `npm run dev:wasm`. The AI features only work on Cloudflare.
 
 ```bash
-npm test          # unit + integration tests (needs a crunchly_test database)
+npm run make-admin -- someone@example.com   # opens the admin panel to that account
+npm test
 npm run lint
 npm run typecheck
 ```
 
-### Mobile app
-
-```bash
-cd mobile
-npm install
-cp .env.example .env          # point EXPO_PUBLIC_API_URL at the web app
-npx expo start
-```
-
-The app uses native modules, so run it in a development build (`npx expo run:android`) rather than Expo Go.
-
-To build a shareable Android APK:
-
-```bash
-npx eas-cli@latest build --platform android --profile preview
-```
-
-## Deploy
-
-1. Create a Postgres database on [Neon](https://neon.tech) and run `npm run db:migrate` against it.
-2. Import the repo on [Vercel](https://vercel.com) and add the variables from `.env.example`.
-3. Add Cloudinary keys for uploads, a Resend key for email, and optionally Google OAuth credentials (redirect URI: `https://<your-domain>/api/auth/callback/google`).
-4. Update `EXPO_PUBLIC_API_URL` in `mobile/eas.json` to your domain and build the app.
+For the phone app, and how to release it, see [mobile/README.md](mobile/README.md).
 
 ## Project structure
 
 ```
-app/            Next.js routes: (app) main pages, (auth) sign-in pages, (focus) cook mode, api/
-components/     UI for the web app
-lib/            db schema, auth, services, validation, shared helpers
-drizzle/        SQL migrations
-scripts/        seed data
-tests/          Vitest suites
-mobile/         Expo app (src/app routes, src/components, src/shared synced from lib/)
+app/            pages and API routes: (app) main pages, (auth) login, (focus) onboarding and cook mode, admin/, api/
+components/     interface for the website
+lib/            database schema, accounts, services, validation, shared helpers
+drizzle/        database migrations, applied on each deploy
+scripts/        demo data, admin access, the site walk-through
+tests/          Vitest tests
+mobile/         the Expo app (screens in src/app, src/shared is copied from lib/)
 ```
 
 ## Credits
@@ -141,6 +162,6 @@ mobile/         Expo app (src/app routes, src/components, src/shared synced from
 Designed and built by [Nikhil Jairaj](https://github.com/NikhilJairaj26).<br/>
 Made by [Blume Social](https://blumesocial.in).
 
-Typefaces: Bricolage Grotesque and Kalam by Indian Type Foundry (both SIL Open Font License). Icons: Phosphor.
+Typeface: Familjen Grotesk (SIL Open Font License). Icons: Phosphor.
 
 MIT licensed.
