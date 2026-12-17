@@ -24,17 +24,17 @@ const TYPE = {
   small: { fontFamily: fonts.regular, fontSize: 14.5, lineHeight: 20 },
   label: { fontFamily: fonts.semibold, fontSize: 16, lineHeight: 22 },
   bold: { fontFamily: fonts.bold, fontSize: 16.5, lineHeight: 22 },
-  title: { fontFamily: fonts.bold, fontSize: 25, lineHeight: 28, letterSpacing: -0.8 },
-  display: { fontFamily: fonts.bold, fontSize: 42, lineHeight: 42, letterSpacing: -2 },
+  title: { fontFamily: fonts.bold, fontSize: 25, lineHeight: 29, letterSpacing: -0.8 },
+  display: { fontFamily: fonts.bold, fontSize: 42, lineHeight: 49, letterSpacing: -2 },
 } as const;
 
 export type TProps = TextProps & { variant?: keyof typeof TYPE; color?: string; size?: number };
 
-/** All text. `size` keeps headings tight when they need another size. */
+/** All text. `size` keeps headings tight when they need another size. Below 1.16 Android cuts the tails off g and y. */
 export function T({ variant = "body", color, size, style, ...props }: TProps) {
   const c = useTheme();
   const big = variant === "title" || variant === "display";
-  const sized = size ? { fontSize: size, lineHeight: Math.round(size * (big ? 1.02 : 1.4)), ...(big ? { letterSpacing: -size * 0.04 } : {}) } : null;
+  const sized = size ? { fontSize: size, lineHeight: Math.round(size * (big ? 1.16 : 1.4)), ...(big ? { letterSpacing: -size * 0.04 } : {}) } : null;
   return <Text maxFontSizeMultiplier={big ? 1.2 : 1.6} {...props} style={[TYPE[variant], { color: color ?? (variant === "small" ? c.ink2 : c.ink), includeFontPadding: false }, sized, style]} />;
 }
 

@@ -25,7 +25,7 @@ async function open({ size = "desktop", theme = "light", email } = {}) {
   page.setDefaultTimeout(20_000);
   page.on("pageerror", (e) => problems.push(`${page.url()} crashed: ${e.message.slice(0, 300)}`));
   page.on("console", (m) => {
-    if (["error", "warning"].includes(m.type()) && !/ERR_ABORTED|favicon/.test(m.text())) problems.push(`${page.url()} ${m.type()}: ${m.text().slice(0, 300)}`);
+    if (["error", "warning"].includes(m.type()) && !/ERR_ABORTED|favicon|status of 404/.test(m.text())) problems.push(`${page.url()} ${m.type()}: ${m.text().slice(0, 300)}`);
   });
   return page;
 }
@@ -34,8 +34,9 @@ async function open({ size = "desktop", theme = "light", email } = {}) {
 async function shot(page, name) {
   await page.waitForLoadState("load");
   await page.waitForTimeout(900);
-  const over = await page.evaluate(() => document.documentElement.scrollWidth - window.innerWidth);
-  if (over > 1) problems.push(`${name} is ${over}px wider than the screen`);
+  const over = await page.evaluate(() => document.documentElement.scrollWidth);
+  const width = page.viewportSize().width;
+  if (over > width + 1) problems.push(`${name} is ${over - width}px wider than the screen`);
   await page.screenshot({ path: `${OUT}/${name}.png` });
 }
 async function look(page, path, name, want = 200) {

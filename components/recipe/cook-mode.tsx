@@ -104,12 +104,12 @@ export function CookMode({ recipe }: { recipe: RecipeDetail }) {
         touchX.current = null;
       }}
     >
-      <header className="flex items-center justify-between gap-4 px-4 py-3 sm:px-8">
-        <Link href={`/r/${recipe.slug}`} className="inline-flex items-center gap-2 rounded-xl px-2 py-1.5 text-ink-2 hover:bg-wash hover:text-ink">
-          <ArrowLeft size={20} />
-          <span className="max-w-[40vw] truncate font-semibold">{recipe.title}</span>
+      <header className="flex items-center justify-between gap-2 px-4 py-3 sm:px-8">
+        <Link href={`/r/${recipe.slug}`} className="inline-flex min-w-0 items-center gap-2 rounded-xl px-2 py-1.5 text-ink-2 hover:bg-wash hover:text-ink">
+          <ArrowLeft size={20} className="shrink-0" />
+          <span className="truncate font-semibold">{recipe.title}</span>
         </Link>
-        <div className="flex items-center gap-2">
+        <div className="flex shrink-0 items-center gap-2">
           <Link
             href={`/help?recipe=${recipe.id}`}
             className="hidden items-center gap-2 rounded-xl px-3 py-2 font-semibold text-ink-2 hover:bg-wash hover:text-ink sm:inline-flex"

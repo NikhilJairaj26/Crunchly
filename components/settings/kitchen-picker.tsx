@@ -59,7 +59,7 @@ export function DietPicker({ value, onChange }: { value: string; onChange: (next
             <label
               key={d.key}
               className={cn(
-                "cursor-pointer px-4 pt-2 pb-1.5 text-[1.1rem] leading-none transition-transform   has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text",
+                "chip cursor-pointer has-[:focus-visible]:outline-2 has-[:focus-visible]:outline-offset-2 has-[:focus-visible]:outline-accent-text",
                 on ? "chip-on" : "",
               )}
             >

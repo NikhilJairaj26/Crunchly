@@ -97,8 +97,8 @@ export function ProfileEditor({ me, uploadsEnabled }: { me: Me; uploadsEnabled: 
         </div>
       </div>
 
-      <div className="grid items-start gap-8 lg:grid-cols-[1fr_22rem] lg:gap-12">
-        <div className="card flex flex-col gap-6 px-5 py-6 sm:px-8 sm:py-7">
+      <div className="grid grid-cols-1 items-start gap-8 lg:grid-cols-[1fr_22rem] lg:gap-12">
+        <div className="card flex min-w-0 flex-col gap-6 px-5 py-6 sm:px-8 sm:py-7">
           <div className="flex items-center gap-5">
             {uploadsEnabled ? (
               <ImagePicker value={null} onChange={(url) => setForm((f) => ({ ...f, image: url }))} kind="avatar" label="Change photo" className="size-24 rounded-full">

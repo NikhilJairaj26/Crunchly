@@ -55,7 +55,7 @@ export function Plates({ logs, size = 84 }: { logs: CookLog[]; size?: number }) 
 export function Hero({ made }: { made: CookLog[] }) {
   return (
     <View style={{ gap: 16, paddingTop: 8 }}>
-      <T variant="display" size={56} style={{ letterSpacing: -3.2, lineHeight: 54 }}>
+      <T variant="display" size={52} style={{ letterSpacing: -3 }}>
         What are you having tonight?
       </T>
       <T variant="small" size={17.5}>

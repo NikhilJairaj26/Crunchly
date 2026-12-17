@@ -43,9 +43,9 @@ export function Welcome({ name, kitchen, cooks, next }: { name: string; kitchen:
         </button>
       </header>
 
-      <ol className="mb-8 flex items-center gap-3" aria-label="Progress">
+      <ol className="mb-8 flex items-center gap-2 sm:gap-3" aria-label="Progress">
         {STEPS.map((s, i) => (
-          <li key={s} className="flex items-center gap-3" aria-current={i === step ? "step" : undefined}>
+          <li key={s} className="flex items-center gap-2 sm:gap-3" aria-current={i === step ? "step" : undefined}>
             <span
               className={cn(
                 "flex size-8 items-center justify-center rounded-full text-[1.05rem] leading-none transition-colors",
@@ -55,7 +55,7 @@ export function Welcome({ name, kitchen, cooks, next }: { name: string; kitchen:
               {i + 1}
             </span>
             <span className={cn("text-sm", i === step ? "font-semibold text-ink" : "text-ink-3")}>{s}</span>
-            {i < STEPS.length - 1 ? <span className="h-px w-6 bg-line sm:w-10" aria-hidden /> : null}
+            {i < STEPS.length - 1 ? <span className="h-px w-3 bg-line sm:w-10" aria-hidden /> : null}
           </li>
         ))}
       </ol>
@@ -63,7 +63,7 @@ export function Welcome({ name, kitchen, cooks, next }: { name: string; kitchen:
       <div className="card flex-1 px-5 py-7 sm:px-9 sm:py-9">
         {step === 0 ? (
           <>
-            <p className="text-[1.25rem] text-beet">Hi {name}.</p>
+            <p className="text-[1.25rem] font-semibold">Hi {name}.</p>
             <h1 className="display mt-1 text-[2.1rem] leading-[1.05] text-balance">What do you cook with?</h1>
             <p className="mt-2 mb-7 text-ink-2">Tick what you&apos;ve got. We&apos;ll hide recipes that need an oven if you don&apos;t have one.</p>
             <GearPicker value={gear} onChange={setGear} />

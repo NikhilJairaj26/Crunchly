@@ -71,9 +71,9 @@ export function UserRow({ u }: { u: AdminUser }) {
         </span>
       </span>
       <span className="text-sm text-ink-2 tabular">
-        {u.recipes} recipes, {u.notes} notes, {u.questions + u.answers} in Kitchen help
+        {u.recipes} {u.recipes === 1 ? "recipe" : "recipes"}, {u.notes} {u.notes === 1 ? "note" : "notes"}, {u.questions + u.answers} in Kitchen help
       </span>
-      <span className="w-28 text-right text-sm text-ink-2">{whenInWords(u.createdAt)}</span>
+      <span className="text-sm text-ink-2 sm:w-28 sm:text-right">{whenInWords(u.createdAt)}</span>
     </Link>
   );
 }

@@ -46,6 +46,8 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
         {children}
         <Toaster
           position="bottom-center"
+          // On a phone it clears the tab bar.
+          mobileOffset={{ bottom: "calc(5.5rem + env(safe-area-inset-bottom))" }}
           toastOptions={{
           className: "!rounded-xl !border-0 !bg-accent !text-accent-ink !font-semibold !font-sans",
           }}

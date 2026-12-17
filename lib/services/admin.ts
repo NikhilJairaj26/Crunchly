@@ -54,7 +54,7 @@ export async function auditEntries(limit = 20): Promise<AuditEntry[]> {
     .leftJoin(user, eq(user.id, auditLog.adminId))
     .orderBy(desc(auditLog.createdAt))
     .limit(limit);
-  return list.map((a) => ({ ...a, by: a.by ?? "Someone who left", createdAt: a.createdAt.toISOString() }));
+  return list.map((a) => ({ ...a, by: a.by ?? (a.action === "make_admin" ? "Someone" : "Someone who left"), createdAt: a.createdAt.toISOString() }));
 }
 
 /* ---------- what an item looks like to an admin ---------- */

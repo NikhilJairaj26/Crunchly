@@ -2,6 +2,7 @@ appId: app.crunchly.mobile
 ---
 - launchApp:
     clearState: true
+- extendedWaitUntil: { visible: "On the stove|Join CrunchLy", timeout: 60000 }
 - openLink: crunchly:///login
 - extendedWaitUntil: { visible: "Welcome back", timeout: 30000 }
 - takeScreenshot: c01-login
