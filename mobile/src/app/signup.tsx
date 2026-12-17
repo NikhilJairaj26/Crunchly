@@ -1,76 +1,71 @@
 import { router } from "expo-router";
 import { useState } from "react";
-import { KeyboardAvoidingView, Platform, ScrollView } from "react-native";
 
-import { Button, Field, Input, T } from "@/components/ui";
+import { Button, Field, FormScreen, Input, T } from "@/components/ui";
 import { authClient } from "@/lib/auth";
-import { useTheme } from "@/lib/theme";
+import { useAppInfo } from "@/lib/hooks";
+import { afterSignIn } from "./login";
 
-export default function SignupScreen() {
-  const c = useTheme();
-  const [form, setForm] = useState({ name: "", username: "", email: "", password: "" });
+export default function Signup() {
+  const info = useAppInfo();
+  const [f, setF] = useState({ name: "", username: "", email: "", password: "" });
   const [errors, setErrors] = useState<Record<string, string>>({});
   const [pending, setPending] = useState(false);
   const [sent, setSent] = useState(false);
-  const set = (k: keyof typeof form) => (v: string) => setForm((f) => ({ ...f, [k]: v }));
+  const set = (k: keyof typeof f) => (v: string) => setF((x) => ({ ...x, [k]: v }));
 
   async function submit() {
-    const local: Record<string, string> = {};
-    if (!form.name.trim()) local.name = "Tell us your name.";
-    if (!/^[a-zA-Z0-9_]{3,24}$/.test(form.username)) local.username = "3–24 letters, numbers or underscores.";
-    if (form.password.length < 8) local.password = "Use at least 8 characters.";
-    setErrors(local);
-    if (Object.keys(local).length) return;
+    const bad: Record<string, string> = {};
+    if (!f.name.trim()) bad.name = "What should we call you?";
+    if (!/^[a-z0-9_]{3,24}$/i.test(f.username.trim())) bad.username = "3–24 letters, numbers or underscores.";
+    if (!/^\S+@\S+\.\S+$/.test(f.email.trim())) bad.email = "That doesn't look like an email address.";
+    if (f.password.length < 8) bad.password = "Use at least 8 characters.";
+    setErrors(bad);
+    if (Object.keys(bad).length) return;
     setPending(true);
-    const { data, error } = await authClient.signUp.email({
-      name: form.name.trim(),
-      username: form.username.trim().toLowerCase(),
-      email: form.email.trim(),
-      password: form.password,
-      callbackURL: "/",
-    });
+    const { data, error } = await authClient.signUp.email({ name: f.name.trim(), username: f.username.trim().toLowerCase(), email: f.email.trim(), password: f.password });
+    if (data?.token) return afterSignIn();
     setPending(false);
-    if (error) {
-      const msg = error.message ?? "Couldn't create the account.";
-      if (/username/i.test(msg)) setErrors({ username: "That username is taken. Try another." });
-      else setErrors({ email: /exist/i.test(msg) ? "There's already an account with this email." : msg });
-      return;
-    }
-    if (data?.token) {
-      router.back();
-      return;
-    }
-    setSent(true);
+    if (!error) return setSent(true);
+    const msg = error.message ?? "Couldn't make the account. Check your connection.";
+    setErrors(/username/i.test(msg) ? { username: "That username is taken. Try another." } : { email: /exist/i.test(msg) ? "There's already an account with this email." : msg });
   }
 
-  if (sent) {
+  if (info && !info.signupsOpen)
     return (
-      <ScrollView style={{ backgroundColor: c.paper }} contentContainerStyle={{ padding: 24, gap: 16 }}>
-        <T variant="display">One more step</T>
-        <T>We sent a confirmation link to {form.email}. Open it, then come back and log in.</T>
-        <Button label="Go to log in" size="lg" onPress={() => router.replace("/login")} />
-      </ScrollView>
+      <FormScreen>
+        <T variant="display">The table&apos;s full</T>
+        <T>We&apos;re not taking new cooks right now. Try again soon.</T>
+        <Button variant="outline" label="Been here before? Log in" onPress={() => router.replace("/login")} />
+      </FormScreen>
     );
-  }
-
+  if (sent)
+    return (
+      <FormScreen>
+        <T variant="display">Check your email</T>
+        <T>We sent a link to {f.email}. Open it, then come back and log in.</T>
+        <Button size="lg" label="Log in" onPress={() => router.replace("/login")} />
+      </FormScreen>
+    );
   return (
-    <KeyboardAvoidingView style={{ flex: 1, backgroundColor: c.paper }} behavior={Platform.OS === "ios" ? "padding" : undefined}>
-      <ScrollView contentContainerStyle={{ padding: 24, gap: 18 }} keyboardShouldPersistTaps="handled">
-        <T variant="display">Join CrunchLy</T>
-        <Field label="Name" error={errors.name}>
-          <Input value={form.name} onChangeText={set("name")} autoComplete="name" maxLength={50} />
-        </Field>
-        <Field label="Username" error={errors.username} hint="Your profile link.">
-          <Input value={form.username} onChangeText={set("username")} autoCapitalize="none" autoCorrect={false} maxLength={24} />
-        </Field>
-        <Field label="Email" error={errors.email}>
-          <Input value={form.email} onChangeText={set("email")} autoCapitalize="none" keyboardType="email-address" autoComplete="email" />
-        </Field>
-        <Field label="Password" error={errors.password} hint="At least 8 characters.">
-          <Input value={form.password} onChangeText={set("password")} secureTextEntry autoComplete="new-password" />
-        </Field>
-        <Button label="Create account" size="lg" pending={pending} onPress={submit} />
-      </ScrollView>
-    </KeyboardAvoidingView>
+    <FormScreen>
+      <T variant="display" size={46}>
+        Pull up a chair
+      </T>
+      <Field label="Name" error={errors.name}>
+        <Input value={f.name} onChangeText={set("name")} autoComplete="name" maxLength={50} accessibilityLabel="Name" invalid={Boolean(errors.name)} />
+      </Field>
+      <Field label="Username" hint="Your profile link. You can change it later." error={errors.username}>
+        <Input value={f.username} onChangeText={set("username")} autoCapitalize="none" autoCorrect={false} autoComplete="username-new" maxLength={24} accessibilityLabel="Username" invalid={Boolean(errors.username)} />
+      </Field>
+      <Field label="Email" error={errors.email}>
+        <Input value={f.email} onChangeText={set("email")} autoCapitalize="none" autoCorrect={false} autoComplete="email" keyboardType="email-address" accessibilityLabel="Email" invalid={Boolean(errors.email)} />
+      </Field>
+      <Field label="Password" hint="At least 8 characters." error={errors.password}>
+        <Input value={f.password} onChangeText={set("password")} secureTextEntry autoComplete="new-password" accessibilityLabel="Password" invalid={Boolean(errors.password)} onSubmitEditing={submit} />
+      </Field>
+      <Button size="lg" label="Join CrunchLy" pending={pending} onPress={submit} />
+      <Button variant="ghost" label="Been here before? Log in" onPress={() => router.replace("/login")} />
+    </FormScreen>
   );
 }

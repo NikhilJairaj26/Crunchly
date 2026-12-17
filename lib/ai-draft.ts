@@ -1,6 +1,6 @@
-import { gearLabel } from "@/lib/kitchen";
+import { gearLabel } from "./kitchen";
 
-/** A recipe as the AI helper reads and writes it (mirrors lib/services/ai-recipe.ts). */
+/** A recipe as the AI helper reads and writes it (mirrors lib/services/ai-recipe.ts). Shared with the mobile app. */
 export type AiDraft = {
   title: string;
   summary: string | null;

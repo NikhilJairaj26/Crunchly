@@ -1,0 +1,25 @@
+appId: app.crunchly.mobile
+---
+- launchApp:
+    clearState: true
+- extendedWaitUntil: { visible: "On the stove", timeout: 30000 }
+- takeScreenshot: v01-feed
+- swipe: { direction: UP }
+- swipe: { direction: UP }
+- takeScreenshot: v02-feed-down
+- tapOn: "Fridge"
+- extendedWaitUntil: { visible: "Quick add", timeout: 30000 }
+- tapOn: "Add Rice"
+- tapOn: "Add Onion"
+- takeScreenshot: v03-fridge
+- scrollUntilVisible: { element: "You have.*", timeout: 40000 }
+- takeScreenshot: v04-matches
+- tapOn: "Help"
+- extendedWaitUntil: { visible: "Needs an answer", timeout: 30000 }
+- takeScreenshot: v05-help
+- tapOn: "New recipe"
+- extendedWaitUntil: { visible: "Got a good one.*", timeout: 30000 }
+- takeScreenshot: v06-new
+- tapOn: "You"
+- extendedWaitUntil: { visible: "Nobody's home", timeout: 30000 }
+- takeScreenshot: v07-you

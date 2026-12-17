@@ -41,7 +41,7 @@ export async function api<T = unknown>(path: string, init: RequestInit & { json?
 }
 
 /** Upload a local image straight to Cloudinary with a server-signed request. */
-export async function uploadImage(uri: string, kind: "cover" | "step" | "avatar", mimeType = "image/jpeg") {
+export async function uploadImage(uri: string, kind: "cover" | "step" | "avatar" | "message", mimeType = "image/jpeg") {
   const signed = await api<{ url: string; fields: Record<string, string> }>("/uploads/sign", { method: "POST", json: { kind } });
   const form = new FormData();
   for (const [k, v] of Object.entries(signed.fields)) form.append(k, v);
@@ -52,3 +52,12 @@ export async function uploadImage(uri: string, kind: "cover" | "step" | "avatar"
   if (!res.ok || !data?.secure_url) throw new RequestError(res.status, data?.error?.message ?? "Upload failed.");
   return data.secure_url;
 }
+
+/** Sends one file from the phone to our own API (a voice note, a fridge photo). */
+export async function sendFile<T>(path: string, field: string, file: { uri: string; name: string; type: string }) {
+  const form = new FormData();
+  form.append(field, file as unknown as Blob);
+  return api<T>(path, { method: "POST", body: form });
+}
+
+export const errorText = (e: unknown, fallback = "That didn't work. Try again.") => (e instanceof RequestError ? e.message : fallback);

@@ -6,7 +6,7 @@ import { ChatCircleDots, Microphone, PaperPlaneRight, SpinnerGap, Stop, X } from
 import { api, RequestError } from "@/lib/client/api";
 import { Button } from "@/components/ui/button";
 import { cn } from "@/lib/cn";
-import { describeChanges, type AiDraft } from "./draft";
+import { describeChanges, type AiDraft } from "@/lib/ai-draft";
 import { transcribeBlob, useRecorder } from "./use-recorder";
 
 type Msg =

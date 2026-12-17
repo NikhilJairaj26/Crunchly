@@ -10,11 +10,7 @@
     "backgroundColor": "#ffffff",
     "ios": {
       "supportsTablet": true,
-      "bundleIdentifier": "app.crunchly.mobile",
-      "infoPlist": {
-        "NSCameraUsageDescription": "Take a photo of your dish for its cover.",
-        "NSPhotoLibraryUsageDescription": "Pick a photo of your dish for its cover."
-      }
+      "bundleIdentifier": "app.crunchly.mobile"
     },
     "android": {
       "package": "app.crunchly.mobile",
@@ -23,7 +19,8 @@
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
-      "predictiveBackGestureEnabled": true
+      "predictiveBackGestureEnabled": true,
+      "softwareKeyboardLayoutMode": "resize"
     },
     "plugins": [
       "expo-router",
@@ -34,18 +31,19 @@
         "expo-font",
         {
           "fonts": [
-            "node_modules/@expo-google-fonts/bricolage-grotesque/400Regular/BricolageGrotesque_400Regular.ttf",
-            "node_modules/@expo-google-fonts/bricolage-grotesque/600SemiBold/BricolageGrotesque_600SemiBold.ttf",
-            "node_modules/@expo-google-fonts/bricolage-grotesque/800ExtraBold/BricolageGrotesque_800ExtraBold.ttf",
-            "node_modules/@expo-google-fonts/kalam/400Regular/Kalam_400Regular.ttf"
+            "node_modules/@expo-google-fonts/familjen-grotesk/400Regular/FamiljenGrotesk_400Regular.ttf",
+            "node_modules/@expo-google-fonts/familjen-grotesk/500Medium/FamiljenGrotesk_500Medium.ttf",
+            "node_modules/@expo-google-fonts/familjen-grotesk/600SemiBold/FamiljenGrotesk_600SemiBold.ttf",
+            "node_modules/@expo-google-fonts/familjen-grotesk/700Bold/FamiljenGrotesk_700Bold.ttf"
           ]
         }
       ],
       [
         "expo-image-picker",
         {
-          "photosPermission": "Pick a photo of your dish for its cover.",
-          "cameraPermission": "Take a photo of your dish for its cover."
+          "photosPermission": "Pick photos of your food, your fridge or yourself.",
+          "cameraPermission": "Take photos of your food or your fridge.",
+          "microphonePermission": false
         }
       ],
       [
@@ -55,16 +53,26 @@
           "imageWidth": 120,
           "backgroundColor": "#FFFFFF",
           "dark": {
-            "backgroundColor": "#111611"
+            "backgroundColor": "#1C1920"
           }
         }
-      ]
+      ],
+      [
+        "expo-audio",
+        {
+          "microphonePermission": "Say a recipe out loud and have it written down for you."
+        }
+      ],
+      "expo-asset"
     ],
     "experiments": {
       "typedRoutes": true
     },
     "extra": {
       "eas": {}
+    },
+    "runtimeVersion": {
+      "policy": "appVersion"
     }
   }
 }

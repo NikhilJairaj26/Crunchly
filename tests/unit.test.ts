@@ -2,6 +2,7 @@ import { describe, expect, it } from "vitest";
 
 import { formatMinutes, formatQuantity, timeAgo } from "@/lib/format";
 import { parseIngredient } from "@/lib/parse-ingredient";
+import { fromDraft, fromRecipe, toDraft, toPayload } from "@/lib/recipe-form";
 import { safeNext } from "@/lib/safe-next";
 import { generateUsernameBase } from "@/lib/usernames";
 import { profileInput, recipeInput } from "@/lib/validation";
@@ -84,5 +85,30 @@ describe("recipe validation", () => {
   });
   it("normalises tags", () => {
     expect(recipeInput.parse({ ...base, status: "draft" }).tags).toEqual(["quick"]);
+  });
+});
+
+describe("recipe form", () => {
+  it("sends what was typed, without the empty rows", () => {
+    const form = {
+      ...fromRecipe(),
+      title: "Lemon rice",
+      cookMinutes: "20",
+      servings: "",
+      ingredients: [
+        { key: "a", quantity: "1 1/2", unit: "cups", name: "rice", note: "" },
+        { key: "b", quantity: "", unit: "", name: " ", note: "" },
+      ],
+      steps: [
+        { key: "a", body: "Cook the rice.", timerMinutes: "12", imageUrl: null },
+        { key: "b", body: "", timerMinutes: "", imageUrl: null },
+      ],
+    };
+    const payload = toPayload(form, "published");
+    expect(payload).toMatchObject({ cookMinutes: 20, prepMinutes: null, servings: 1, costPerServing: null });
+    expect(payload.ingredients).toEqual([{ quantity: 1.5, unit: "cups", name: "rice", note: "" }]);
+    expect(payload.steps).toEqual([{ body: "Cook the rice.", timerMinutes: 12, imageUrl: null }]);
+    expect(recipeInput.safeParse(payload).success).toBe(true);
+    expect(toPayload(fromDraft(toDraft(form), null), "published")).toEqual(payload);
   });
 });

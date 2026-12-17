@@ -1,0 +1,85 @@
+appId: app.crunchly.mobile
+---
+- launchApp:
+    clearState: true
+- openLink: crunchly:///login
+- extendedWaitUntil: { visible: "Welcome back", timeout: 30000 }
+- takeScreenshot: c01-login
+- tapOn: "Email"
+- inputText: meera_cooks@demo.crunchly.app
+- tapOn: "Password"
+- inputText: crunchly-demo
+- hideKeyboard
+- tapOn: "Log in"
+- extendedWaitUntil: { visible: "Explore", timeout: 30000 }
+- takeScreenshot: c02-feed
+- tapOn: "Following"
+- takeScreenshot: c03-following
+- tapOn: "Explore"
+- tapOn: "Fridge"
+- extendedWaitUntil: { visible: "Quick add", timeout: 30000 }
+- takeScreenshot: c04-fridge
+- tapOn: "New recipe"
+- takeScreenshot: c05-new
+- openLink: crunchly:///search
+- tapOn: "Search recipes, cooks and questions"
+- inputText: lemon rice
+- extendedWaitUntil: { visible: "Recipes", timeout: 30000 }
+- hideKeyboard
+- takeScreenshot: c06-search
+- tapOn: "Lemon rice with peanuts.*"
+- extendedWaitUntil: { visible: "Start cooking", timeout: 30000 }
+- takeScreenshot: c07-recipe
+- scrollUntilVisible: { element: "Method", timeout: 40000 }
+- takeScreenshot: c08-method
+- scrollUntilVisible: { element: "Stuck on something.*", timeout: 40000 }
+- takeScreenshot: c09-notes
+- scrollUntilVisible: { element: "Start cooking", direction: UP, timeout: 40000 }
+- tapOn: "Start cooking"
+- extendedWaitUntil: { visible: "Step 1 of.*", timeout: 30000 }
+- takeScreenshot: c10-cook
+- tapOn: "Ingredients"
+- takeScreenshot: c11-cook-ingredients
+- back
+- tapOn: "Stuck.*"
+- extendedWaitUntil: { visible: "What are you stuck on.*", timeout: 30000 }
+- takeScreenshot: c12-ask
+- tapOn: "Your question"
+- inputText: Can I skip the peanuts in this
+- hideKeyboard
+- tapOn: "Ask the kitchen"
+- extendedWaitUntil: { visible: "No answers yet", timeout: 30000 }
+- takeScreenshot: c13-question
+- openLink: crunchly:///notifications
+- extendedWaitUntil: { visible: "All", timeout: 30000 }
+- takeScreenshot: c14-notifications
+- openLink: crunchly:///messages
+- extendedWaitUntil: { visible: "Write to a cook", timeout: 30000 }
+- takeScreenshot: c15-messages
+- openLink: crunchly:///messages/kenji_t
+- extendedWaitUntil: { visible: "Message Kenji", timeout: 30000 }
+- takeScreenshot: c16-chat
+- tapOn: "Message Kenji"
+- inputText: Rice is on
+- takeScreenshot: c17-chat-keyboard
+- tapOn: "Send"
+- extendedWaitUntil: { visible: "Rice is on", timeout: 30000 }
+- hideKeyboard
+- openLink: crunchly:///box
+- extendedWaitUntil: { visible: "New shelf", timeout: 30000 }
+- takeScreenshot: c18-box
+- openLink: crunchly:///user/aisha_eats
+- extendedWaitUntil: { visible: "This week", timeout: 30000 }
+- takeScreenshot: c19-profile
+- openLink: crunchly:///user/aisha_eats/followers
+- extendedWaitUntil: { visible: "Followers", timeout: 30000 }
+- takeScreenshot: c20-followers
+- openLink: crunchly:///settings
+- extendedWaitUntil: { visible: "Blocked cooks", timeout: 30000 }
+- takeScreenshot: c21-settings
+- openLink: crunchly:///kitchen
+- extendedWaitUntil: { visible: "Save kitchen", timeout: 30000 }
+- takeScreenshot: c22-kitchen
+- openLink: crunchly:///edit-profile
+- extendedWaitUntil: { visible: "Save profile", timeout: 30000 }
+- takeScreenshot: c23-edit-profile

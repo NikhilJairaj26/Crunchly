@@ -1,0 +1,86 @@
+name: App check
+
+# Builds the real Android app and walks through it on a small phone, against a seeded copy of the site.
+# The screenshots are attached to the run.
+on:
+  push:
+    branches: [rework]
+    paths: ["mobile/**", ".github/workflows/app-check.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: app-check
+  cancel-in-progress: true
+
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 70
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: crunchly
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/crunchly
+      BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else
+      BETTER_AUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      REQUIRE_EMAIL_VERIFICATION: "false"
+      EXPO_PUBLIC_API_URL: http://localhost:3000
+      MAESTRO_CLI_NO_ANALYTICS: "1"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: |
+            package-lock.json
+            mobile/package-lock.json
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+      - uses: gradle/actions/setup-gradle@v4
+      - name: Build the site with demo data
+        run: npm ci && npm run db:migrate && npm run db:seed && npm run build
+      - name: Build the app
+        working-directory: mobile
+        run: |
+          npm ci
+          npx expo prebuild --platform android --no-install
+          # Only this test build may talk to a plain http server.
+          sed -i 's/<application /<application android:usesCleartextTraffic="true" /' android/app/src/main/AndroidManifest.xml
+          cd android && ./gradlew assembleRelease -PreactNativeArchitectures=x86_64
+          ./gradlew --stop
+      - name: Get Maestro
+        run: |
+          gh release download cli-2.14.0 -R mobile-dev-inc/maestro -p maestro.zip -D "$RUNNER_TEMP"
+          unzip -q "$RUNNER_TEMP/maestro.zip" -d "$RUNNER_TEMP"
+          echo "$RUNNER_TEMP/maestro/bin" >> "$GITHUB_PATH"
+        env:
+          GH_TOKEN: ${{ github.token }}
+      - name: Let the emulator use the hardware
+        run: |
+          echo 'KERNEL=="kvm", GROUP="kvm", MODE="0666", OPTIONS+="static_node=kvm"' | sudo tee /etc/udev/rules.d/99-kvm4all.rules
+          sudo udevadm control --reload-rules && sudo udevadm trigger --name-match=kvm
+      - name: Walk through the app
+        uses: ReactiveCircus/android-emulator-runner@v2
+        with:
+          api-level: 34
+          target: google_apis
+          arch: x86_64
+          ram-size: 3072M
+          disable-animations: true
+          script: bash mobile/.maestro/walk.sh
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-screens
+          path: mobile/.maestro/out
+          include-hidden-files: true

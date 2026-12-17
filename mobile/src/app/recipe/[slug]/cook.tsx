@@ -2,60 +2,51 @@ import { useQuery } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
 import { useKeepAwake } from "expo-keep-awake";
 import { router, useLocalSearchParams } from "expo-router";
-import { CaretLeft, CaretRight, ListBullets, Pause, Play, X } from "phosphor-react-native";
+import { CaretLeft, CaretRight, ListBullets, Pause, Play, Question, X } from "phosphor-react-native";
 import { useEffect, useRef, useState } from "react";
-import { Modal, Pressable, ScrollView, View } from "react-native";
-import { SafeAreaView } from "react-native-safe-area-context";
+import { AppState, Pressable, ScrollView, View } from "react-native";
+import { useSafeAreaInsets } from "react-native-safe-area-context";
 
-import type { RecipeDetail } from "@/shared/types";
 import { formatQuantity } from "@/shared/format";
-import { Button, Loading, T } from "@/components/ui";
+import type { RecipeDetail } from "@/shared/types";
+import { Sheet } from "@/components/sheet";
+import { Button, Failed, IconButton, Skeleton, T } from "@/components/ui";
 import { api } from "@/lib/api";
-import { fonts, useTheme } from "@/lib/theme";
+import { useSignedIn, useViewer } from "@/lib/hooks";
+import { GUTTER, useTheme } from "@/lib/theme";
 
-function StepTimer({ minutes }: { minutes: number }) {
+type Running = { endsAt: number } | { left: number };
+
+/** Counts to a moment rather than tick by tick, so it's still right after the phone has been asleep. */
+function StepTimer({ minutes, timer, onChange }: { minutes: number; timer?: Running; onChange: (t: Running) => void }) {
   const c = useTheme();
-  const [left, setLeft] = useState(minutes * 60);
-  const [running, setRunning] = useState(false);
-  const ref = useRef<ReturnType<typeof setInterval> | null>(null);
-
-  useEffect(() => {
-    if (!running) return;
-    ref.current = setInterval(() => {
-      setLeft((l) => {
-        if (l <= 1) {
-          setRunning(false);
-          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Success);
-          return 0;
-        }
-        return l - 1;
-      });
-    }, 1000);
-    return () => {
-      if (ref.current) clearInterval(ref.current);
-    };
-  }, [running]);
-
+  const [now, setNow] = useState(() => Date.now());
+  const state = timer ?? { left: minutes * 60_000 };
+  const running = "endsAt" in state;
+  const left = Math.max(0, running ? state.endsAt - now : state.left);
   const done = left === 0;
+  useEffect(() => {
+    if (!running || done) return;
+    const id = setInterval(() => setNow(Date.now()), 250);
+    const sub = AppState.addEventListener("change", () => setNow(Date.now()));
+    return () => {
+      clearInterval(id);
+      sub.remove();
+    };
+  }, [running, done]);
+  const press = () => {
+    const t = Date.now();
+    setNow(t);
+    Haptics.selectionAsync();
+    onChange(done ? { left: minutes * 60_000 } : running ? { left } : { endsAt: t + left });
+  };
+  const s = Math.ceil(left / 1000);
+  const fg = done ? c.haldiInk : running ? c.accentInk : c.ink;
   return (
-    <Pressable
-      onPress={() => (done ? setLeft(minutes * 60) : setRunning((r) => !r))}
-      accessibilityRole="button"
-      accessibilityLabel={running ? "Pause timer" : done ? "Reset timer" : "Start timer"}
-      style={{
-        flexDirection: "row",
-        alignItems: "center",
-        gap: 10,
-        alignSelf: "flex-start",
-        paddingHorizontal: 20,
-        paddingVertical: 14,
-        borderRadius: 999,
-        backgroundColor: done ? c.saffron : running ? c.basil : c.wash,
-      }}
-    >
-      {running ? <Pause size={22} color={c.basilInk} weight="fill" /> : <Play size={22} color={done ? "#3a1d10" : c.ink} weight="fill" />}
-      <T style={{ fontFamily: fonts.semibold, fontSize: 22, color: running ? c.basilInk : done ? "#3a1d10" : c.ink, fontVariant: ["tabular-nums"] }}>
-        {done ? "Done" : `${Math.floor(left / 60)}:${String(left % 60).padStart(2, "0")}`}
+    <Pressable accessibilityRole="button" accessibilityLabel={done ? "Time's up. Reset timer" : running ? "Pause timer" : `Start a ${minutes} minute timer`} onPress={press} style={{ flexDirection: "row", alignItems: "center", gap: 12, alignSelf: "flex-start", minHeight: 62, borderRadius: 16, paddingHorizontal: 22, backgroundColor: done ? c.haldi : running ? c.accent : c.wash }}>
+      {running && !done ? <Pause size={25} color={fg} weight="fill" /> : <Play size={25} color={fg} weight="fill" />}
+      <T variant="display" size={30} color={fg} style={{ fontVariant: ["tabular-nums"], letterSpacing: -0.5, lineHeight: 36 }}>
+        {done ? "Time's up" : `${Math.floor(s / 60)}:${String(s % 60).padStart(2, "0")}`}
       </T>
     </Pressable>
   );
@@ -63,92 +54,112 @@ function StepTimer({ minutes }: { minutes: number }) {
 
 export default function CookScreen() {
   useKeepAwake();
-  const c = useTheme();
   const { slug } = useLocalSearchParams<{ slug: string }>();
-  const [index, setIndex] = useState(0);
-  const [showIngredients, setShowIngredients] = useState(false);
-  const { data: r } = useQuery({ queryKey: ["recipe", slug], queryFn: () => api<RecipeDetail>(`/recipes/by-slug/${slug}`) });
+  const { viewer } = useViewer();
+  const q = useQuery({ queryKey: ["recipe", slug, viewer?.id ?? null], queryFn: () => api<RecipeDetail>(`/recipes/by-slug/${slug}`) });
+  const insets = useSafeAreaInsets();
+  if (q.data?.steps.length) return <Cook r={q.data} />;
+  return (
+    <View style={{ padding: GUTTER, paddingTop: insets.top + 20, gap: 16 }}>
+      {q.isPending ? <Skeleton style={{ height: 300 }} /> : <Failed error={q.error} onRetry={() => q.refetch()} />}
+      <Button variant="ghost" label="Close" onPress={() => router.back()} />
+    </View>
+  );
+}
 
-  if (!r) return <Loading />;
+function Cook({ r }: { r: RecipeDetail }) {
+  const c = useTheme();
+  const insets = useSafeAreaInsets();
+  const signedIn = useSignedIn();
+  const [index, setIndex] = useState(0);
+  const [list, setList] = useState(false);
+  const [timers, setTimers] = useState<Record<string, Running>>({});
   const step = r.steps[index];
   const last = index === r.steps.length - 1;
+  const go = (by: number) => {
+    Haptics.selectionAsync();
+    setIndex((i) => Math.min(r.steps.length - 1, Math.max(0, i + by)));
+  };
 
+  // A timer buzzes when it ends, whichever step you've moved on to.
+  const buzzed = useRef(new Set<number>());
+  useEffect(() => {
+    const ids = Object.values(timers).flatMap((t) => {
+      if (!("endsAt" in t) || buzzed.current.has(t.endsAt)) return [];
+      return setTimeout(
+        () => {
+          buzzed.current.add(t.endsAt);
+          Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning);
+          setTimeout(() => Haptics.notificationAsync(Haptics.NotificationFeedbackType.Warning), 600);
+        },
+        Math.max(0, t.endsAt - Date.now()),
+      );
+    });
+    return () => ids.forEach(clearTimeout);
+  }, [timers]);
+
+  const swipe = useRef(0);
   return (
-    <SafeAreaView style={{ flex: 1, backgroundColor: c.paper }}>
-      <View style={{ flexDirection: "row", alignItems: "center", justifyContent: "space-between", paddingHorizontal: 16, paddingVertical: 8 }}>
-        <Pressable onPress={() => router.back()} accessibilityLabel="Close cooking mode" hitSlop={10}>
-          <X size={26} color={c.ink} />
-        </Pressable>
-        <Pressable
-          onPress={() => setShowIngredients(true)}
-          style={{ flexDirection: "row", alignItems: "center", gap: 6, backgroundColor: c.wash, borderRadius: 999, paddingHorizontal: 14, paddingVertical: 8 }}
-        >
-          <ListBullets size={20} color={c.ink} />
-          <T variant="label">Ingredients</T>
-        </Pressable>
+    <View style={{ flex: 1, backgroundColor: c.counter, paddingTop: insets.top + 4 }}>
+      <View style={{ flexDirection: "row", alignItems: "center", paddingHorizontal: 8, gap: 2 }}>
+        <IconButton label="Stop cooking" onPress={() => router.back()}>
+          <X size={25} color={c.ink} />
+        </IconButton>
+        <T variant="bold" numberOfLines={1} style={{ flex: 1 }}>
+          {r.title}
+        </T>
+        <Button size="sm" variant="ghost" label="Stuck?" icon={(f) => <Question size={20} color={f} />} onPress={() => signedIn(() => router.push({ pathname: "/ask", params: { recipeId: r.id, recipeTitle: r.title } }))} />
+        <IconButton label="Ingredients" onPress={() => setList(true)} style={{ backgroundColor: c.wash }}>
+          <ListBullets size={23} color={c.ink} />
+        </IconButton>
       </View>
-
-      <View style={{ flexDirection: "row", gap: 4, paddingHorizontal: 16 }}>
+      <View style={{ flexDirection: "row", gap: 4, paddingHorizontal: GUTTER, paddingTop: 10 }} importantForAccessibility="no-hide-descendants">
         {r.steps.map((s, i) => (
-          <View key={s.id} style={{ flex: 1, height: 5, borderRadius: 4, backgroundColor: i <= index ? c.basil : c.wash2 }} />
+          <View key={s.id} style={{ flex: 1, height: 6, borderRadius: 3, backgroundColor: i <= index ? c.accent : c.wash2 }} />
         ))}
       </View>
-
-      <ScrollView contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 24, gap: 20 }}>
-        <T style={{ fontFamily: fonts.semibold, color: c.basil, fontSize: 17 }} accessibilityLiveRegion="polite">
+      <ScrollView
+        key={step.id}
+        onTouchStart={(e) => (swipe.current = e.nativeEvent.pageX)}
+        onTouchEnd={(e) => {
+          const by = e.nativeEvent.pageX - swipe.current;
+          if (Math.abs(by) > 80) go(by < 0 ? 1 : -1);
+        }}
+        contentContainerStyle={{ flexGrow: 1, justifyContent: "center", padding: 24, gap: 22 }}
+      >
+        <T variant="bold" size={18} color={c.accentText} accessibilityLiveRegion="polite">
           Step {index + 1} of {r.steps.length}
         </T>
-        <T style={{ fontFamily: fonts.semibold, fontSize: 28, lineHeight: 36, letterSpacing: -0.3 }}>{step.body}</T>
-        {step.timerMinutes ? <StepTimer key={step.id} minutes={step.timerMinutes} /> : null}
+        <T variant="title" size={29} style={{ lineHeight: 37, letterSpacing: -0.5 }}>
+          {step.body}
+        </T>
+        {step.timerMinutes ? <StepTimer minutes={step.timerMinutes} timer={timers[step.id]} onChange={(t) => setTimers((x) => ({ ...x, [step.id]: t }))} /> : null}
       </ScrollView>
-
-      <View style={{ flexDirection: "row", justifyContent: "space-between", padding: 16, borderTopWidth: 1, borderColor: c.line }}>
-        <Button
-          label="Back"
-          variant="ghost"
-          size="lg"
-          disabled={index === 0}
-          icon={<CaretLeft size={20} color={c.ink2} weight="bold" />}
-          onPress={() => setIndex((i) => Math.max(0, i - 1))}
-        />
+      <View style={{ flexDirection: "row", gap: 10, borderTopWidth: 1, borderColor: c.line, paddingHorizontal: GUTTER, paddingTop: 12, paddingBottom: Math.max(insets.bottom, 12) }}>
+        <Button size="lg" variant="wash" label="Back" disabled={index === 0} icon={(f) => <CaretLeft size={20} color={f} weight="bold" />} onPress={() => go(-1)} />
         {last ? (
-          <Button label="Done" size="lg" onPress={() => router.back()} />
+          <Button size="lg" style={{ flex: 1 }} label="Done. Say how it went" onPress={() => signedIn(() => router.dismissTo({ pathname: "/recipe/[slug]", params: { slug: r.slug, note: "1" } }))} />
         ) : (
-          <Button
-            label="Next step"
-            size="lg"
-            icon={<CaretRight size={20} color={c.basilInk} weight="bold" />}
-            onPress={() => {
-              Haptics.selectionAsync();
-              setIndex((i) => Math.min(r.steps.length - 1, i + 1));
-            }}
-          />
+          <Button size="lg" style={{ flex: 1 }} label="Next step" icon={(f) => <CaretRight size={20} color={f} weight="bold" />} onPress={() => go(1)} />
         )}
       </View>
-
-      <Modal visible={showIngredients} animationType="slide" presentationStyle="pageSheet" onRequestClose={() => setShowIngredients(false)}>
-        <View style={{ flex: 1, backgroundColor: c.paper, padding: 20, gap: 12 }}>
-          <View style={{ flexDirection: "row", justifyContent: "space-between", alignItems: "center" }}>
-            <T variant="title">Ingredients</T>
-            <Pressable onPress={() => setShowIngredients(false)} accessibilityLabel="Close" hitSlop={10}>
-              <X size={24} color={c.ink} />
-            </Pressable>
-          </View>
-          <T variant="muted">For {r.servings} servings</T>
-          <ScrollView>
+      {list ? (
+        <Sheet title="Ingredients" onClose={() => setList(false)}>
+          <T variant="small">For {r.servings} {r.servings === 1 ? "serving" : "servings"}</T>
+          <ScrollView style={{ flexShrink: 1, marginTop: 8 }}>
             {r.ingredients.map((i) => (
-              <T key={i.id} style={{ fontSize: 18, lineHeight: 26, paddingVertical: 8, borderBottomWidth: 1, borderColor: c.line }}>
-                <T style={{ fontFamily: fonts.semibold, fontSize: 18 }}>
-                  {formatQuantity(i.quantity)}
-                  {i.unit ? ` ${i.unit}` : ""}{" "}
+              <T key={i.id} size={18} style={{ paddingVertical: 10, borderBottomWidth: 1, borderColor: c.line }}>
+                <T variant="bold" size={18}>
+                  {[formatQuantity(i.quantity), i.unit].filter(Boolean).join(" ")}{" "}
                 </T>
                 {i.name}
-                {i.note ? <T style={{ color: c.ink3, fontSize: 18 }}>, {i.note}</T> : null}
+                {i.note ? `, ${i.note}` : ""}
               </T>
             ))}
           </ScrollView>
-        </View>
-      </Modal>
-    </SafeAreaView>
+        </Sheet>
+      ) : null}
+    </View>
   );
 }
+

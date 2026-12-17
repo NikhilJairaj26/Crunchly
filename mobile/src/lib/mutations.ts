@@ -1,62 +1,93 @@
+import { useQueryClient, type QueryClient } from "@tanstack/react-query";
 import * as Haptics from "expo-haptics";
-import { router } from "expo-router";
-import { useMutation, useQueryClient, type InfiniteData } from "@tanstack/react-query";
 
-import type { Page, RecipeCard, RecipeDetail } from "@/shared/types";
-import { api } from "./api";
-import { useSession } from "./auth";
+import type { QuestionSummary, RecipeCard } from "@/shared/types";
+import { api, errorText } from "./api";
+import { useSignedIn } from "./hooks";
+import { openSheet } from "./sheets";
+import { toast } from "./toast";
 
-type Patch = Partial<Pick<RecipeCard, "likedByMe" | "likeCount" | "savedByMe" | "saveCount">>;
-
-/** Apply the same change to a recipe wherever it sits in the query cache. */
-function patchEverywhere(qc: ReturnType<typeof useQueryClient>, id: string, patch: (r: RecipeCard) => Patch) {
-  qc.setQueriesData<InfiniteData<Page<RecipeCard>> | RecipeDetail | { recipes: RecipeCard[] }>({}, (data) => {
-    if (!data || typeof data !== "object") return data;
-    if ("pages" in data) {
-      return { ...data, pages: data.pages.map((p) => ({ ...p, items: p.items.map((r) => (r.id === id ? { ...r, ...patch(r) } : r)) })) };
-    }
-    if ("ingredients" in data && data.id === id) return { ...data, ...patch(data) };
-    return data;
-  });
+/** Copies cached data with one thing changed wherever it appears, however deep. Untouched parts keep their identity. */
+function patchDeep(node: unknown, hit: (o: Record<string, unknown>) => boolean, change: object): unknown {
+  if (Array.isArray(node)) {
+    let changed = false;
+    const next = node.map((x) => {
+      const y = patchDeep(x, hit, change);
+      changed ||= y !== x;
+      return y;
+    });
+    return changed ? next : node;
+  }
+  if (!node || typeof node !== "object") return node;
+  const o = node as Record<string, unknown>;
+  const out: Record<string, unknown> = hit(o) ? { ...o, ...change } : o;
+  let copy = out !== o ? out : null;
+  for (const [k, v] of Object.entries(out)) {
+    const y = patchDeep(v, hit, change);
+    if (y !== v) (copy ??= { ...o })[k] = y;
+  }
+  return copy ?? o;
 }
 
-function useNeedSignIn() {
-  const { data } = useSession();
-  return () => {
-    if (data?.user) return false;
-    router.push("/login");
-    return true;
-  };
-}
+const patchAll = (qc: QueryClient, marker: string, id: string, change: object) =>
+  qc.setQueriesData({}, (data: unknown) => patchDeep(data, (o) => o.id === id && marker in o, change));
 
-export function useLike() {
+export const patchRecipe = (qc: QueryClient, id: string, change: Partial<RecipeCard>) => patchAll(qc, "likedByMe", id, change);
+export const patchQuestion = (qc: QueryClient, id: string, change: Partial<QuestionSummary>) => patchAll(qc, "stuckByMe", id, change);
+
+/** "Tasted": the spoon. */
+export function useTaste() {
   const qc = useQueryClient();
-  const needSignIn = useNeedSignIn();
-  const m = useMutation({
-    mutationFn: ({ id, liked }: { id: string; liked: boolean }) =>
-      api<{ likeCount: number }>(`/recipes/${id}/like`, { method: liked ? "PUT" : "DELETE" }),
-    onMutate: ({ id, liked }) => {
-      if (liked) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
-      patchEverywhere(qc, id, (r) => ({ likedByMe: liked, likeCount: Math.max(0, r.likeCount + (liked ? 1 : -1)) }));
-    },
-    onError: (_e, { id, liked }) =>
-      patchEverywhere(qc, id, (r) => ({ likedByMe: !liked, likeCount: Math.max(0, r.likeCount + (liked ? -1 : 1)) })),
-    onSuccess: (res, { id }) => patchEverywhere(qc, id, () => ({ likeCount: res.likeCount })),
-  });
-  return (id: string, liked: boolean) => !needSignIn() && m.mutate({ id, liked });
+  const signedIn = useSignedIn();
+  return (r: RecipeCard, on = !r.likedByMe) =>
+    signedIn(async () => {
+      if (on === r.likedByMe) return;
+      if (on) Haptics.impactAsync(Haptics.ImpactFeedbackStyle.Medium);
+      patchRecipe(qc, r.id, { likedByMe: on, likeCount: Math.max(0, r.likeCount + (on ? 1 : -1)) });
+      try {
+        patchRecipe(qc, r.id, await api<{ likeCount: number }>(`/recipes/${r.id}/like`, { method: on ? "PUT" : "DELETE" }));
+      } catch (e) {
+        patchRecipe(qc, r.id, { likedByMe: r.likedByMe, likeCount: r.likeCount });
+        toast.error(errorText(e));
+      }
+    });
 }
 
+/** The first tap saves. After that the bookmark opens your shelves. */
 export function useSave() {
   const qc = useQueryClient();
-  const needSignIn = useNeedSignIn();
-  const m = useMutation({
-    mutationFn: ({ id, saved }: { id: string; saved: boolean }) => api(`/recipes/${id}/save`, { method: saved ? "PUT" : "DELETE" }),
-    onMutate: ({ id, saved }) => {
+  const signedIn = useSignedIn();
+  return (r: RecipeCard) =>
+    signedIn(async () => {
       Haptics.selectionAsync();
-      patchEverywhere(qc, id, () => ({ savedByMe: saved }));
-    },
-    onError: (_e, { id, saved }) => patchEverywhere(qc, id, () => ({ savedByMe: !saved })),
-    onSettled: () => qc.invalidateQueries({ queryKey: ["saved"] }),
-  });
-  return (id: string, saved: boolean) => !needSignIn() && m.mutate({ id, saved });
+      if (r.savedByMe) return openSheet({ kind: "save", recipeId: r.id });
+      patchRecipe(qc, r.id, { savedByMe: true });
+      try {
+        await api(`/recipes/${r.id}/save`, { method: "PUT" });
+        qc.invalidateQueries({ queryKey: ["box"] });
+        qc.invalidateQueries({ queryKey: ["shelf"] });
+        toast("In your Recipe box. Tap again to pick a shelf.");
+      } catch (e) {
+        patchRecipe(qc, r.id, { savedByMe: false });
+        toast.error(errorText(e));
+      }
+    });
+}
+
+/** "Stuck on this too": a hand up. */
+export function useStuck() {
+  const qc = useQueryClient();
+  const signedIn = useSignedIn();
+  return (q: QuestionSummary) =>
+    signedIn(async () => {
+      const on = !q.stuckByMe;
+      Haptics.selectionAsync();
+      patchQuestion(qc, q.id, { stuckByMe: on, stuckCount: q.stuckCount + (on ? 1 : -1) });
+      try {
+        patchQuestion(qc, q.id, await api<{ stuckCount: number }>(`/help/${q.id}/stuck`, { method: on ? "PUT" : "DELETE" }));
+      } catch (e) {
+        patchQuestion(qc, q.id, { stuckByMe: q.stuckByMe, stuckCount: q.stuckCount });
+        toast.error(errorText(e));
+      }
+    });
 }

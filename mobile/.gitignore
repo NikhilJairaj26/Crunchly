@@ -41,3 +41,6 @@ yarn-error.*
 /android
 
 .env
+
+# screenshots from the app check
+.maestro/out

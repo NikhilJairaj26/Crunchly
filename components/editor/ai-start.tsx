@@ -8,7 +8,7 @@ import { api, RequestError } from "@/lib/client/api";
 import { Button } from "@/components/ui/button";
 import { Textarea } from "@/components/ui/field";
 import { cn } from "@/lib/cn";
-import type { AiDraft } from "./draft";
+import type { AiDraft } from "@/lib/ai-draft";
 import { clock, transcribeBlob, useRecorder } from "./use-recorder";
 
 /**

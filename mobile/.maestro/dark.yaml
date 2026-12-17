@@ -1,0 +1,14 @@
+appId: app.crunchly.mobile
+---
+- launchApp
+- openLink: crunchly:///
+- extendedWaitUntil: { visible: "Feed", timeout: 30000 }
+- tapOn: "Feed"
+- takeScreenshot: d01-feed
+- tapOn: "Fridge"
+- takeScreenshot: d02-fridge
+- tapOn: "Help"
+- takeScreenshot: d03-help
+- openLink: crunchly:///user/aisha_eats
+- extendedWaitUntil: { visible: "This week", timeout: 30000 }
+- takeScreenshot: d04-profile

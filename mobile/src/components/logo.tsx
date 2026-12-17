@@ -30,9 +30,9 @@ export function LogoMark({ size = 32 }: { size?: number }) {
 
 export function Logo() {
   return (
-    <View style={{ flexDirection: "row", alignItems: "center", gap: 8 }} accessibilityRole="header" accessibilityLabel="CrunchLy">
-      <LogoMark size={36} />
-      <T variant="display" style={{ fontSize: 30, lineHeight: 34 }}>
+    <View style={{ flexDirection: "row", alignItems: "center", gap: 7 }} accessible accessibilityRole="header" accessibilityLabel="CrunchLy">
+      <LogoMark size={32} />
+      <T variant="title" size={25}>
         CrunchLy
       </T>
     </View>

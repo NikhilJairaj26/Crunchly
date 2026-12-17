@@ -1,0 +1,43 @@
+name: App update
+
+# Pushing app changes to rework sends them to installed phones over the air, as long as nothing native changed
+# since the release they're running. Native changes need a new version and a new APK instead.
+on:
+  push:
+    branches: [rework]
+    paths: ["mobile/**"]
+
+concurrency:
+  group: app-update
+  cancel-in-progress: true
+
+jobs:
+  update:
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: mobile
+    env:
+      EXPO_TOKEN: ${{ secrets.EXPO_TOKEN }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - id: check
+        name: Is this safe to send over the air?
+        run: |
+          TAG="v$(node -p "require('./app.json').expo.version")"
+          if [ -z "$EXPO_TOKEN" ]; then echo "::notice::No EXPO_TOKEN secret yet, so nothing was sent."; exit 0; fi
+          if ! git rev-parse -q --verify "refs/tags/$TAG" > /dev/null; then echo "::notice::$TAG isn't released yet. Push the tag to build it."; exit 0; fi
+          if ! git diff --quiet "$TAG" HEAD -- package.json package-lock.json app.json eas.json assets; then echo "::notice::Packages, app.json, eas.json or assets changed since $TAG. Raise the version and push a new tag."; exit 0; fi
+          echo "send=yes" >> "$GITHUB_OUTPUT"
+      - if: steps.check.outputs.send
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+          cache-dependency-path: mobile/package-lock.json
+      - if: steps.check.outputs.send
+        run: npm ci && npx tsc --noEmit
+      - if: steps.check.outputs.send
+        run: npx --yes eas-cli@24 update --channel production --environment production --non-interactive --message "$(git log -1 --format=%s)"

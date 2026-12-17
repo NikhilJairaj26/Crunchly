@@ -1,0 +1,35 @@
+appId: app.crunchly.mobile
+---
+- launchApp:
+    clearState: true
+- openLink: crunchly:///signup
+- extendedWaitUntil: { visible: "Pull up a chair", timeout: 30000 }
+- takeScreenshot: n01-signup
+- tapOn: "Name"
+- inputText: Test Cook
+- hideKeyboard
+- tapOn: "Username"
+- inputText: test_cook
+- hideKeyboard
+- scrollUntilVisible: { element: "Email", timeout: 40000 }
+- tapOn: "Email"
+- inputText: test_cook@example.com
+- hideKeyboard
+- scrollUntilVisible: { element: "Password", timeout: 40000 }
+- tapOn: "Password"
+- inputText: a-long-password
+- takeScreenshot: n02-signup-keyboard
+- hideKeyboard
+- scrollUntilVisible: { element: "Join CrunchLy", timeout: 40000 }
+- tapOn: "Join CrunchLy"
+- extendedWaitUntil: { visible: "What do you cook with.*", timeout: 30000 }
+- takeScreenshot: n03-kitchen
+- tapOn: "Next"
+- extendedWaitUntil: { visible: "What do you eat.*", timeout: 30000 }
+- takeScreenshot: n04-food
+- tapOn: "Next"
+- extendedWaitUntil: { visible: "Follow a few cooks", timeout: 30000 }
+- takeScreenshot: n05-cooks
+- tapOn: "Open my fridge"
+- extendedWaitUntil: { visible: "Quick add", timeout: 30000 }
+- takeScreenshot: n06-fridge
