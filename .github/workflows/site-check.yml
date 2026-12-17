@@ -1,0 +1,53 @@
+name: Site check
+
+# Opens a seeded copy of the site in a real browser, as a visitor, a new cook and an admin, on a desktop and a phone.
+# The screenshots are attached to the run.
+on:
+  push:
+    branches: [rework]
+    paths: ["app/**", "components/**", "lib/**", "public/**", "scripts/**", "package-lock.json", ".github/workflows/site-check.yml"]
+  workflow_dispatch:
+
+concurrency:
+  group: site-check
+  cancel-in-progress: true
+
+jobs:
+  walk:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    services:
+      postgres:
+        image: postgres:16
+        env:
+          POSTGRES_PASSWORD: postgres
+          POSTGRES_DB: crunchly
+        ports: ["5432:5432"]
+        options: >-
+          --health-cmd "pg_isready -U postgres" --health-interval 5s --health-timeout 5s --health-retries 10
+    env:
+      DATABASE_URL: postgres://postgres:postgres@localhost:5432/crunchly
+      BETTER_AUTH_SECRET: ci-only-secret-not-used-anywhere-else
+      BETTER_AUTH_URL: http://localhost:3000
+      NEXT_PUBLIC_APP_URL: http://localhost:3000
+      REQUIRE_EMAIL_VERIFICATION: "false"
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci && npm install --no-save playwright-core@1
+      - run: npm run db:migrate && npm run db:seed && npm run make-admin -- meera_cooks@demo.crunchly.app
+      - run: npm run build
+      - name: Walk through the site
+        run: |
+          npm start > site.log 2>&1 &
+          for _ in $(seq 60); do (exec 3<> /dev/tcp/localhost/3000) 2> /dev/null && break; sleep 1; done
+          node scripts/site-check.mjs || { tail -50 site.log; exit 1; }
+      - if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: site-screens
+          path: .data/site-check
+          include-hidden-files: true
